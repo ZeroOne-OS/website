@@ -1,0 +1,34 @@
+<!--
+title: FAQ
+description: Common questions about ZeroOne OS: Google apps, Play Integrity, root, firmware, devices and updates.
+layout: wiki
+nav: wiki
+order: 35
+group: Use ZeroOne
+-->
+<h1>Frequently asked questions</h1>
+<p class="lede">Short answers to the questions that come up most.</p>
+
+<h2 id="gapps">Do I need to flash GApps?</h2>
+<p>No. Pixel Google apps (Play Store, Play services and the core Google apps) are built in. Google Messages, Contacts, Photos and Maps are not preinstalled because ZeroOne's own apps replace them, but you can install them from the Play Store.</p>
+
+<h2 id="integrity">Do banking apps and Google Wallet work?</h2>
+<p>ZeroOne keeps its Play Integrity configuration up to date through ZeroOne Hub, so most banking and payment apps work on a locked-down setup. Root, LSPosed or hiding modules can break this, and that is outside ZeroOne's control.</p>
+
+<h2 id="firmware">Do I need to flash firmware?</h2>
+<p>No. Every POCO F7 build includes the HyperOS 4 Global firmware and installs it together with the ROM, in the same A/B update.</p>
+
+<h2 id="root">Is ZeroOne rooted?</h2>
+<p>No. The ROM is non-root. Each build comes with an optional KernelSU-Next module and a patched <code>init_boot</code> image that match the build's kernel. See <a href="/wiki/install/#root">Root</a>.</p>
+
+<h2 id="devices">Will ZeroOne come to my device?</h2>
+<p>Only the POCO F7 is official right now. Anyone with a working LineageOS 24.0 device tree can build ZeroOne for their device: see <a href="/wiki/device-bringup/">Bring up a device</a>. Builds you make yourself are <code>UNOFFICIAL</code>.</p>
+
+<h2 id="version">Why is it always version 17?</h2>
+<p>ZeroOne is a rolling release. The version follows the Android version and does not change for the whole Android release. A build is identified by its date, for example <code>ZeroOne-v17-20261209</code>.</p>
+
+<h2 id="dirty">Can I update without wiping?</h2>
+<p>Yes, from one ZeroOne 17 build to a newer one. Coming from another ROM or from HyperOS needs a clean flash with <em>Format data</em>.</p>
+
+<h2 id="vanilla">Is there a build without Google apps?</h2>
+<p>Official builds always include Google apps. To build without them, set <code>WITH_GMS := false</code>: see <a href="/wiki/device-bringup/#knobs">build flags</a>.</p>

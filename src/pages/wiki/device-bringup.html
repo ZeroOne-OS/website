@@ -1,0 +1,102 @@
+<!--
+title: Bring up a device
+description: How to build ZeroOne OS for a new device from a LineageOS 24.0 device tree: product makefile, build flags, Updater overlay and a bring-up checklist.
+layout: wiki
+nav: wiki
+order: 60
+group: Develop
+-->
+<h1>Bring up a device</h1>
+<p class="lede">ZeroOne builds on top of LineageOS 24.0, so a device that boots LineageOS 24.0 is most of the way there. This page covers the rest.</p>
+
+<h2 id="how-it-fits">How ZeroOne plugs into a device tree</h2>
+<p>LineageOS device trees inherit <code>vendor/lineage/config/common_full_phone.mk</code>. In ZeroOne, that file pulls in <code>vendor/lineage/config/zeroone.mk</code>, which adds the ZeroOne apps, Google apps, boot animations and version properties. So the usual LineageOS product makefile already builds ZeroOne. You don't rename anything:</p>
+<ul>
+  <li>The product stays <code>lineage_&lt;device&gt;</code>, and <code>lunch lineage_&lt;device&gt;-cp2a-userdebug</code> works as is.</li>
+  <li>The device's <code>AndroidProducts.mk</code> needs no change.</li>
+  <li><code>ro.zeroone.device</code> is set to the device codename. The Updater uses it to find the device's OTA feed.</li>
+</ul>
+
+<h2 id="product-makefile">The product makefile</h2>
+<p>A minimal <code>lineage_&lt;device&gt;.mk</code> looks like this. Flags that ZeroOne reads <strong>before</strong> the inherit (reverse charging, for example) must be set above the <code>common_full_phone.mk</code> line.</p>
+<div class="code" data-title="device/vendor/mydevice/lineage_mydevice.mk"><pre>$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+
+<span class="c"># ZeroOne flags that must come before the common config</span>
+IS_DEVICE_SUPPORT_REVERSE_CHARGING := false
+
+<span class="c"># LineageOS + ZeroOne common config</span>
+$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+
+<span class="c"># The device itself</span>
+$(call inherit-product, device/vendor/mydevice/device.mk)
+
+<span class="c"># Boot animation size</span>
+TARGET_SCREEN_HEIGHT := 2400
+TARGET_SCREEN_WIDTH := 1080
+
+PRODUCT_NAME := lineage_mydevice
+PRODUCT_DEVICE := mydevice
+PRODUCT_BRAND := Vendor
+PRODUCT_MODEL := Model Name
+PRODUCT_MANUFACTURER := Vendor</pre></div>
+
+<h2 id="knobs">Device flags</h2>
+<p>All are optional. The defaults are chosen so a typical phone needs none of them.</p>
+<table>
+  <thead><tr><th>Flag</th><th>Default</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>WITH_GMS</code></td><td><code>true</code></td><td>Pixel Google apps from <code>vendor/pixel/gms</code>.</td></tr>
+    <tr><td><code>WITH_REVANCED</code></td><td><code>true</code></td><td>YouTube and YouTube Music ReVanced, bind-mounted without root.</td></tr>
+    <tr><td><code>ZEROONE_BOOTANIMATION</code></td><td><code>true</code></td><td>ZeroOne boot animation. <code>false</code> keeps LineageOS's.</td></tr>
+    <tr><td><code>ZEROONE_BOOTANIMATION_STYLES</code></td><td><code>prism bloom pulse</code></td><td>Extra boot animation styles in ZeroOne Hub.</td></tr>
+    <tr><td><code>TARGET_SUPPORTS_QUICK_TAP</code></td><td>on</td><td><code>false</code> drops Quick Tap (ColumbusService), for devices without a usable accelerometer/gyroscope.</td></tr>
+    <tr><td><code>TARGET_FACE_UNLOCK_SUPPORTED</code></td><td>64-bit apps</td><td>Paranoid Sense face unlock.</td></tr>
+    <tr><td><code>TARGET_PROVIDES_FACE_UNLOCK_HAL</code></td><td><code>false</code></td><td><code>true</code> when the device has its own face unlock HAL. Paranoid Sense is then left out.</td></tr>
+    <tr><td><code>TARGET_SUPPORTS_BLUR</code></td><td>on</td><td><code>false</code> turns off window blurs on GPUs that can't keep up.</td></tr>
+    <tr><td><code>IS_DEVICE_SUPPORT_REVERSE_CHARGING</code></td><td><code>false</code></td><td>Adds the Settings → Battery toggle and Quick Settings tile. Set it before inheriting the common config.</td></tr>
+    <tr><td><code>TARGET_REVERSE_CHARGING_TYPE</code></td><td><code>wired</code></td><td><code>wired</code> or <code>wireless</code>.</td></tr>
+    <tr><td><code>TARGET_REVERSE_CHARGING_NODE</code></td><td>empty</td><td>sysfs node that switches reverse charging, for example <code>/sys/class/…/start_quick_revchg</code>.</td></tr>
+    <tr><td><code>TARGET_REVERSE_CHARGING_ENABLE_VALUE</code> / <code>_DISABLE_VALUE</code></td><td><code>1</code> / <code>0</code></td><td>Values written to the node.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="updater">Point the Updater at your builds</h2>
+<p>By default the Updater reads <code>https://raw.githubusercontent.com/ZeroOne-OS/OTA/zero-17/{device}.json</code>. That feed only lists official builds. For your own builds, override the URLs with a runtime resource overlay in your device tree:</p>
+<div class="code" data-title="overlay/UpdaterOverlayMydevice/Android.bp"><pre>runtime_resource_overlay {
+    name: "UpdaterOverlayMydevice",
+    system_ext_specific: true,
+}</pre></div>
+<div class="code" data-title="overlay/UpdaterOverlayMydevice/AndroidManifest.xml"><pre>&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="org.zeroone.updater.mydevice"&gt;
+    &lt;overlay android:targetPackage="org.lineageos.updater"
+             android:isStatic="true"
+             android:priority="1000" /&gt;
+&lt;/manifest&gt;</pre></div>
+<div class="code" data-title="overlay/UpdaterOverlayMydevice/res/values/strings.xml"><pre>&lt;resources&gt;
+    &lt;string name="updater_server_url" translatable="false"&gt;https://raw.githubusercontent.com/you/ota/main/{device}.json&lt;/string&gt;
+    &lt;string name="device_info_url" translatable="false"&gt;https://raw.githubusercontent.com/you/ota/main/device-info.json&lt;/string&gt;
+    &lt;string name="menu_downloads_url" translatable="false"&gt;https://example.com/downloads/&lt;/string&gt;
+    &lt;string name="report_issue_url" translatable="false"&gt;https://github.com/you/issues&lt;/string&gt;
+&lt;/resources&gt;</pre></div>
+<p>Then add <code>PRODUCT_PACKAGES += UpdaterOverlayMydevice</code> to <code>device.mk</code>. <code>{device}</code> is replaced with <code>ro.zeroone.device</code> at runtime. The feed format is in <a href="/wiki/ota/">Ship OTA updates</a>.</p>
+
+<h2 id="changing-shared-code">Changing shared code</h2>
+<p>Sometimes a device needs a fix in a repo outside its own tree, such as the audio HAL or Bluetooth.</p>
+<ul>
+  <li><strong>If the fix helps every device</strong>, send it to the ZeroOne fork: see <a href="/wiki/contributing/">Contributing</a>.</li>
+  <li><strong>If only your device needs it</strong>, gate it behind a property or a build flag with the old behavior as the default, then turn it on from your device tree. ZeroOne's own POCO F7 fixes work this way. For example, <code>bluetooth.a2dp.source.keep_codec_on_context_switch</code> in the Bluetooth fork is off by default and turned on in the onyx device tree.</li>
+  <li><strong>If the repo is not forked by ZeroOne</strong>, fork it yourself and swap it in with <code>&lt;remove-project&gt;</code> plus <code>&lt;project&gt;</code> in your local manifest.</li>
+</ul>
+
+<h2 id="checklist">Bring-up checklist</h2>
+<p>Before you share a build, check that:</p>
+<ul>
+  <li>SELinux is <strong>Enforcing</strong> (<code>adb shell getenforce</code>). Do not ship a permissive build.</li>
+  <li>Calls, mobile data, VoLTE, Wi-Fi, Bluetooth audio, GPS, cameras, fingerprint and the speakers work.</li>
+  <li>Updating from the previous build with the Updater works and keeps data.</li>
+  <li><code>adb logcat -b crash</code> is empty after boot and a few minutes of use.</li>
+  <li>The build is <a href="/wiki/signing/">signed with your own keys</a>.</li>
+  <li>The zip says <code>UNOFFICIAL</code>. <code>OFFICIAL</code> is reserved for ZeroOne maintainers: see the <a href="/terms/">terms</a>.</li>
+</ul>
+<p>Want your device to become official? Get it stable, then ask in the <a href="https://t.me/onlydev_group">Telegram group</a>.</p>

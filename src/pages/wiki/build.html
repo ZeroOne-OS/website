@@ -1,0 +1,152 @@
+<!--
+title: Build ZeroOne OS
+short: Build ZeroOne OS
+description: Step-by-step guide to building ZeroOne OS from source: machine requirements, packages, repo sync, lunch and m zeroone.
+layout: wiki
+nav: wiki
+order: 40
+group: Build
+-->
+<h1>Build ZeroOne OS</h1>
+<p class="lede">This guide goes from a fresh Linux machine to a flashable <code>ZeroOne-v17-…zip</code>. Every command can be copied as is. Run them in order the first time. After that, a rebuild is three commands.</p>
+
+<div class="note info">
+  <p><strong>The short version</strong>, if you have built Android before:</p>
+  <p><code>repo init -u https://github.com/ZeroOne-OS/android -b zero-17 --git-lfs</code>, <code>repo sync</code>, add your device in <code>.repo/local_manifests/</code>, then <code>source build/envsetup.sh &amp;&amp; lunch lineage_&lt;device&gt;-cp2a-userdebug &amp;&amp; m zeroone</code>.</p>
+</div>
+
+<h2 id="requirements">1. What you need</h2>
+<table>
+  <thead><tr><th>Item</th><th>Minimum</th><th>Comfortable</th></tr></thead>
+  <tbody>
+    <tr><td>OS</td><td>64-bit Linux (Ubuntu 22.04)</td><td>Ubuntu 24.04 LTS or Debian 13</td></tr>
+    <tr><td>CPU</td><td>4 cores / 8 threads</td><td>16 threads or more</td></tr>
+    <tr><td>RAM</td><td>32 GB (plus swap or zram)</td><td>64 GB or more</td></tr>
+    <tr><td>Disk</td><td>350 GB free, SSD</td><td>500 GB+ NVMe</td></tr>
+    <tr><td>Network</td><td colspan="2">About 120 GB to download for the first sync</td></tr>
+  </tbody>
+</table>
+<p>For reference, a synced tree is about <strong>120 GB</strong>, and <code>out/</code> for one device is about <strong>150 GB</strong> after a full build. ccache needs more on top. Windows and macOS are not supported. On Windows, use a Linux machine or a cloud VM. WSL2 works but is slow and runs out of memory easily.</p>
+
+<h2 id="packages">2. Install the build packages</h2>
+<p>On Ubuntu or Debian:</p>
+<div class="code" data-title="Ubuntu / Debian"><pre><span class="p">$ </span>sudo apt update
+<span class="p">$ </span>sudo apt install bc bison build-essential ccache curl flex g++-multilib gcc-multilib \
+    git git-lfs gnupg gperf imagemagick protobuf-compiler python3-protobuf lib32readline-dev \
+    lib32z1-dev libdw-dev libelf-dev libgnutls28-dev lz4 libssl-dev libxml2 libxml2-utils \
+    lzop pngcrush python-is-python3 rsync schedtool squashfs-tools xsltproc zip zlib1g-dev</pre></div>
+<p>The Android build ships its own JDK and Clang, so you don't install Java.</p>
+
+<h3 id="repo-tool">Install <code>repo</code></h3>
+<p><code>repo</code> is Google's tool that manages the hundreds of git repositories in an Android tree.</p>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>mkdir -p ~/bin
+<span class="p">$ </span>curl https://storage.googleapis.com/git-repo-downloads/repo &gt; ~/bin/repo
+<span class="p">$ </span>chmod a+x ~/bin/repo
+<span class="p">$ </span>echo 'export PATH="$HOME/bin:$PATH"' &gt;&gt; ~/.bashrc
+<span class="p">$ </span>source ~/.bashrc</pre></div>
+
+<h3 id="git">Set up git</h3>
+<p><code>repo</code> refuses to start without a git identity. Git LFS is needed for the large vendor files.</p>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>git config --global user.name "Your Name"
+<span class="p">$ </span>git config --global user.email "you@example.com"
+<span class="p">$ </span>git lfs install</pre></div>
+
+<h3 id="ccache">Turn on ccache (recommended)</h3>
+<p>ccache caches compiled objects and makes the second build of the same tree much faster.</p>
+<div class="code" data-title="~/.bashrc"><pre><span class="p">$ </span>echo 'export USE_CCACHE=1' &gt;&gt; ~/.bashrc
+<span class="p">$ </span>echo 'export CCACHE_EXEC=/usr/bin/ccache' &gt;&gt; ~/.bashrc
+<span class="p">$ </span>source ~/.bashrc
+<span class="p">$ </span>ccache -M 50G</pre></div>
+
+<h2 id="source">3. Download the source</h2>
+<p>Pick a folder on your big disk. Everything below happens inside it.</p>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>mkdir -p ~/zeroone &amp;&amp; cd ~/zeroone
+<span class="p">$ </span>repo init -u https://github.com/ZeroOne-OS/android -b zero-17 --git-lfs
+<span class="p">$ </span>repo sync -c -j$(nproc --all) --force-sync --no-tags --no-clone-bundle</pre></div>
+<p>What the flags do:</p>
+<ul>
+  <li><code>-c</code>: fetch only the branch in the manifest, not every branch. This saves a lot of space.</li>
+  <li><code>--no-tags</code>, <code>--no-clone-bundle</code>: skip the tags and bundle downloads, which ZeroOne doesn't need.</li>
+  <li><code>--force-sync</code>: replace a project's folder if its remote changed (for example LineageOS → ZeroOne-OS).</li>
+</ul>
+<p>The first sync takes from one to several hours. If it stops with network errors, run the same <code>repo sync</code> command again: it continues where it left off. Use <code>-j4</code> if GitHub starts refusing connections.</p>
+
+<h2 id="device">4. Add your device</h2>
+<p>The ZeroOne manifest has the whole OS but no device. A device needs three things: a <strong>device tree</strong>, a <strong>kernel</strong> and the <strong>vendor blobs</strong>. Any working <strong>LineageOS 24.0</strong> device tree works, because ZeroOne keeps LineageOS's <code>lineage_&lt;device&gt;</code> product names.</p>
+
+<h3 id="lineage-device">If your device is official on LineageOS</h3>
+<p><code>breakfast</code> fetches the device tree and kernel from LineageOS's GitHub:</p>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>source build/envsetup.sh
+<span class="p">$ </span>breakfast &lt;device&gt;</pre></div>
+<p>LineageOS does not publish vendor blobs. Extract them from a phone running LineageOS with the device tree's <code>extract-files.py</code>, or add a community blob repository to a local manifest as shown next.</p>
+
+<h3 id="local-manifest">Any other device: a local manifest</h3>
+<p>Create <code>.repo/local_manifests/&lt;device&gt;.xml</code> that lists your repos. <code>repo</code> reads every file in that folder, so you never have to edit ZeroOne's manifest.</p>
+<div class="code" data-title=".repo/local_manifests/mydevice.xml"><pre>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;manifest&gt;
+  &lt;remote name="gh" fetch="https://github.com/" /&gt;
+
+  &lt;project path="device/vendor/mydevice" name="you/android_device_vendor_mydevice" remote="gh" revision="lineage-24.0" /&gt;
+  &lt;project path="kernel/vendor/mydevice" name="you/android_kernel_vendor_mydevice" remote="gh" revision="lineage-24.0" /&gt;
+  &lt;project path="vendor/vendor/mydevice" name="you/proprietary_vendor_vendor_mydevice" remote="gh" revision="lineage-24.0" /&gt;
+
+  &lt;!-- Replace a repo from the main manifest with your own fork --&gt;
+  &lt;!-- &lt;remove-project name="LineageOS/android_hardware_qcom_audio" /&gt; --&gt;
+&lt;/manifest&gt;</pre></div>
+<p>Then sync again. Only the new projects download.</p>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>repo sync -c -j$(nproc --all) --force-sync --no-tags --no-clone-bundle</pre></div>
+<p>The device tree needs a small change or two before it builds as ZeroOne. <a href="/wiki/device-bringup/">Bring up a device</a> covers them.</p>
+
+<h2 id="build">5. Build</h2>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>source build/envsetup.sh
+<span class="p">$ </span>lunch lineage_&lt;device&gt;-cp2a-userdebug
+<span class="p">$ </span>m zeroone</pre></div>
+<p>What each step does:</p>
+<ul>
+  <li><code>source build/envsetup.sh</code> adds the build commands (<code>lunch</code>, <code>m</code>, <code>croot</code>, …) to your shell. Run it in every new terminal.</li>
+  <li><code>lunch</code> picks the product. The name is <code>lineage_&lt;device&gt;-&lt;release&gt;-&lt;variant&gt;</code>:
+    <ul>
+      <li><strong>release</strong> is <code>cp2a</code>, the Android 17 release config. It is kept in <code>vendor/lineage/vars/aosp_target_release</code>, so you can read it with <code>sed -n 's/^aosp_target_release=//p' vendor/lineage/vars/aosp_target_release</code> if it changes.</li>
+      <li><strong>variant</strong> is <code>userdebug</code> (recommended: root shell through adb, debuggable), <code>user</code> (like a retail phone), or <code>eng</code> (development only).</li>
+    </ul>
+  </li>
+  <li><code>m zeroone</code> builds every image and packs the flashable zip. It is the same target as LineageOS's <code>m bacon</code>.</li>
+</ul>
+<p>The first build takes from about 2 hours on a 32-thread machine to 8 hours or more on 8 threads. With ccache and an existing <code>out/</code>, later builds take a fraction of that.</p>
+
+<h3 id="output">Where the zip is</h3>
+<div class="code" data-title="Build output"><pre>out/target/product/&lt;device&gt;/
+├── ZeroOne-v17-&lt;date&gt;-&lt;device&gt;-UNOFFICIAL.zip            <span class="c"># flash this</span>
+├── ZeroOne-v17-&lt;date&gt;-&lt;device&gt;-UNOFFICIAL.zip.sha256sum
+├── boot.img  dtbo.img  init_boot.img  vendor_boot.img      <span class="c"># for a first install</span>
+└── recovery.img</pre></div>
+<p>The zip name comes from <code>vendor/lineage/config/version.mk</code>: <code>ZeroOne-v&lt;version&gt;-&lt;date&gt;-&lt;device&gt;-&lt;buildtype&gt;</code>. Builds you make are <code>UNOFFICIAL</code>. The date is UTC.</p>
+
+<h2 id="options">6. Build options</h2>
+<p>These variables change what goes into the build. Set them in your device's <code>lineage_&lt;device&gt;.mk</code>, or export them before <code>lunch</code>.</p>
+<table>
+  <thead><tr><th>Variable</th><th>Default</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>WITH_GMS</code></td><td><code>true</code></td><td><code>false</code> builds without Google apps.</td></tr>
+    <tr><td><code>WITH_REVANCED</code></td><td><code>true</code></td><td><code>false</code> leaves out YouTube and YouTube Music ReVanced.</td></tr>
+    <tr><td><code>ZEROONE_BOOTANIMATION</code></td><td><code>true</code></td><td><code>false</code> keeps LineageOS's boot animation.</td></tr>
+    <tr><td><code>ZEROONE_BOOTANIMATION_STYLES</code></td><td><code>prism bloom pulse</code></td><td>Extra styles offered in ZeroOne Hub. Empty saves space.</td></tr>
+    <tr><td><code>TARGET_UNOFFICIAL_BUILD_ID</code></td><td>empty</td><td>Appended to unofficial zip names, for example <code>-UNOFFICIAL-yourname</code>.</td></tr>
+  </tbody>
+</table>
+<p>Device-level switches (face unlock, Quick Tap, blur, reverse charging) are listed in <a href="/wiki/device-bringup/#knobs">Bring up a device</a>.</p>
+
+<h2 id="rebuild">7. Rebuilding later</h2>
+<div class="code" data-title="Update and rebuild"><pre><span class="p">$ </span>cd ~/zeroone
+<span class="p">$ </span>repo sync -c -j$(nproc --all) --force-sync --no-tags --no-clone-bundle
+<span class="p">$ </span>source build/envsetup.sh
+<span class="p">$ </span>lunch lineage_&lt;device&gt;-cp2a-userdebug
+<span class="p">$ </span>m installclean   <span class="c"># removes old images, keeps compiled objects</span>
+<span class="p">$ </span>m zeroone</pre></div>
+<p><code>m installclean</code> is cheap and avoids stale files in the images. Use a full clean (<code>m clean</code>, which deletes all of <code>out/</code>) only after big upstream changes or when the build is in a strange state.</p>
+
+<h2 id="next">Next steps</h2>
+<div class="cards">
+  <a href="/wiki/signing/"><b>Sign your build</b><span>Test-keys are fine for testing, not for a phone you use every day.</span></a>
+  <a href="/wiki/troubleshooting/"><b>Something failed?</b><span>The common errors and how to fix them.</span></a>
+</div>

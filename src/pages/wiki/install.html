@@ -1,0 +1,66 @@
+<!--
+title: Install on the POCO F7
+short: Install on POCO F7
+description: How to clean flash ZeroOne OS on the POCO F7 (onyx) and how to update it later.
+layout: wiki
+nav: wiki
+order: 20
+group: Use ZeroOne
+-->
+<h1>Install on the POCO F7</h1>
+<p class="lede">A clean install takes about 15 minutes. After that, every update arrives over the air.</p>
+
+<div class="note">
+  <p><strong>Do not use OrangeFox or any other custom recovery.</strong> Flash ZeroOne OS only with the bundled <strong>ZeroOne Recovery</strong> (<code>adb sideload</code>) or the built-in Updater. OrangeFox's fast flash skips firmware partitions by default and changes OTA/AVB metadata. That can hard-brick the phone into EDL.</p>
+</div>
+
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+  <li>An <strong>unlocked bootloader</strong>. Unlocking wipes the phone, so back up first.</li>
+  <li>A PC with the latest <a href="https://developer.android.com/tools/releases/platform-tools">Android platform-tools</a> (<code>adb</code> and <code>fastboot</code>).</li>
+  <li>You do <strong>not</strong> need to flash firmware or GApps. HyperOS 4 Global firmware (<code>OS4.0.2.0.XOLMIXM</code>) and Pixel Google apps are in the ROM.</li>
+</ul>
+<p>The commands below use the file names from the build's download folder. <code>&lt;date&gt;</code> is the build date (for example <code>20261209</code>).</p>
+
+<h2 id="clean-flash">First install (clean flash)</h2>
+<p>Use this when you come from HyperOS or any other ROM.</p>
+
+<h3 id="step-1">1. Download the files</h3>
+<p>From the <a href="/download/">build folder</a>, download:</p>
+<ul>
+  <li><code>ZeroOne-v17-&lt;date&gt;-onyx-&lt;type&gt;-&lt;hash&gt;.zip</code></li>
+  <li><code>boot-&lt;date&gt;.img</code>, <code>dtbo-&lt;date&gt;.img</code>, <code>init_boot-&lt;date&gt;.img</code>, <code>vendor_boot-&lt;date&gt;.img</code> and <code>recovery-&lt;date&gt;.img</code></li>
+  <li><code>SHA256SUMS</code> (optional: check the files with <code>sha256sum -c SHA256SUMS</code>)</li>
+</ul>
+
+<h3 id="step-2">2. Flash the boot images</h3>
+<p>Power the phone off, then hold <strong>Volume Down + Power</strong> until <code>FASTBOOT</code> appears. Connect it to the PC.</p>
+<div class="code" data-title="PC terminal"><pre><span class="p">$ </span>fastboot flash boot boot-&lt;date&gt;.img
+<span class="p">$ </span>fastboot flash dtbo dtbo-&lt;date&gt;.img
+<span class="p">$ </span>fastboot flash init_boot init_boot-&lt;date&gt;.img
+<span class="p">$ </span>fastboot flash vendor_boot vendor_boot-&lt;date&gt;.img
+<span class="p">$ </span>fastboot flash recovery recovery-&lt;date&gt;.img
+<span class="p">$ </span>fastboot reboot recovery</pre></div>
+<p>If the phone does not boot into recovery, power it off, then hold <strong>Volume Up + Power</strong> until the logo appears. If touch does not respond in recovery, use the volume keys to move and Power to select.</p>
+
+<h3 id="step-3">3. Format data</h3>
+<p>In ZeroOne Recovery, choose <strong>Factory reset → Format data / factory reset</strong> and confirm. This removes the old encryption so the first boot is clean.</p>
+
+<h3 id="step-4">4. Sideload the ROM</h3>
+<p>Go back, choose <strong>Apply update → Apply from ADB</strong>, then run:</p>
+<div class="code" data-title="PC terminal"><pre><span class="p">$ </span>adb sideload ZeroOne-v17-&lt;date&gt;-onyx-&lt;type&gt;-&lt;hash&gt;.zip</pre></div>
+<p>On the PC, progress can stop at about 47%. That is normal for A/B devices. Wait until the phone says the install is complete.</p>
+
+<h3 id="step-5">5. Reboot</h3>
+<p>Choose <strong>Reboot system now</strong>. The first boot takes a few minutes.</p>
+
+<h2 id="updating">Updating</h2>
+<p>Open <strong>Settings → System → System updates</strong>. When a new build is out, tap <strong>Download</strong>, then <strong>Install</strong>, then <strong>Reboot</strong>. Your apps and data are kept.</p>
+<p>The update installs to the inactive slot while you keep using the phone. If the new build fails to boot, the phone falls back to the previous one by itself.</p>
+<p>You can also install a downloaded zip with <strong>Local update</strong> in the Updater, or with <code>adb sideload</code> in ZeroOne Recovery. Don't format data when updating.</p>
+
+<h2 id="encryption">Turning encryption off (DFE)</h2>
+<p>ZeroOne Recovery has <strong>Wipe → Format data &amp; change encryption</strong> to turn forced encryption off, or back on. The choice survives later formats and OTA updates. Leaving encryption on is strongly recommended.</p>
+
+<h2 id="root">Root</h2>
+<p>The ROM zip has no root. Each build folder also has a <strong>KernelSU-Next</strong> module (<code>.ko</code>) and a patched <code>init_boot</code> image built against that exact kernel. Flash the patched <code>init_boot</code> with fastboot if you want root. Flash the stock <code>init_boot-&lt;date&gt;.img</code> to remove it.</p>

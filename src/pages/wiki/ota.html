@@ -1,0 +1,87 @@
+<!--
+title: Ship OTA updates
+short: OTA updates
+description: The OTA feed format the ZeroOne Updater reads, and how to publish a build so phones see it.
+layout: wiki
+nav: wiki
+order: 70
+group: Develop
+-->
+<h1>Ship OTA updates</h1>
+<p class="lede">The Updater app checks a JSON file for new builds. Host that file anywhere that serves raw text over HTTPS. A git repository works well.</p>
+
+<h2 id="files">The files</h2>
+<p>The official feed is the <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a> repository, with one branch per Android version (<code>zero-17</code>):</p>
+<table>
+  <thead><tr><th>File</th><th>Read by</th></tr></thead>
+  <tbody>
+    <tr><td><code>&lt;device&gt;.json</code></td><td>Updater: the list of builds (<code>updater_server_url</code>)</td></tr>
+    <tr><td><code>info/device-info.json</code></td><td>Updater: device name and maintainer (<code>device_info_url</code>)</td></tr>
+    <tr><td><code>changelog/&lt;device&gt;.md</code></td><td>ZeroOne Hub → Changelog</td></tr>
+  </tbody>
+</table>
+
+<h2 id="device-json">&lt;device&gt;.json</h2>
+<div class="code" data-title="onyx.json"><pre>{
+  "response": [
+    {
+      "datetime": 1796812341,
+      "filename": "ZeroOne-v17-20261209-onyx-OFFICIAL.zip",
+      "id": "bfcdce4f4baab149…",
+      "romtype": "OFFICIAL",
+      "size": 4735909635,
+      "url": "https://example.com/ZeroOne-v17-20261209-onyx-OFFICIAL.zip",
+      "version": "17"
+    }
+  ]
+}</pre></div>
+<table>
+  <thead><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td><code>datetime</code></td><td>The build time in Unix seconds: <code>ro.build.date.utc</code> of the build. The Updater offers an entry when it is newer than the installed build.</td></tr>
+    <tr><td><code>filename</code></td><td>The zip's file name.</td></tr>
+    <tr><td><code>id</code></td><td>A unique ID. ZeroOne uses the zip's SHA-256.</td></tr>
+    <tr><td><code>romtype</code></td><td><code>OFFICIAL</code> or <code>UNOFFICIAL</code>.</td></tr>
+    <tr><td><code>size</code></td><td>The zip's size in bytes.</td></tr>
+    <tr><td><code>url</code></td><td>A direct download link. The Updater follows redirects.</td></tr>
+    <tr><td><code>version</code></td><td><code>17</code>, the ZeroOne version.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="fill-it">Fill it from a build</h2>
+<p>Every value comes from the build output. Run this after <code>m zeroone</code>, from the source tree, with <code>lunch</code> done:</p>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>zip=$(ls -t $OUT/ZeroOne-v17-*.zip | head -1)
+<span class="p">$ </span>python3 - "$zip" "$OUT/system/build.prop" &lt;&lt;'EOF'
+import hashlib, json, os, re, sys
+zip_path, prop = sys.argv[1], sys.argv[2]
+utc = int(re.search(r"^ro\.build\.date\.utc=(\d+)", open(prop).read(), re.M).group(1))
+h = hashlib.sha256()
+with open(zip_path, "rb") as f:
+    for chunk in iter(lambda: f.read(1 &lt;&lt; 20), b""):
+        h.update(chunk)
+name = os.path.basename(zip_path)
+print(json.dumps({"response": [{
+    "datetime": utc, "filename": name, "id": h.hexdigest(),
+    "romtype": "UNOFFICIAL" if "-UNOFFICIAL" in name else "OFFICIAL",
+    "size": os.path.getsize(zip_path),
+    "url": "https://example.com/" + name, "version": "17"}]}, indent=2))
+EOF</pre></div>
+<p>Change <code>url</code> to wherever you upload the zip, then commit the JSON. Phones see the update the next time they check.</p>
+
+<h2 id="device-info">info/device-info.json</h2>
+<div class="code" data-title="info/device-info.json"><pre>{
+  "onyx": {
+    "name": "POCO F7",
+    "maintainer": "Fakhri Adi Saputra"
+  }
+}</pre></div>
+
+<h2 id="changelog">changelog/&lt;device&gt;.md</h2>
+<p>Newest build first. Each build is a <code>## YYYY-MM-DD</code> heading followed by <code>- </code> lines. A <code>### </code> line groups them. ZeroOne Hub shows it as written.</p>
+<div class="code" data-title="changelog/onyx.md"><pre>## 2026-12-09
+
+### Bluetooth &amp; Audio
+- LHDC 5.0 is now encoded on the DSP
+
+### Known Issues
+- by.U VoLTE does not register on the OS4 firmware</pre></div>

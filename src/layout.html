@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{canonical}}">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f5f9" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="https://zeroone-os.github.io/website/assets/img/zeroone-avatar-social.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/img/zeroone-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/zeroone-icon-512.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script defer src="/assets/js/site.js"></script>
+</head>
+<body class="{{body_class}}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="/" aria-label="ZeroOne OS home">
+      <svg class="mark" viewBox="0 0 375.5 339.5" aria-hidden="true"><g transform="translate(24 24)" fill="none" stroke="currentColor" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"><path d="M14,96A82,82 0 0 1 178,96L178,196A82,82 0 0 1 14,196Z"/><path d="M224,61.5L266,27.5L266,264.5"/><circle cx="314" cy="264.5" r="13.5" fill="var(--accent)" stroke="none"/></g></svg>
+      <span>ZeroOne</span>
+    </a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span></button>
+    <nav id="nav" class="nav" aria-label="Main">
+      <a href="/download/"{{nav_download}}>Download</a>
+      <a href="/wiki/"{{nav_wiki}}>Wiki</a>
+      <a href="/about/"{{nav_about}}>About</a>
+      <a class="nav-gh" href="https://github.com/ZeroOne-OS">GitHub<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+{{content}}
+</main>
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <p class="foot-word">ZeroOne<span class="dot">.</span></p>
+      <p class="muted">An Android 17 distribution built on LineageOS. Open source, no tracking.</p>
+    </div>
+    <div class="foot-cols">
+      <div><p class="foot-h">Project</p><a href="/download/">Download</a><a href="/about/">About</a><a href="/about/#credits">Credits</a><a href="https://github.com/sponsors/fakhrads">Sponsor</a></div>
+      <div><p class="foot-h">Developers</p><a href="/wiki/build/">Build from source</a><a href="/wiki/device-bringup/">Bring up a device</a><a href="/wiki/contributing/">Contributing</a><a href="https://github.com/ZeroOne-OS">Source code</a></div>
+      <div><p class="foot-h">Help</p><a href="/wiki/install/">Install guide</a><a href="/wiki/bug-reports/">Report a bug</a><a href="https://t.me/onlydev_group">Telegram</a></div>
+      <div><p class="foot-h">Legal</p><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="/licenses/">Licenses</a></div>
+    </div>
+  </div>
+  <div class="foot-base"><p class="muted">Not affiliated with Google, Xiaomi or the LineageOS project. Android is a trademark of Google LLC.</p></div>
+</footer>
+</body>
+</html>

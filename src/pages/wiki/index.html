@@ -1,0 +1,42 @@
+<!--
+title: Wiki
+short: Overview
+description: ZeroOne OS documentation: installing, updating, building from source and bringing ZeroOne up on a new device.
+layout: wiki
+nav: wiki
+order: 10
+group: Start here
+-->
+<h1>ZeroOne OS Wiki</h1>
+<p class="lede">Everything about using, building and porting ZeroOne OS. Pick the path that fits you.</p>
+
+<h2 id="users">For users</h2>
+<div class="cards">
+  <a href="/wiki/install/"><b>Install on the POCO F7</b><span>Clean flash from HyperOS or another ROM, and updating later.</span></a>
+  <a href="/wiki/bug-reports/"><b>Report a bug</b><span>Collect the right logs so a bug can actually be fixed.</span></a>
+  <a href="/wiki/faq/"><b>FAQ</b><span>Root, Play Integrity, banking apps, firmware and more.</span></a>
+  <a href="/download/"><b>Download</b><span>The latest build, its checksum and the image files.</span></a>
+</div>
+
+<h2 id="developers">For developers</h2>
+<div class="cards">
+  <a href="/wiki/build/"><b>Build ZeroOne OS</b><span>From a fresh Linux machine to a flashable zip, step by step.</span></a>
+  <a href="/wiki/device-bringup/"><b>Bring up a device</b><span>Build ZeroOne from any LineageOS 24.0 device tree.</span></a>
+  <a href="/wiki/signing/"><b>Sign your builds</b><span>Release keys, AVB, and why test-keys are not for daily use.</span></a>
+  <a href="/wiki/ota/"><b>Ship OTA updates</b><span>The OTA feed format the Updater reads.</span></a>
+  <a href="/wiki/repositories/"><b>Repository map</b><span>Which repo holds what, and its branch.</span></a>
+  <a href="/wiki/contributing/"><b>Contributing</b><span>Branches, commit style and sending changes.</span></a>
+</div>
+
+<h2 id="at-a-glance">ZeroOne at a glance</h2>
+<table>
+  <thead><tr><th>Item</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Android version</td><td>17 (rolling: builds are told apart by date)</td></tr>
+    <tr><td>Base</td><td>LineageOS 24.0 (<code>lineage-24.0</code>)</td></tr>
+    <tr><td>Manifest</td><td><code>github.com/ZeroOne-OS/android</code>, branch <code>zero-17</code></td></tr>
+    <tr><td>Build target</td><td><code>lineage_&lt;device&gt;-cp2a-&lt;variant&gt;</code>, built with <code>m zeroone</code></td></tr>
+    <tr><td>Output</td><td><code>ZeroOne-v17-&lt;date&gt;-&lt;device&gt;-&lt;type&gt;.zip</code></td></tr>
+    <tr><td>Device property</td><td><code>ro.zeroone.device</code></td></tr>
+  </tbody>
+</table>

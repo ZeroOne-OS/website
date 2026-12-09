@@ -1,0 +1,79 @@
+<!--
+title: Repository map
+short: Repository map
+description: Which ZeroOne-OS repository holds which part of the system, its path in the source tree and its branch.
+layout: wiki
+nav: wiki
+order: 90
+group: Develop
+-->
+<h1>Repository map</h1>
+<p class="lede">ZeroOne forks a repository only when it has to change it. Everything else comes straight from LineageOS or AOSP. All repos are under <a href="https://github.com/ZeroOne-OS">github.com/ZeroOne-OS</a>.</p>
+
+<h2 id="manifest">Manifest</h2>
+<table>
+  <thead><tr><th>Repo</th><th>What it is</th></tr></thead>
+  <tbody>
+    <tr><td><code>android</code></td><td>The repo manifest. <code>default.xml</code> is LineageOS's manifest with ZeroOne's forks swapped in. <code>snippets/zeroone.xml</code> adds ZeroOne's own projects.</td></tr>
+    <tr><td><code>OTA</code></td><td>The OTA feed and changelogs read by the Updater and ZeroOne Hub.</td></tr>
+    <tr><td><code>website</code></td><td>This website.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="platform">Platform forks <span class="badge">zero-17</span></h2>
+<table>
+  <thead><tr><th>Path</th><th>Repo</th></tr></thead>
+  <tbody>
+    <tr><td><code>build/make</code>, <code>build/soong</code></td><td><code>android_build</code>, <code>android_build_soong</code></td></tr>
+    <tr><td><code>vendor/lineage</code></td><td><code>android_vendor_lineage</code>: ZeroOne version, product config (<code>config/zeroone.mk</code>), <code>m zeroone</code></td></tr>
+    <tr><td><code>frameworks/base</code></td><td><code>android_frameworks_base</code>: SystemUI and framework features</td></tr>
+    <tr><td><code>frameworks/av</code>, <code>frameworks/native</code></td><td><code>android_frameworks_av</code>, <code>android_frameworks_native</code></td></tr>
+    <tr><td><code>packages/modules/Bluetooth</code></td><td><code>android_packages_modules_Bluetooth</code>: aptX Adaptive / Lossless, LHDC, A2DP fixes</td></tr>
+    <tr><td><code>packages/apps/Settings</code></td><td><code>android_packages_apps_Settings</code></td></tr>
+    <tr><td><code>packages/apps/Updater</code></td><td><code>android_packages_apps_Updater</code></td></tr>
+    <tr><td><code>bootable/recovery</code></td><td><code>android_bootable_recovery</code>: ZeroOne Recovery</td></tr>
+    <tr><td><code>device/lineage/sepolicy</code></td><td><code>android_device_lineage_sepolicy</code></td></tr>
+    <tr><td><code>system/core</code>, <code>system/security</code></td><td><code>android_system_core</code>, <code>android_system_security</code></td></tr>
+  </tbody>
+</table>
+
+<h2 id="apps">Apps <span class="badge">zero-17</span></h2>
+<table>
+  <thead><tr><th>Path</th><th>Repo</th></tr></thead>
+  <tbody>
+    <tr><td><code>packages/apps/ZeroOneHub</code></td><td>ZeroOne Hub: customization and system tools</td></tr>
+    <tr><td><code>packages/apps/Dialer</code>, <code>Messaging</code>, <code>Contacts</code>, <code>Gallery2</code></td><td>Zero App Suite: Phone, Messages, Contacts, Gallery</td></tr>
+    <tr><td><code>packages/apps/Cloax</code>, <code>AppLocker</code>, <code>vendor/cloax</code></td><td>Private space, App Lock and Dual Apps</td></tr>
+    <tr><td><code>packages/apps/LMOFreeform</code>, <code>LMOSystemUIClock</code></td><td>Freeform windows, lock screen clocks</td></tr>
+    <tr><td><code>packages/apps/ParanoidSense</code></td><td>Face unlock</td></tr>
+    <tr><td><code>packages/apps/ColumbusService</code></td><td>Quick Tap</td></tr>
+    <tr><td><code>packages/apps/Smartspacer</code></td><td>Smartspacer</td></tr>
+    <tr><td><code>vendor/support</code>, <code>external/FadingEdgeLayout</code></td><td>Shared libraries for the ported features</td></tr>
+  </tbody>
+</table>
+<p>Two external projects are synced as is: <code>vendor/pixel/gms</code> (PixelOS) and <code>vendor/revanced</code>.</p>
+
+<h2 id="soc">Snapdragon 8s Gen 4 (SM8735) <span class="badge">sm8735-17</span></h2>
+<p>Shared by every SM8735 device, not only the POCO F7.</p>
+<table>
+  <thead><tr><th>Path</th><th>Repo</th></tr></thead>
+  <tbody>
+    <tr><td><code>kernel/xiaomi/sm8735</code></td><td><code>android_kernel_xiaomi_sm8735</code>: Linux 6.6 (CLO, WALT)</td></tr>
+    <tr><td><code>kernel/xiaomi/sm8735-modules</code></td><td><code>android_kernel_xiaomi_sm8735-modules</code></td></tr>
+    <tr><td><code>kernel/xiaomi/sm8735-devicetrees</code></td><td><code>android_kernel_xiaomi_sm8735-devicetrees</code></td></tr>
+    <tr><td><code>hardware/qcom-caf/sm8750/audio/pal</code></td><td><code>android_vendor_qcom_opensource_arpal-lx</code>: PAL with LHDC offload</td></tr>
+    <tr><td><code>hardware/qcom-caf/sm8750/audio/primary-hal</code></td><td><code>android_hardware_qcom_audio-ar</code></td></tr>
+  </tbody>
+</table>
+
+<h2 id="onyx">POCO F7 (onyx) <span class="badge">onyx-17</span></h2>
+<table>
+  <thead><tr><th>Path</th><th>Repo</th></tr></thead>
+  <tbody>
+    <tr><td><code>device/xiaomi/onyx</code></td><td><code>android_device_xiaomi_onyx</code> (not public yet)</td></tr>
+    <tr><td><code>vendor/xiaomi/onyx</code></td><td><code>proprietary_vendor_xiaomi_onyx</code>: blobs and firmware (Git LFS)</td></tr>
+    <tr><td><code>vendor/xiaomi/onyx-leicacamera</code></td><td><code>proprietary_vendor_xiaomi_onyx-leicacamera</code> (Git LFS)</td></tr>
+    <tr><td><code>vendor/xiaomi/onyx-perf</code></td><td><code>proprietary_vendor_xiaomi_onyx-perf</code></td></tr>
+  </tbody>
+</table>
+<div class="note info"><p>The POCO F7 device tree and a few apps it uses (ZeroEngine, Zero Launcher, Dolby) are not public yet, so the official onyx build can't be reproduced from public sources today. Everything else on this page is public, and the ROM builds for any other device.</p></div>

@@ -1,0 +1,50 @@
+<!--
+title: Reporting bugs
+short: Report a bug
+description: How to report a ZeroOne OS bug with the logs needed to fix it.
+layout: wiki
+nav: wiki
+order: 30
+group: Use ZeroOne
+-->
+<h1>Reporting bugs</h1>
+<p class="lede">A bug with a log gets fixed. A bug without one usually doesn't. Five minutes here saves days of guessing.</p>
+
+<h2 id="where">Where to report</h2>
+<p>Use the bug tracker at <a href="https://bugs.fakhrads.dev">bugs.fakhrads.dev</a>. The Updater's <em>Report an issue</em> menu opens it too. For quick questions, ask in the <a href="https://t.me/onlydev_group">Telegram group</a> first.</p>
+
+<h2 id="checklist">Before you report</h2>
+<ol>
+  <li>Update to the <a href="/download/">latest build</a>. The bug may already be fixed.</li>
+  <li>Check the <em>Known issues</em> in the <a href="https://github.com/ZeroOne-OS/OTA/blob/zero-17/changelog/onyx.md">changelog</a>.</li>
+  <li>Turn off root modules, Xposed/LSPosed and custom kernels. Reproduce the bug without them.</li>
+</ol>
+
+<h2 id="bugreport">Collect a bug report</h2>
+<p>A full bug report has logcat, dmesg, the system state and the ANR and tombstone files. Take it <strong>right after</strong> the bug happens.</p>
+<h3 id="on-device">On the phone</h3>
+<ol>
+  <li>Turn on <strong>Developer options</strong>: Settings → About phone, tap <em>Build number</em> seven times.</li>
+  <li>Settings → System → Developer options → <strong>Take bug report</strong> → <em>Full report</em>.</li>
+  <li>When the notification appears, share the zip.</li>
+</ol>
+<h3 id="with-adb">With adb</h3>
+<div class="code" data-title="PC terminal"><pre><span class="p">$ </span>adb bugreport bugreport.zip</pre></div>
+<p>For a bug you can trigger on demand, a live logcat is often easier to read:</p>
+<div class="code" data-title="PC terminal"><pre><span class="p">$ </span>adb logcat -c
+<span class="c"># reproduce the bug now, then:</span>
+<span class="p">$ </span>adb logcat -d -b all &gt; logcat.txt</pre></div>
+
+<h2 id="write-it-up">What to write</h2>
+<table>
+  <thead><tr><th>Field</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Build</td><td><code>ZeroOne-v17-20261209-onyx-OFFICIAL</code> (Settings → About phone)</td></tr>
+    <tr><td>Steps</td><td>1. Pair Sony WF-1000XM5. 2. Pick LDAC. 3. Play music.</td></tr>
+    <tr><td>Expected</td><td>Audio plays over LDAC.</td></tr>
+    <tr><td>Actual</td><td>No sound, Bluetooth reconnects after 10 s.</td></tr>
+    <tr><td>How often</td><td>Every time / sometimes / once</td></tr>
+    <tr><td>Attachments</td><td>bug report zip, screen recording</td></tr>
+  </tbody>
+</table>
+<div class="note info"><p>Bug reports contain personal data, such as app names and Wi-Fi names. Share them with the maintainer, not in a public group.</p></div>

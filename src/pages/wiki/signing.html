@@ -1,0 +1,55 @@
+<!--
+title: Sign your builds
+short: Signing builds
+description: Why and how to sign ZeroOne OS builds with your own release keys instead of AOSP test-keys.
+layout: wiki
+nav: wiki
+order: 50
+group: Build
+-->
+<h1>Sign your builds</h1>
+<p class="lede">Without extra setup, a build is signed with the public AOSP <strong>test-keys</strong>. That is fine for testing. A phone you use every day, or builds you share, should use your own keys.</p>
+
+<h2 id="why">Why it matters</h2>
+<ul>
+  <li>Anyone has the test-keys, so anyone can build an "update" your phone will accept.</li>
+  <li>Many apps and Play Integrity treat <code>test-keys</code> builds as insecure.</li>
+  <li><strong>Keys can't be changed later without a clean flash.</strong> An update signed with different keys fails to install, and apps signed with the platform key stop working. Choose before your first install.</li>
+</ul>
+
+<h2 id="how-it-works">How ZeroOne finds your keys</h2>
+<p>LineageOS's <code>vendor/lineage/config/common.mk</code> includes <code>vendor/lineage-priv/keys/keys.mk</code> if it exists. Put your keys in that folder and the build signs with them. When the folder is missing, it uses test-keys.</p>
+<div class="code" data-title="vendor/lineage-priv/keys/"><pre>keys.mk               <span class="c"># sets PRODUCT_DEFAULT_DEV_CERTIFICATE and the overrides</span>
+Android.bp            <span class="c"># exposes the keys to Soong</span>
+releasekey.pk8   releasekey.x509.pem
+platform.pk8     platform.x509.pem
+shared.pk8       shared.x509.pem
+media.pk8        media.x509.pem
+networkstack.pk8 networkstack.x509.pem
+nfc.pk8          nfc.x509.pem
+bluetooth.pk8    bluetooth.x509.pem
+sdk_sandbox.pk8  sdk_sandbox.x509.pem
+testkey.pk8      testkey.x509.pem
+avb.pk8               <span class="c"># Android Verified Boot key</span>
+avb_custom_key.bin    <span class="c"># its public part, for the bootloader</span></pre></div>
+
+<h2 id="generate">Generate the keys</h2>
+<p>Run this once from the top of the source tree. <code>make_key</code> asks for a password for each key. Press Enter for none, because the build can't sign with password-protected keys unless you set that up.</p>
+<div class="code" data-title="Terminal (in ~/zeroone)"><pre><span class="p">$ </span>subject='/C=US/ST=State/L=City/O=Your Name/OU=ZeroOne/CN=Your Name/emailAddress=you@example.com'
+<span class="p">$ </span>mkdir -p vendor/lineage-priv/keys
+<span class="p">$ </span>for k in releasekey platform shared media networkstack nfc bluetooth sdk_sandbox testkey; do
+      ./development/tools/make_key vendor/lineage-priv/keys/$k "$subject"
+  done</pre></div>
+<p>For the AVB key, <code>keys.mk</code> and <code>Android.bp</code>, follow LineageOS's <a href="https://wiki.lineageos.org/signing_builds">Signing builds</a> guide, which uses the same <code>vendor/lineage-priv/keys</code> folder.</p>
+
+<h2 id="keep-safe">Keep the keys safe</h2>
+<ul>
+  <li><strong>Never commit them</strong> to a public repository. Keep the folder out of git, or in a private repo of its own.</li>
+  <li>Back them up somewhere offline. Losing them means every user has to clean flash.</li>
+  <li><code>repo sync</code> doesn't touch <code>vendor/lineage-priv</code>, because no project in the manifest uses that path.</li>
+</ul>
+
+<h2 id="check">Check a build</h2>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>adb shell getprop ro.build.tags
+release-keys</pre></div>
+<p>A test-keys build prints <code>test-keys</code>.</p>

@@ -1,0 +1,69 @@
+<!--
+title: Troubleshooting builds
+short: Troubleshooting
+description: Fixes for common ZeroOne OS build problems: repo sync errors, out of memory, Git LFS, lunch and ninja failures.
+layout: wiki
+nav: wiki
+order: 55
+group: Build
+-->
+<h1>Troubleshooting builds</h1>
+<p class="lede">Most build failures are one of the problems below. Read the <strong>first</strong> error in the output, not the last: everything after it is usually a side effect.</p>
+
+<h2 id="find-the-error">Find the real error</h2>
+<p>When <code>m</code> fails, the full log is in <code>out/error.log</code>, and the command that failed is in <code>out/verbose.log.gz</code>:</p>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>less out/error.log
+<span class="p">$ </span>zgrep -n "FAILED:" out/verbose.log.gz | head</pre></div>
+
+<h2 id="sync">repo sync fails</h2>
+<h3 id="sync-network">Network errors or "error: Cannot fetch"</h3>
+<p>Run the same <code>repo sync</code> again. It continues where it stopped. If GitHub rate-limits you, use fewer jobs (<code>-j4</code>).</p>
+<h3 id="sync-dirty">"contains uncommitted changes" or a project fails to check out</h3>
+<p>You changed files in that project. Save your work with <code>git stash</code> in that folder, or throw it away:</p>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>repo forall &lt;path&gt; -c 'git reset --hard; git clean -fd'
+<span class="p">$ </span>repo sync -c --force-sync &lt;path&gt;</pre></div>
+<h3 id="sync-broken">A project stays broken</h3>
+<p>Delete its folder and sync it again. Its git data stays in <code>.repo/</code>, so nothing is downloaded twice.</p>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>rm -rf &lt;path&gt;
+<span class="p">$ </span>repo sync -c --force-sync &lt;path&gt;</pre></div>
+
+<h2 id="lfs">Large files are tiny text files (Git LFS)</h2>
+<p>If an <code>.img</code> or <code>.apk</code> in a vendor repo is about 130 bytes and starts with <code>version https://git-lfs</code>, LFS was not pulled. Install <code>git-lfs</code>, then:</p>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>git lfs install
+<span class="p">$ </span>git -C vendor/&lt;vendor&gt;/&lt;device&gt; lfs pull</pre></div>
+<p>Make sure you passed <code>--git-lfs</code> to <code>repo init</code>.</p>
+
+<h2 id="oom">Out of memory (killed, "signal 9", Soong or Metalava crashes)</h2>
+<ul>
+  <li>Add swap or zram: 32 GB RAM plus 32 GB swap is a sensible floor.</li>
+  <li>Use fewer parallel jobs: <code>m zeroone -j8</code>.</li>
+  <li>Close browsers and IDEs during the first build.</li>
+</ul>
+
+<h2 id="lunch">lunch: "Cannot locate config makefile for product"</h2>
+<ul>
+  <li>Check the name: it is <code>lineage_&lt;device&gt;-cp2a-userdebug</code>, with <code>lineage_</code> and the release <code>cp2a</code>.</li>
+  <li>Check that the device tree is at the path in your local manifest and that its <code>AndroidProducts.mk</code> lists <code>lineage_&lt;device&gt;.mk</code>.</li>
+  <li>Run <code>source build/envsetup.sh</code> again in this terminal.</li>
+</ul>
+
+<h2 id="duplicate">"Duplicate module" or "module already defined"</h2>
+<p>Two repos define the same module. Usually your device tree copies something ZeroOne already ships, such as a HAL from <code>hardware/</code> or an app. Remove the copy from the device tree, or wrap one of them in a <code>soong_namespace</code>.</p>
+
+<h2 id="missing-dep">"depends on undefined module"</h2>
+<p>A project is missing. Find which repo provides the module in the LineageOS device dependencies (<code>lineage.dependencies</code>) and add it to your local manifest.</p>
+
+<h2 id="kernel">Kernel build fails</h2>
+<p>ZeroOne uses the toolchain that ships with LineageOS. Make sure the device's <code>BoardConfig.mk</code> doesn't point at a custom GCC or Clang path. Delete the kernel objects and build again:</p>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>rm -rf $OUT/obj/KERNEL_OBJ
+<span class="p">$ </span>m zeroone</pre></div>
+
+<h2 id="boot">It builds but does not boot</h2>
+<ul>
+  <li>Get the boot log on the next start: <code>adb wait-for-device logcat -b all</code>, or pull <code>/sys/fs/pstore/console-ramoops*</code> after a reboot.</li>
+  <li>Check SELinux denials: <code>adb logcat | grep avc:</code>.</li>
+  <li>Make sure the vendor blobs match the firmware version the device tree expects.</li>
+</ul>
+
+<h2 id="help">Still stuck?</h2>
+<p>Ask in the <a href="https://t.me/onlydev_group">Telegram group</a>. Include the first error from <code>out/error.log</code>, your <code>lunch</code> target, and the output of <code>repo manifest -r | grep &lt;path&gt;</code> for the project involved.</p>
