@@ -1,50 +1,113 @@
 <!--
 title: Reporting bugs
 short: Report a bug
-description: How to report a ZeroOne OS bug with the logs needed to fix it.
+description: How to report a ZeroOne OS bug, with a log or without one: what to write, how to capture a bug report on the phone or with adb, and what each kind of bug needs.
 layout: wiki
 nav: wiki
 order: 30
 group: Use ZeroOne
 -->
 <h1>Reporting bugs</h1>
-<p class="lede">A bug with a log gets fixed. A bug without one usually doesn't. Five minutes here saves days of guessing.</p>
+<p class="lede">A good report says what happened, on which build, and how to make it happen again. A log turns a guess into a fix. You don't need a PC or root to send one.</p>
+
+<div class="cards">
+  <a href="#no-log"><b>No log</b><span>Can't capture one? A precise write-up and a screen recording still help a lot.</span></a>
+  <a href="#on-phone"><b>Log, no PC</b><span>A full bug report from Developer options. About two minutes.</span></a>
+  <a href="#with-adb"><b>Log with a PC</b><span>adb for live logs, and for bugs you can trigger on demand.</span></a>
+  <a href="#by-type"><b>By kind of bug</b><span>Bootloops, crashes, Bluetooth, calls, battery: what each one needs.</span></a>
+</div>
 
 <h2 id="where">Where to report</h2>
-<p>Use the bug tracker at <a href="https://bugs.fakhrads.dev">bugs.fakhrads.dev</a>. The Updater's <em>Report an issue</em> menu opens it too. For quick questions, ask in the <a href="https://t.me/onlydev_group">Telegram group</a> first.</p>
+<p>Use the bug tracker at <a href="https://bugs.fakhrads.dev">bugs.fakhrads.dev</a>. The Updater's <em>Report an issue</em> menu opens it too. For a quick question, or to check whether others see the same thing, ask in the <a href="https://t.me/onlydev_group">Telegram group</a> first.</p>
 
 <h2 id="checklist">Before you report</h2>
 <ol>
-  <li>Update to the <a href="/download/">latest build</a>. The bug may already be fixed.</li>
-  <li>Check the <em>Known issues</em> in the <a href="https://github.com/ZeroOne-OS/OTA/blob/zero-17/changelog/onyx.md">changelog</a>.</li>
-  <li>Turn off root modules, Xposed/LSPosed and custom kernels. Reproduce the bug without them.</li>
+  <li><strong>Update</strong> to the <a href="/download/">latest build</a>. The bug may already be fixed.</li>
+  <li><strong>Check the known issues</strong> in the <a href="https://github.com/ZeroOne-OS/OTA/blob/zero-17/changelog/onyx.md">changelog</a>, and search the tracker for the same bug.</li>
+  <li><strong>Reproduce it clean.</strong> Turn off Magisk/KernelSU modules, Xposed/LSPosed and custom kernels, and see whether the bug still happens. If it only happens with one of them, say which.</li>
+  <li><strong>Note the time.</strong> Write down the clock time when the bug happens. A log covers hours; the time tells us where to look.</li>
 </ol>
 
-<h2 id="bugreport">Collect a bug report</h2>
-<p>A full bug report has logcat, dmesg, the system state and the ANR and tombstone files. Take it <strong>right after</strong> the bug happens.</p>
-<h3 id="on-device">On the phone</h3>
-<ol>
-  <li>Turn on <strong>Developer options</strong>: Settings → About phone, tap <em>Build number</em> seven times.</li>
-  <li>Settings → System → Developer options → <strong>Take bug report</strong> → <em>Full report</em>.</li>
-  <li>When the notification appears, share the zip.</li>
+<h2 id="write-it-up">What to write</h2>
+<p>Every report needs these, log or not. Copy the template and fill it in:</p>
+<div class="code" data-title="Bug report template"><pre>Build:       ZeroOne-v17-20261209-onyx-OFFICIAL   (Settings → About phone)
+Clean flash or update from:   update from 20261207
+Root / modules / kernel:      none
+Steps:
+  1. Pair Sony WF-1000XM5
+  2. Pick LDAC in Bluetooth settings
+  3. Play music in YouTube Music
+Expected:    audio plays over LDAC
+Actual:      no sound, Bluetooth reconnects after ~10 s
+How often:   every time / sometimes / happened once
+Since:       first build with it / started after 20261207 / don't know
+Time:        14:32
+Attachments: bugreport zip, screen recording</pre></div>
+<ul>
+  <li><strong>One bug per report.</strong> Two problems in one report means one of them gets lost.</li>
+  <li><strong>Steps someone else can follow.</strong> "Bluetooth is broken" can't be acted on; "LDAC with these earbuds cuts out after 10 seconds" can.</li>
+  <li><strong>"Since"</strong> is gold: if it started with a given build, the fix is somewhere in that build's changes.</li>
+</ul>
+
+<h2 id="no-log">Without a log</h2>
+<p>Some bugs can't be logged: the phone is stuck, it's gone before you can react, or you simply can't. A report without a log still helps when it carries the rest:</p>
+<ol class="steps">
+  <li><strong>Record the screen</strong>Quick Settings → <em>Screen record</em>. For touch bugs, turn on Developer options → <em>Show taps</em> first, so the video shows where you touched.</li>
+  <li><strong>Screenshot what's on screen</strong>An error dialog, a wrong setting, a broken layout: power + volume down.</li>
+  <li><strong>Write it up with the template</strong>Especially the steps, how often, and the time.</li>
+  <li><strong>Add the context</strong>For calls and data: carrier, SIM slot, 4G/5G. For audio: speaker, wired, or which Bluetooth device. For an app: its name and version.</li>
 </ol>
-<h3 id="with-adb">With adb</h3>
+<p>If the bug comes back, try for a log next time: the <a href="#on-phone">on-phone bug report</a> takes two minutes and needs nothing else.</p>
+
+<h2 id="on-phone">Log without a PC</h2>
+<p>A full bug report holds the logs (logcat, kernel log), the system state, the crash and ANR files, and the kernel log of the previous boot. Take it <strong>right after</strong> the bug, while the logs still hold it.</p>
+<ol class="steps">
+  <li><strong>Turn on Developer options</strong>Settings → About phone → tap <em>Build number</em> seven times.</li>
+  <li><strong>Start the report</strong>Settings → System → Developer options → <em>Bug report</em> → <em>Full report</em>.</li>
+  <li><strong>Wait for the notification</strong>It takes one to three minutes. Keep using the phone normally meanwhile.</li>
+  <li><strong>Share the zip</strong>Tap the notification and attach the zip to your report on the tracker, or upload it to Google Drive and share the link.</li>
+</ol>
+<div class="note info"><p><strong>Faster next time:</strong> Developer options → <em>Bug report shortcut</em> puts <em>Bug report</em> in the power menu, so you can start one the moment the bug happens.</p></div>
+
+<h2 id="with-adb">Log with a PC</h2>
+<p>Install <a href="https://developer.android.com/tools/releases/platform-tools">platform-tools</a>, turn on Developer options → <em>USB debugging</em>, connect the phone and allow the PC.</p>
+<h3 id="adb-bugreport">A full bug report</h3>
 <div class="code" data-title="PC terminal"><pre><span class="p">$ </span>adb bugreport bugreport.zip</pre></div>
-<p>For a bug you can trigger on demand, a live logcat is often easier to read:</p>
+<h3 id="adb-logcat">A live log of one bug</h3>
+<p>For a bug you can trigger on demand, a clean logcat is smaller and easier to read than a full report:</p>
 <div class="code" data-title="PC terminal"><pre><span class="p">$ </span>adb logcat -c
 <span class="c"># reproduce the bug now, then:</span>
 <span class="p">$ </span>adb logcat -d -b all &gt; logcat.txt</pre></div>
+<h3 id="adb-crash">Only the crashes</h3>
+<div class="code" data-title="PC terminal"><pre><span class="p">$ </span>adb logcat -d -b crash &gt; crash.txt</pre></div>
 
-<h2 id="write-it-up">What to write</h2>
+<h2 id="by-type">What each kind of bug needs</h2>
 <table>
-  <thead><tr><th>Field</th><th>Example</th></tr></thead>
+  <thead><tr><th>Bug</th><th>What to send</th></tr></thead>
   <tbody>
-    <tr><td>Build</td><td><code>ZeroOne-v17-20261209-onyx-OFFICIAL</code> (Settings → About phone)</td></tr>
-    <tr><td>Steps</td><td>1. Pair Sony WF-1000XM5. 2. Pick LDAC. 3. Play music.</td></tr>
-    <tr><td>Expected</td><td>Audio plays over LDAC.</td></tr>
-    <tr><td>Actual</td><td>No sound, Bluetooth reconnects after 10 s.</td></tr>
-    <tr><td>How often</td><td>Every time / sometimes / once</td></tr>
-    <tr><td>Attachments</td><td>bug report zip, screen recording</td></tr>
+    <tr><td>Bootloop, or stuck on the boot animation</td><td>If USB debugging was on: <code>adb logcat -b all &gt; boot.txt</code> while it loops. Once it boots again, take a <a href="#on-phone">bug report</a> straight away: it includes the kernel log of the boot that failed. See <a href="#bootloop">below</a> if it never boots.</td></tr>
+    <tr><td>App crash or "keeps stopping"</td><td>Bug report or <code>adb logcat -d -b crash</code>, plus the app name and version.</td></tr>
+    <tr><td>Freeze, reboot by itself</td><td>Bug report right after the phone is back. Note the time it froze.</td></tr>
+    <tr><td>Bluetooth (audio, codec, pairing)</td><td>Developer options → <em>Enable Bluetooth HCI snoop log</em> → <em>Enabled</em>, turn Bluetooth off and on, reproduce, then a full bug report (the snoop log goes in it). Name the device and the codec.</td></tr>
+    <tr><td>Wi-Fi</td><td>Developer options → <em>Enable Wi-Fi verbose logging</em>, reproduce, bug report.</td></tr>
+    <tr><td>Calls, SMS, mobile data, VoLTE, Wi-Fi calling</td><td>Reproduce, then a bug report, or <code>adb logcat -d -b radio -b main -b system &gt; radio.txt</code>. Name the carrier, the country and the SIM slot.</td></tr>
+    <tr><td>Battery drain</td><td>When it drains, a bug report plus a screenshot of Settings → Battery. With a PC: <code>adb shell dumpsys batterystats --reset</code>, use the phone for a few hours, then <code>adb bugreport</code>.</td></tr>
+    <tr><td>Heat, lag, stutter</td><td>Screen recording of the stutter, then a bug report. Say what was running and whether it was charging.</td></tr>
+    <tr><td>Camera</td><td>Which camera app, lens and mode; a bug report right after.</td></tr>
+    <tr><td>Audio</td><td>Speaker, earpiece, wired or Bluetooth; which app; a bug report right after.</td></tr>
+    <tr><td>Visual (layout, colors, translations)</td><td>A screenshot is usually enough. Say the language and the display size setting.</td></tr>
   </tbody>
 </table>
-<div class="note info"><p>Bug reports contain personal data, such as app names and Wi-Fi names. Share them with the maintainer, not in a public group.</p></div>
+
+<h3 id="bootloop">If the phone never boots</h3>
+<ol>
+  <li>Hold <span class="kbd">Volume Up + Power</span> to get into ZeroOne Recovery, then <em>Advanced</em> → <em>Enable ADB</em>.</li>
+  <li>Read the kernel log the failed boot left behind (do it before booting again, since the next boot replaces it):
+<div class="code" data-title="PC terminal"><pre><span class="p">$ </span>adb shell ls /sys/fs/pstore
+<span class="p">$ </span>adb shell 'cat /sys/fs/pstore/console-ramoops*' &gt; last_kmsg.txt</pre></div></li>
+  <li>Send that file with the build and what you did just before (update, module, setting).</li>
+</ol>
+<p>To get the phone working again in the meantime, see <a href="/wiki/troubleshooting/">Troubleshooting</a>.</p>
+
+<h2 id="privacy">Privacy</h2>
+<div class="note info"><p>A bug report holds personal data: app names, Wi-Fi network names, account names, phone numbers in radio logs, and location history. Attach it to the tracker or send it to the maintainer directly; don't post it in a public group. A screenshot or screen recording can show notifications and messages, so check it before sharing.</p></div>
