@@ -1,0 +1,23 @@
+{
+  "name": "zeroone-website",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "The website and wiki of ZeroOne OS, built with Preact and prerendered to static HTML.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir .ssr --emptyOutDir && node scripts/prerender.js",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "preact-render-to-string": "^6.8.3",
+    "vite": "^8.4.2"
+  }
+}

@@ -1,4 +1,4 @@
-# Build the site with tools/build.py and publish it to GitHub Pages on every push to main.
+# Build the Preact site (prerendered to static HTML) and publish it to GitHub Pages on every push to main.
 name: Pages
 
 on:
@@ -19,17 +19,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-node@v6
         with:
-          python-version: "3.12"
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
       - name: Build
-        run: python3 tools/build.py
+        run: npm run build
       - uses: actions/configure-pages@v5
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request'
         with:
-          path: _site
+          path: dist
 
   deploy:
     if: github.event_name != 'pull_request'

@@ -1,4 +1,4 @@
-_site/
-__pycache__/
-*.pyc
+node_modules/
+dist/
+.ssr/
 .DS_Store
