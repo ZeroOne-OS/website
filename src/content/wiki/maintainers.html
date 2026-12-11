@@ -62,9 +62,13 @@ group: Develop
 <p><code>packages/apps/Launcher3</code> is Zero Launcher, and <code>zeroone.mk</code> installs it on every device. The device tree adds nothing. Don't add another launcher: Zero Launcher replaces Launcher3, Pixel Launcher and <code>Home</code>.</p>
 
 <h3 id="zeroengine">ZeroEngine</h3>
-<p>ZeroEngine is the game engine and game panel (it replaces GameSpace). It needs three lines and one decision about your device's nodes.</p>
+<p>ZeroEngine is the game engine and game panel (it replaces GameSpace). It needs a few lines in your makefiles, a <a href="#zeroengine-config">device config</a> with the numbers only your device has, and access to your device's nodes.</p>
 <div class="code" data-title="device.mk"><pre><span class="c"># ZeroEngine: the app and its init script</span>
 $(call inherit-product-if-exists, packages/apps/ZeroEngine/zeroengine.mk)
+
+<span class="c"># ZeroEngine's device config (see below)</span>
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/zeroengine/device.json:$(TARGET_COPY_OUT_PRODUCT)/etc/zeroengine/device.json
 
 <span class="c"># ZeroEngine opens apps in floating windows over games. The WM shell only sets up freeform</span>
 <span class="c"># windows when freeform support is on at boot.</span>
@@ -79,15 +83,97 @@ PRODUCT_COPY_FILES += \
   <tbody>
     <tr><td>CPU load, governors, frequency limits</td><td><code>/proc/stat</code>, <code>/sys/devices/system/cpu</code></td><td>Covered by <code>sepolicy/common</code>. To write governors and limits, your init hands those nodes to the system user (<code>chown system system</code>), as <code>init.onyx.rc</code> does for each <code>policyN/scaling_governor</code>.</td></tr>
     <tr><td>GPU clock, load and governor</td><td><code>/sys/class/kgsl/kgsl-3d0</code> (Adreno)</td><td>Covered by <code>sepolicy/qcom</code>. Label the devfreq folder <code>vendor_sysfs_kgsl</code> in <code>genfs_contexts</code> if your tree leaves it unlabeled, and hand the nodes it writes (<code>min_clock_mhz</code>, <code>max_clock_mhz</code>, the devfreq governor) to the system user in init.</td></tr>
-    <tr><td>I/O scheduler and read-ahead</td><td><code>/sys/block/sda/queue</code> (UFS)</td><td><code>sepolicy/qcom</code> covers <code>vendor_sysfs_sd</code>. Label your userdata LUN's <code>scheduler</code> node in <code>genfs_contexts</code> (its path has your UFS controller's address).</td></tr>
+    <tr><td>I/O scheduler and read-ahead</td><td><code>/sys/block/&lt;disk&gt;/queue</code>: <code>storage.block</code> in the device config, else the first <code>sd*</code>, <code>mmcblk*</code> or <code>nvme*n*</code> disk</td><td><code>sepolicy/qcom</code> covers <code>vendor_sysfs_sd</code>. Label your userdata LUN's <code>scheduler</code> node in <code>genfs_contexts</code> (its path has your UFS controller's address).</td></tr>
     <tr><td>TCP congestion control</td><td><code>/proc/sys/net/ipv4/tcp_congestion_control</code></td><td>Nothing: <code>init.zeroengine.rc</code> writes it. The list comes from your kernel's <code>CONFIG_TCP_CONG_*</code>.</td></tr>
     <tr><td>Sched boost for heavy games</td><td>A perf lock through <code>BoostFramework</code> and the QTI perf HAL (perfd)</td><td>Only when <code>config_supportsBoostFramework</code> is <code>true</code> and <code>vendor.qti.hardware.perf2.IPerf/default</code> is declared. Otherwise the switch is hidden.</td></tr>
-    <tr><td>Touch game mode, sensitivity, report rate</td><td>Xiaomi's touchfeature HAL (<code>vendor.xiaomi.hw.touchfeature.ITouchFeature/default</code>), else <code>/sys/class/touch/touch_dev</code></td><td>With the HAL: in your tree, <code>allow system_app &lt;hal&gt;_service:service_manager find;</code> and <code>binder_call(system_app, &lt;hal&gt;_default)</code>. Without either, the touch settings do nothing and no error is shown.</td></tr>
-    <tr><td>Board temperature, thermal mode per app</td><td><code>/sys/devices/virtual/thermal/thermal_message/board_sensor_temp</code> and <code>sconfig</code> (Xiaomi), <code>/sys/class/thermal</code></td><td>Reading <code>sysfs_thermal</code> is covered. Writing <code>sconfig</code>: label it and grant <code>rw_file_perms</code> in your tree.</td></tr>
+    <tr><td>Touch game mode, sensitivity, report rate</td><td>Xiaomi's touchfeature HAL (<code>vendor.xiaomi.hw.touchfeature.ITouchFeature/default</code>), else the driver nodes (<code>touch.sysfs_dir</code> in the device config, default <code>/sys/class/touch/touch_dev</code>)</td><td>With the HAL: in your tree, <code>allow system_app &lt;hal&gt;_service:service_manager find;</code> and <code>binder_call(system_app, &lt;hal&gt;_default)</code>. Without either, the touch settings do nothing and no error is shown.</td></tr>
+    <tr><td>Board temperature, thermal mode per app</td><td>The nodes in the device config's <code>thermal</code> block (Xiaomi: <code>thermal_message/board_sensor_temp</code> and <code>sconfig</code>), <code>/sys/class/thermal</code></td><td>Reading <code>sysfs_thermal</code> is covered. Writing the scenario node: label it and grant <code>rw_file_perms</code> in your tree.</td></tr>
     <tr><td>KProfiles</td><td><code>/sys/kernel/kprofiles/kp_mode</code></td><td>Only with a KProfiles kernel: label the node and grant <code>rw_file_perms</code> in your tree.</td></tr>
     <tr><td>Battery details (cycle count, gauge capacity)</td><td><code>/sys/class/power_supply/battery</code></td><td>Grant read access to the type your tree labels it with (onyx: <code>vendor_sysfs_xm_power</code>).</td></tr>
   </tbody>
 </table>
+<h3 id="zeroengine-config">ZeroEngine device config</h3>
+<p>ZeroEngine works out most of your device by itself: CPU clusters and their frequency steps, GPU levels, the disk, whether KProfiles and the touch HAL are there. What it cannot know goes in <code>configs/zeroengine/device.json</code> in your tree, installed to <code>/product/etc/zeroengine/device.json</code> by the line above. <code>/product</code> is readable by ZeroEngine without a sepolicy rule.</p>
+<p>Every block is optional. A missing block is never filled with another device's numbers:</p>
+<table>
+  <thead><tr><th>Block</th><th>What it holds</th><th>Without it</th></tr></thead>
+  <tbody>
+    <tr><td><code>thermal</code></td><td>Xiaomi devices: the mi_thermald scenario node and your device's number for each scenario (<code>normal</code> is required), the skin zone, the board temperature node, the skin sensor weights</td><td>Thermal modes and a game's own scenario are hidden; game profiles still set KProfiles and the Android game mode. The skin temperature is unknown.</td></tr>
+    <tr><td><code>game_skin_loop</code></td><td>The skin temperature a Balanced or Battery game is held at, and per cpufreq policy the floor, ceiling, emergency floor and exponent, plus the GPU range</td><td>Off: those games run on the scenario and KProfiles alone</td></tr>
+    <tr><td><code>limits</code></td><td>The range Expert mode offers: per cluster the highest CPU minimum and lowest CPU maximum, and the GPU floor</td><td>Half of a cluster's top frequency as the lowest maximum, 60&nbsp;% as the highest minimum, the middle GPU level as the floor</td></tr>
+    <tr><td><code>storage</code></td><td>The disk Expert mode tunes</td><td>The first <code>sd*</code>, <code>mmcblk*</code> or <code>nvme*n*</code> disk</td></tr>
+    <tr><td><code>touch</code></td><td>The touch driver's nodes, used only without the touchfeature HAL</td><td>Xiaomi's <code>/sys/class/touch/touch_dev</code> and <code>/proc/xm_htc_report_rate</code>, if they exist</td></tr>
+  </tbody>
+</table>
+<p>The POCO F7's file is below. Start from it and replace or delete every value: never keep a number you have not checked on your device. The full schema, with every field explained, is <a href="https://github.com/ZeroOne-OS/android_packages_apps_ZeroEngine/blob/zero-17/docs/device-config.md"><code>docs/device-config.md</code></a> in ZeroEngine.</p>
+<div class="code" data-title="configs/zeroengine/device.json (POCO F7)"><pre>{
+  "version": 1,
+  "device": "onyx",
+  "thermal": {
+    "scenario_node": "/sys/devices/virtual/thermal/thermal_message/sconfig",
+    "scenarios": {
+      "normal": 0,
+      "normal_plus": 50,
+      "no_limits": 6,
+      "navigation": 10,
+      "video": 11,
+      "videochat": 14,
+      "camera": 15,
+      "game": 18,
+      "strict_game": 19,
+      "heavy_game": 20
+    },
+    "skin_zone": "quiet_therm",
+    "board_temp_node": "/sys/devices/virtual/thermal/thermal_message/board_sensor_temp",
+    "virtual_skin": {
+      "compensation_mc": 1034,
+      "weights": {
+        "battery": 242,
+        "pa_therm0": 424,
+        "pa_therm1": -165,
+        "quiet_therm": 715,
+        "charger_therm": -228,
+        "wifi_therm": 222,
+        "cpu_therm": -268
+      }
+    }
+  },
+  "game_skin_loop": {
+    "target_mc": 39000,
+    "emergency_mc": 50000,
+    "clusters": [
+      { "policy": 0, "floor_khz": 1075200, "ceiling_khz": 1900800, "exponent": 0.45, "emergency_khz": 1075200 },
+      { "policy": 2, "floor_khz": 1190400, "ceiling_khz": 2323200, "exponent": 0.80, "emergency_khz": 940800 },
+      { "policy": 5, "floor_khz": 1190400, "ceiling_khz": 2323200, "exponent": 0.95, "emergency_khz": 940800 },
+      { "policy": 7, "floor_khz": 1094400, "ceiling_khz": 2169600, "exponent": 1.50, "emergency_khz": 787200 }
+    ],
+    "gpu": { "floor_mhz": 644, "ceiling_mhz": 965 }
+  },
+  "limits": {
+    "cpu": [
+      { "first_cpu": 0, "min_freq_at_most_khz": 1516800, "max_freq_at_least_khz": 1248000 },
+      { "first_cpu": 2, "min_freq_at_most_khz": 1824000, "max_freq_at_least_khz": 1478400 },
+      { "first_cpu": 7, "min_freq_at_most_khz": 1478400, "max_freq_at_least_khz": 1209600 }
+    ],
+    "gpu_floor_mhz": 644
+  },
+  "storage": {
+    "block": "sda"
+  },
+  "touch": {
+    "sysfs_dir": "/sys/class/touch/touch_dev",
+    "report_rate_node": "/proc/xm_htc_report_rate"
+  }
+}</pre></div>
+<p>Where the values come from:</p>
+<ul>
+  <li><strong>Scenario numbers</strong>: the <code>thermal-&lt;scenario&gt;.conf</code> files under <code>/vendor/etc</code> and the scenario map of the stock ROM's PowerKeeper or Joyose. Write each number to the node and check in the thermal daemon's log that the matching config loads. A scenario you cannot confirm is left out: ZeroEngine then uses <code>normal</code> for it and does not offer it.</li>
+  <li><strong>Skin zone and weights</strong>: <code>adb shell 'for z in /sys/class/thermal/thermal_zone*; do echo "$(cat $z/type) $(cat $z/temp)"; done'</code> lists the zones. Take the weights from your vendor's VIRTUAL-SENSOR thermal config when you have it; otherwise give only <code>skin_zone</code>.</li>
+  <li><strong>Game skin loop</strong>: leave it out until you have measured your SoC. Ceilings go where a cluster's power per MHz climbs steeply, floors where a game still runs.</li>
+  <li><strong>Limits</strong>: your kernel's lowest sane caps (the KProfiles Battery and Cool Battery caps on a KProfiles kernel) and the GPU floor your power HAL holds while SurfaceFlinger blurs.</li>
+</ul>
+<p>Check it on the device: <code>adb logcat -s ZeroEngineDeviceConfig</code> shows the file being read, or the block it skipped and why.</p>
+
 <p>Check your device with SELinux enforcing: open every ZeroEngine page, then <code>adb logcat -b events | grep avc</code> (or <code>adb shell dmesg | grep avc</code>) must show no denial for <code>system_app</code> on a node ZeroEngine uses. Fix a denial with a rule in your tree, never with permissive or a broad rule such as <code>sysfs:file rw_file_perms</code>.</p>
 
 <h3 id="dolby">Dolby Atmos (LunarisDolby)</h3>
