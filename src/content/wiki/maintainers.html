@@ -1,0 +1,208 @@
+<!--
+title: Maintain a device
+short: Maintainer guide
+description: Everything an official ZeroOne OS device maintainer sets up: applying, the device repos, the ZeroOne apps in a device tree (ZeroEngine, Zero Launcher, Dolby), the private build repo with the signing keys, releases and the development flow.
+layout: wiki
+nav: wiki
+order: 65
+group: Develop
+-->
+<h1>Maintain a device</h1>
+<p class="lede">An official device has a maintainer who owns it, builds ZeroOne OS for it and ships the updates. This page is the whole setup, from the application to the monthly release.</p>
+
+<div class="note info">
+  <p><strong>The short version:</strong> get ZeroOne booting on your device (<a href="/wiki/build/">Build</a>, <a href="/wiki/device-bringup/">Bring up a device</a>), <a href="https://github.com/ZeroOne-OS/maintainership/issues/new?template=apply.yml">apply</a>, move your device repos to the ZeroOne-OS org, add the ZeroOne apps to your device tree, then build official releases with <code>build-zeroone.sh</code> from your private <code>maintainer_&lt;codename&gt;</code> repo and send the OTA entry as a pull request.</p>
+</div>
+
+<h2 id="flow">How it works</h2>
+<table>
+  <thead><tr><th>Step</th><th>Who</th><th>What happens</th></tr></thead>
+  <tbody>
+    <tr><td>1. Apply</td><td>You</td><td>An issue with the form in <a href="https://github.com/ZeroOne-OS/maintainership">ZeroOne-OS/maintainership</a>.</td></tr>
+    <tr><td>2. Review</td><td>ZeroOne</td><td>Your sources and your build are checked. Questions come as comments on the issue.</td></tr>
+    <tr><td>3. Onboarding</td><td>ZeroOne</td><td>You are invited to the ZeroOne-OS org as the maintainer of the team <code>device-&lt;codename&gt;</code>. The team gets <strong>Maintain</strong> on your device repos and write access to the private <code>maintainer_&lt;codename&gt;</code> repo with the build script and your device's signing keys.</td></tr>
+    <tr><td>4. Set up</td><td>You</td><td>Push your device repos to the org on the branch <code>&lt;codename&gt;-17</code>, add the ZeroOne apps to the device tree, fill in your private repo.</td></tr>
+    <tr><td>5. Release</td><td>You</td><td>An <code>OFFICIAL</code> build, uploaded, and a pull request to <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a>. Phones see it once it is merged.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="apply">1. Before you apply</h2>
+<ul>
+  <li>You own the device and use it. Every build you release, you ran first.</li>
+  <li>It boots ZeroOne OS from your own build, with SELinux <strong>Enforcing</strong>. Calls, mobile data, Wi-Fi, Bluetooth, cameras and fingerprint work.</li>
+  <li>Your device tree, vendor tree and kernel are public, with their git history and the original authors kept.</li>
+  <li>You can build on your own Linux machine: see <a href="/wiki/build/#requirements">What you need</a>.</li>
+</ul>
+<p>Then <a href="https://github.com/ZeroOne-OS/maintainership/issues/new?template=apply.yml">open the application</a>. It asks for the device, its sources, proof that your build runs (Settings → About phone, <code>adb shell getenforce</code>, <code>adb shell getprop ro.zeroone.version</code>), what works and what doesn't.</p>
+
+<h2 id="repos">2. Your repos in the org</h2>
+<p>Once you are accepted, your device repos live in the ZeroOne-OS org. ZeroOne creates them empty (or you keep the names you have) and gives your team <strong>Maintain</strong>: you push, merge, manage issues and pull requests, but cannot delete the repo.</p>
+<div class="code" data-title="Move a repo with its history"><pre><span class="p">$ </span>cd ~/zeroone/device/vendor/mydevice
+<span class="p">$ </span>git remote add zeroone https://github.com/ZeroOne-OS/android_device_vendor_mydevice
+<span class="p">$ </span>git push zeroone HEAD:refs/heads/mydevice-17</pre></div>
+<table>
+  <thead><tr><th>Repo kind</th><th>Branch</th><th>Examples</th></tr></thead>
+  <tbody>
+    <tr><td>Your device (device tree, vendor blobs, device firmware)</td><td><code>&lt;codename&gt;-17</code></td><td><code>onyx-17</code></td></tr>
+    <tr><td>Shared by every device on a SoC (kernel, kernel modules, audio HAL forks)</td><td><code>&lt;soc&gt;-17</code></td><td><code>sm8735-17</code></td></tr>
+    <tr><td>The ROM (frameworks, apps, <code>vendor/lineage</code>, ...)</td><td><code>zero-17</code></td><td>owner only: send pull requests</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li><strong>One branch per repo.</strong> No test or side branches: work on <code>&lt;codename&gt;-17</code>. Try changes locally, push what works.</li>
+  <li><strong>No force pushes.</strong> The branch is protected from force pushes and deletion. To undo a commit, push a revert.</li>
+  <li><strong>The device repos are the device's, not yours alone.</strong> If you stop, they stay in the org for the next maintainer.</li>
+  <li>A SoC already in the org (for example <code>sm8735</code>)? Use its repos and send your changes there as pull requests, so every device on it gets them.</li>
+</ul>
+
+<h2 id="device-tree">3. The ZeroOne apps in your device tree</h2>
+<p>A LineageOS 24.0 device tree builds ZeroOne as it is (<a href="/wiki/device-bringup/">Bring up a device</a>): <code>common_full_phone.mk</code> pulls in <code>vendor/lineage/config/zeroone.mk</code>. These are the parts that need your device tree.</p>
+
+<h3 id="zerolauncher">Zero Launcher: nothing to do</h3>
+<p><code>packages/apps/Launcher3</code> is Zero Launcher, and <code>zeroone.mk</code> installs it on every device. The device tree adds nothing. Don't add another launcher: Zero Launcher replaces Launcher3, Pixel Launcher and <code>Home</code>.</p>
+
+<h3 id="zeroengine">ZeroEngine</h3>
+<p>ZeroEngine is the game engine and game panel (it replaces GameSpace). It needs three lines and one decision about your device's nodes.</p>
+<div class="code" data-title="device.mk"><pre><span class="c"># ZeroEngine: the app and its init script</span>
+$(call inherit-product-if-exists, packages/apps/ZeroEngine/zeroengine.mk)
+
+<span class="c"># ZeroEngine opens apps in floating windows over games. The WM shell only sets up freeform</span>
+<span class="c"># windows when freeform support is on at boot.</span>
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.software.freeform_window_management.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.freeform_window_management.xml</pre></div>
+<div class="code" data-title="BoardConfig.mk"><pre><span class="c"># After BOARD_USES_QCOM_HARDWARE is set</span>
+-include packages/apps/ZeroEngine/BoardConfig.mk</pre></div>
+<p><code>BoardConfig.mk</code> adds ZeroEngine's sepolicy: <code>sepolicy/common</code> (platform types, every device) and, when <code>BOARD_USES_QCOM_HARDWARE</code> is <code>true</code>, <code>sepolicy/qcom</code> (the types of <code>device/qcom/sepolicy_vndr</code>). Everything that only your device has is labeled and granted in <strong>your</strong> tree. The POCO F7 does it in <code>device/xiaomi/onyx/sepolicy/vendor/zeroengine.te</code>.</p>
+<p>Each feature checks its node at run time. Without it, the feature is unavailable or does nothing, and the rest of the app keeps working. Give ZeroEngine what your device has:</p>
+<table>
+  <thead><tr><th>Feature</th><th>What it uses</th><th>On your device</th></tr></thead>
+  <tbody>
+    <tr><td>CPU load, governors, frequency limits</td><td><code>/proc/stat</code>, <code>/sys/devices/system/cpu</code></td><td>Covered by <code>sepolicy/common</code>. To write governors and limits, your init hands those nodes to the system user (<code>chown system system</code>), as <code>init.onyx.rc</code> does for each <code>policyN/scaling_governor</code>.</td></tr>
+    <tr><td>GPU clock, load and governor</td><td><code>/sys/class/kgsl/kgsl-3d0</code> (Adreno)</td><td>Covered by <code>sepolicy/qcom</code>. Label the devfreq folder <code>vendor_sysfs_kgsl</code> in <code>genfs_contexts</code> if your tree leaves it unlabeled, and hand the nodes it writes (<code>min_clock_mhz</code>, <code>max_clock_mhz</code>, the devfreq governor) to the system user in init.</td></tr>
+    <tr><td>I/O scheduler and read-ahead</td><td><code>/sys/block/sda/queue</code> (UFS)</td><td><code>sepolicy/qcom</code> covers <code>vendor_sysfs_sd</code>. Label your userdata LUN's <code>scheduler</code> node in <code>genfs_contexts</code> (its path has your UFS controller's address).</td></tr>
+    <tr><td>TCP congestion control</td><td><code>/proc/sys/net/ipv4/tcp_congestion_control</code></td><td>Nothing: <code>init.zeroengine.rc</code> writes it. The list comes from your kernel's <code>CONFIG_TCP_CONG_*</code>.</td></tr>
+    <tr><td>Sched boost for heavy games</td><td>A perf lock through <code>BoostFramework</code> and the QTI perf HAL (perfd)</td><td>Only when <code>config_supportsBoostFramework</code> is <code>true</code> and <code>vendor.qti.hardware.perf2.IPerf/default</code> is declared. Otherwise the switch is hidden.</td></tr>
+    <tr><td>Touch game mode, sensitivity, report rate</td><td>Xiaomi's touchfeature HAL (<code>vendor.xiaomi.hw.touchfeature.ITouchFeature/default</code>), else <code>/sys/class/touch/touch_dev</code></td><td>With the HAL: in your tree, <code>allow system_app &lt;hal&gt;_service:service_manager find;</code> and <code>binder_call(system_app, &lt;hal&gt;_default)</code>. Without either, the touch settings do nothing and no error is shown.</td></tr>
+    <tr><td>Board temperature, thermal mode per app</td><td><code>/sys/devices/virtual/thermal/thermal_message/board_sensor_temp</code> and <code>sconfig</code> (Xiaomi), <code>/sys/class/thermal</code></td><td>Reading <code>sysfs_thermal</code> is covered. Writing <code>sconfig</code>: label it and grant <code>rw_file_perms</code> in your tree.</td></tr>
+    <tr><td>KProfiles</td><td><code>/sys/kernel/kprofiles/kp_mode</code></td><td>Only with a KProfiles kernel: label the node and grant <code>rw_file_perms</code> in your tree.</td></tr>
+    <tr><td>Battery details (cycle count, gauge capacity)</td><td><code>/sys/class/power_supply/battery</code></td><td>Grant read access to the type your tree labels it with (onyx: <code>vendor_sysfs_xm_power</code>).</td></tr>
+  </tbody>
+</table>
+<p>Check your device with SELinux enforcing: open every ZeroEngine page, then <code>adb logcat -b events | grep avc</code> (or <code>adb shell dmesg | grep avc</code>) must show no denial for <code>system_app</code> on a node ZeroEngine uses. Fix a denial with a rule in your tree, never with permissive or a broad rule such as <code>sysfs:file rw_file_perms</code>.</p>
+
+<h3 id="dolby">Dolby Atmos (LunarisDolby)</h3>
+<p>LunarisDolby is the Dolby Atmos app. It only controls the Dolby effect your vendor already ships, so add it <strong>only if your vendor blobs have Dolby (DAX)</strong>:</p>
+<div class="code" data-title="device.mk"><pre><span class="c"># Dolby Atmos (needs the vendor's Dolby effect and service)</span>
+PRODUCT_PACKAGES += \
+    LunarisDolby</pre></div>
+<p>It replaces MusicFX and AudioFX. On a device without Dolby, leave it out and keep the default equalizer.</p>
+
+<h3 id="updater">Updater</h3>
+<p>Official devices use the official feed, so <strong>don't</strong> add the Updater overlay from <a href="/wiki/device-bringup/#updater">Bring up a device</a>. The Updater reads <code>ZeroOne-OS/OTA</code> (<code>zero-17</code>) for <code>ro.zeroone.device</code>, your codename.</p>
+
+<h3 id="device-flags">Device flags</h3>
+<p>Set the flags of <a href="/wiki/device-bringup/#knobs">Device flags</a> that apply: reverse charging, face unlock HAL, Quick Tap, blur. Keep <code>WITH_GMS</code> and <code>WITH_REVANCED</code> at their defaults in official builds.</p>
+
+<h2 id="private-repo">4. Your private build repo</h2>
+<p>ZeroOne makes your device's signing keys and gives them to you in a private repo, <code>ZeroOne-OS/maintainer_&lt;codename&gt;</code>. Only your team and the ZeroOne owner can see it.</p>
+<div class="code" data-title="maintainer_mydevice/"><pre>build-zeroone.sh      <span class="c"># syncs, signs with keys/, builds, checks, writes the OTA entry</span>
+maintainer.conf       <span class="c"># DEVICE, MAINTAINER, DOWNLOAD_URL, SRC_DIR</span>
+local_manifest.xml    <span class="c"># your device repos</span>
+keys/                 <span class="c"># the device's signing keys, copied to vendor/lineage-priv/keys</span>
+README.md</pre></div>
+<h3 id="setup">Set it up once</h3>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>git clone https://github.com/ZeroOne-OS/maintainer_mydevice ~/maintainer_mydevice
+<span class="p">$ </span>cd ~/maintainer_mydevice
+<span class="p">$ </span>nano local_manifest.xml   <span class="c"># replace every FIXME with the repo's path</span>
+<span class="p">$ </span>nano maintainer.conf      <span class="c"># DOWNLOAD_URL: where you upload the zips</span>
+<span class="p">$ </span>git commit -am "mydevice: Fill in the manifest" &amp;&amp; git push</pre></div>
+<div class="code" data-title="local_manifest.xml"><pre>&lt;manifest&gt;
+  &lt;remote name="zeroone" fetch="https://github.com/" /&gt;
+
+  &lt;!-- device repos --&gt;
+  &lt;project path="device/vendor/mydevice" name="ZeroOne-OS/android_device_vendor_mydevice" remote="zeroone" revision="mydevice-17" /&gt;
+  &lt;project path="vendor/vendor/mydevice" name="ZeroOne-OS/proprietary_vendor_vendor_mydevice" remote="zeroone" revision="mydevice-17" /&gt;
+  &lt;project path="kernel/vendor/sm1234" name="ZeroOne-OS/android_kernel_vendor_sm1234" remote="zeroone" revision="sm1234-17" /&gt;
+  &lt;!-- end of device repos --&gt;
+&lt;/manifest&gt;</pre></div>
+<p>Repos you need from LineageOS (for example <code>hardware/xiaomi</code>) go in the same file. Replace a repo of the main manifest with <code>&lt;remove-project&gt;</code> only after asking in the maintainers group: if it is a ZeroOne-OS repo, the fix belongs there.</p>
+
+<h3 id="build">Build</h3>
+<div class="code" data-title="Terminal"><pre><span class="p">$ </span>cd ~/maintainer_mydevice
+<span class="p">$ </span>git pull                                         <span class="c"># script updates come this way</span>
+<span class="p">$ </span>./build-zeroone.sh                               <span class="c"># test build: UNOFFICIAL, userdebug</span>
+<span class="p">$ </span>ZEROONE_BUILD_TYPE=Official ./build-zeroone.sh   <span class="c"># release build: OFFICIAL</span></pre></div>
+<p>The script checks the machine, runs <code>repo init</code> on <code>zero-17</code>, installs your manifest as <code>.repo/local_manifests/zeroone-device.xml</code>, syncs (three tries), copies <code>keys/</code> to <code>vendor/lineage-priv/keys</code>, runs <code>lunch lineage_&lt;codename&gt;-&lt;release&gt;-&lt;variant&gt;</code> and <code>m zeroone</code>, then checks the result: <code>release-keys</code>, the OTA certificate is your device's, and the build type matches. It stops with a clear message at the first problem.</p>
+<table>
+  <thead><tr><th>Variable</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>ZEROONE_BUILD_TYPE=Official</code></td><td>An <code>OFFICIAL</code> build. Refuses to build without your keys.</td></tr>
+    <tr><td>first argument</td><td><code>userdebug</code> (default), <code>user</code> or <code>eng</code>.</td></tr>
+    <tr><td><code>SRC=/path</code></td><td>The source tree (default: <code>SRC_DIR</code> in <code>maintainer.conf</code>, else <code>~/zeroone-17</code>).</td></tr>
+    <tr><td><code>NO_SYNC=1</code></td><td>Build the tree as it is: for a rebuild after a local change.</td></tr>
+    <tr><td><code>SETUP_ONLY=1</code></td><td>Sync and install the keys, then stop.</td></tr>
+    <tr><td><code>KEYS=none</code></td><td>AOSP test-keys, for a quick test you never share.</td></tr>
+  </tbody>
+</table>
+<p>At the end it prints the zip, its SHA-256 and <code>&lt;codename&gt;.json</code>, the OTA entry, all in <code>out/target/product/&lt;codename&gt;/</code>.</p>
+<p><strong>Don't edit <code>build-zeroone.sh</code>.</strong> It is the same for every device and is replaced when ZeroOne updates it. Device settings belong in <code>maintainer.conf</code> and <code>local_manifest.xml</code>. Need something in the script? Ask in the maintainers group.</p>
+
+<h2 id="keys">5. The signing keys</h2>
+<ul>
+  <li>Your device has its own keys, made by ZeroOne. Every official build of the device is signed with them, so an update from another maintainer or another machine installs over it.</li>
+  <li><strong>Never share them.</strong> Don't copy <code>keys/</code> to a public repo, a cloud drive or a chat. Whoever has them can make updates every phone of your device accepts.</li>
+  <li><strong>If they may have leaked</strong> (a lost laptop, a wrong push), tell the owner at once. The device then needs new keys, and every user has to clean flash.</li>
+  <li>Never sign an official build with other keys, and never release a test-keys build.</li>
+</ul>
+<p>Check a build on the phone: <code>adb shell getprop ro.build.tags</code> prints <code>release-keys</code>.</p>
+
+<h2 id="release">6. Releasing</h2>
+<ol>
+  <li>Build with <code>ZEROONE_BUILD_TYPE=Official</code>, flash it on your own device as an update over the previous release, use it for a day.</li>
+  <li>Run the <a href="#checklist">release checklist</a>.</li>
+  <li>Upload the zip to <code>DOWNLOAD_URL</code>.</li>
+  <li>Fork <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a> and on <code>zero-17</code> replace <code>&lt;codename&gt;.json</code> with the one the script wrote, and add the changes on top of <code>changelog/&lt;codename&gt;.md</code>. The first release also adds your device to <code>info/device-info.json</code>. Formats: <a href="/wiki/ota/">Ship OTA updates</a>.</li>
+  <li>Open a pull request titled <code>&lt;codename&gt;: &lt;date of the build&gt;</code>. Phones see the update when it is merged.</li>
+</ol>
+<p>Release at least once a month, so your device gets each month's security patch and ZeroOne's changes.</p>
+
+<h2 id="development">7. Day-to-day development</h2>
+<h3 id="where-changes-go">Where a change goes</h3>
+<table>
+  <thead><tr><th>The change</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td>Only your device needs it</td><td>Your device repos, pushed to <code>&lt;codename&gt;-17</code>.</td></tr>
+    <tr><td>Every device on your SoC needs it</td><td>The SoC repo (<code>&lt;soc&gt;-17</code>), as a pull request if another device shares it.</td></tr>
+    <tr><td>A fix or feature in the ROM itself (frameworks, apps, <code>vendor/lineage</code>, ZeroEngine)</td><td>A pull request to that repo's <code>zero-17</code>: see <a href="/wiki/contributing/">Contributing</a>.</td></tr>
+    <tr><td>Your device needs shared code to behave differently</td><td>Gate it in the shared repo behind a property or build flag that keeps the old behavior by default, and turn it on from your device tree (<a href="/wiki/device-bringup/#changing-shared-code">how</a>).</td></tr>
+    <tr><td>A change in <code>build-zeroone.sh</code></td><td>Ask in the maintainers group. It comes back with the next update of your private repo.</td></tr>
+  </tbody>
+</table>
+<h3 id="commits">Commits</h3>
+<ul>
+  <li>Commit as yourself, with a real name and the email of your GitHub account.</li>
+  <li>Subject: <code>mydevice: Fix the speaker on calls</code>, a short line that says what changes. The body says why. Same style as <a href="/wiki/contributing/#commits">Contributing</a>.</li>
+  <li>Taking a commit from another tree? Cherry-pick it so its author stays the author, and keep the license headers.</li>
+  <li>One change per commit, so a regression can be found and reverted alone.</li>
+</ul>
+<h3 id="rules">Rules for device changes</h3>
+<ul>
+  <li><strong>SELinux stays enforcing.</strong> No <code>permissive</code> domains, no <code>androidboot.selinux=permissive</code>. A denial is fixed with the narrowest rule that allows what is needed.</li>
+  <li><strong>Fix, don't disable.</strong> Find out why a vendor feature is broken before you turn it off.</li>
+  <li><strong>Check the device, not the file.</strong> Before you change a config, confirm it is the one in use: <code>getprop</code>, <code>dumpsys</code>, <code>lsmod</code>, <code>/proc/config.gz</code>, the product makefiles.</li>
+  <li>Kernel, init, sepolicy and HAL changes can bootloop. Know how you will get back (the previous build, a backup of <code>boot</code>, <code>vendor_boot</code> and <code>dtbo</code>) before you flash one.</li>
+  <li>Firmware is part of the vendor repo. Ship the firmware your blobs were taken from.</li>
+</ul>
+
+<h2 id="checklist">Release checklist</h2>
+<ul>
+  <li><code>adb shell getenforce</code> prints <code>Enforcing</code>; <code>ro.build.tags</code> is <code>release-keys</code>; the zip says <code>OFFICIAL</code>.</li>
+  <li>Updating from the previous release with the Updater works and keeps data.</li>
+  <li>Calls, SMS, mobile data, VoLTE, Wi-Fi, Bluetooth audio, GPS, cameras, fingerprint, speakers and microphone work.</li>
+  <li><code>adb logcat -b crash</code> is empty after boot and some use; no new <code>avc: denied</code> in <code>dmesg</code>.</li>
+  <li>ZeroEngine opens, and its pages for your device's features work (see <a href="#zeroengine">the table</a>).</li>
+  <li>The changelog lists what changed for users since the last release.</li>
+</ul>
+
+<h2 id="leaving">Stepping down</h2>
+<p>Tell the owner in the maintainers group or on your application issue. Your access to the device repos and the private repo ends, and the repos stay in the org for the next maintainer. A device without a release for two months loses its official status until someone maintains it again.</p>

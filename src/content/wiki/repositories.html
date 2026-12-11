@@ -17,6 +17,7 @@ group: Develop
     <tr><td><code>android</code></td><td>The repo manifest. <code>default.xml</code> is LineageOS's manifest with ZeroOne's forks swapped in. <code>snippets/zeroone.xml</code> adds ZeroOne's own projects.</td></tr>
     <tr><td><code>OTA</code></td><td>The OTA feed and changelogs read by the Updater and ZeroOne Hub.</td></tr>
     <tr><td><code>website</code></td><td>This website.</td></tr>
+    <tr><td><code>maintainership</code></td><td>Applications to maintain a device: see <a href="/wiki/maintainers/">Maintain a device</a>.</td></tr>
   </tbody>
 </table>
 
@@ -42,6 +43,9 @@ group: Develop
   <thead><tr><th>Path</th><th>Repo</th></tr></thead>
   <tbody>
     <tr><td><code>packages/apps/ZeroOneHub</code></td><td>ZeroOne Hub: customization and system tools</td></tr>
+    <tr><td><code>packages/apps/Launcher3</code></td><td>Zero Launcher (<code>android_packages_apps_Launcher3</code>), on every device</td></tr>
+    <tr><td><code>packages/apps/ZeroEngine</code></td><td>ZeroEngine: game engine and game panel. Devices opt in: see <a href="/wiki/maintainers/#zeroengine">ZeroEngine</a></td></tr>
+    <tr><td><code>packages/apps/LunarisDolby</code></td><td>Dolby Atmos, for devices whose vendor ships Dolby</td></tr>
     <tr><td><code>packages/apps/Dialer</code>, <code>Messaging</code>, <code>Contacts</code>, <code>Gallery2</code></td><td>Zero App Suite: Phone, Messages, Contacts, Gallery</td></tr>
     <tr><td><code>packages/apps/Cloax</code>, <code>AppLocker</code>, <code>vendor/cloax</code></td><td>Private space, App Lock and Dual Apps</td></tr>
     <tr><td><code>packages/apps/LMOFreeform</code>, <code>LMOSystemUIClock</code></td><td>Freeform windows, lock screen clocks</td></tr>
@@ -76,4 +80,4 @@ group: Develop
     <tr><td><code>vendor/xiaomi/onyx-perf</code></td><td><code>proprietary_vendor_xiaomi_onyx-perf</code></td></tr>
   </tbody>
 </table>
-<div class="note info"><p>The POCO F7 device tree and a few apps it uses (ZeroEngine, Zero Launcher, Dolby) are not public yet, so the official onyx build can't be reproduced from public sources today. Everything else on this page is public, and the ROM builds for any other device.</p></div>
+<div class="note info"><p>The POCO F7 device tree is not public yet, so the official onyx build can't be reproduced from public sources today. Everything else on this page is public, including ZeroEngine, Zero Launcher and Dolby, and the ROM builds for any other device.</p></div>

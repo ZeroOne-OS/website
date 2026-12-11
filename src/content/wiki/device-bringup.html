@@ -16,6 +16,7 @@ group: Develop
   <li>The device's <code>AndroidProducts.mk</code> needs no change.</li>
   <li><code>ro.zeroone.device</code> is set to the device codename. The Updater uses it to find the device's OTA feed.</li>
 </ul>
+<p>Zero Launcher comes with the common config. ZeroEngine and Dolby Atmos take a few lines in the device tree: see <a href="/wiki/maintainers/#device-tree">The ZeroOne apps in your device tree</a>.</p>
 
 <h2 id="product-makefile">The product makefile</h2>
 <p>A minimal <code>lineage_&lt;device&gt;.mk</code> looks like this. Flags that ZeroOne reads <strong>before</strong> the inherit (reverse charging, for example) must be set above the <code>common_full_phone.mk</code> line.</p>
@@ -99,4 +100,4 @@ PRODUCT_MANUFACTURER := Vendor</pre></div>
   <li>The build is <a href="/wiki/signing/">signed with your own keys</a>.</li>
   <li>The zip says <code>UNOFFICIAL</code>. <code>OFFICIAL</code> is reserved for ZeroOne maintainers: see the <a href="/terms/">terms</a>.</li>
 </ul>
-<p>Want your device to become official? Get it stable, then ask in the <a href="https://t.me/onlydev_group">Telegram group</a>.</p>
+<p>Want your device to become official? Get it stable, then <a href="https://github.com/ZeroOne-OS/maintainership/issues/new?template=apply.yml">apply for maintainership</a>. <a href="/wiki/maintainers/">Maintain a device</a> lists what an official device sets up.</p>
