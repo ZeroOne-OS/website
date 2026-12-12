@@ -20,7 +20,7 @@ group: Develop
   <tbody>
     <tr><td>1. Apply</td><td>You</td><td>An issue with the form in <a href="https://github.com/ZeroOne-OS/maintainership">ZeroOne-OS/maintainership</a>.</td></tr>
     <tr><td>2. Review</td><td>ZeroOne</td><td>Your sources and your build are checked. Questions come as comments on the issue.</td></tr>
-    <tr><td>3. Onboarding</td><td>ZeroOne</td><td>You are invited to the ZeroOne-OS org as the maintainer of the team <code>device-&lt;codename&gt;</code>. The team gets <strong>Maintain</strong> on your device repos and write access to the private <code>maintainer_&lt;codename&gt;</code> repo with the build script and your device's signing keys.</td></tr>
+    <tr><td>3. Onboarding</td><td>ZeroOne</td><td>You are invited to the ZeroOne-OS org as the maintainer of the team <code>device-&lt;codename&gt;</code>. The team gets <strong>Maintain</strong> on your device repos and write access to the private <code>maintainer_&lt;codename&gt;</code> repo with the build script and a password-protected archive of your device's signing keys.</td></tr>
     <tr><td>4. Set up</td><td>You</td><td>Push your device repos to the org on the branch <code>&lt;codename&gt;-17</code>, add the ZeroOne apps to the device tree, fill in your private repo.</td></tr>
     <tr><td>5. Release</td><td>You</td><td>An <code>OFFICIAL</code> build, uploaded, and a pull request to <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a>. Phones see it once it is merged.</td></tr>
   </tbody>
@@ -207,18 +207,20 @@ PRODUCT_PACKAGES += \
 <p>Set the flags of <a href="/wiki/device-bringup/#knobs">Device flags</a> that apply: reverse charging, face unlock HAL, Quick Tap, blur. Keep <code>WITH_GMS</code> and <code>WITH_REVANCED</code> at their defaults in official builds.</p>
 
 <h2 id="private-repo">4. Your private build repo</h2>
-<p>ZeroOne makes your device's signing keys and gives them to you in a private repo, <code>ZeroOne-OS/maintainer_&lt;codename&gt;</code>. Only your team and the ZeroOne owner can see it.</p>
+<p>ZeroOne puts your device's encrypted signing key archive in <code>ZeroOne-OS/maintainer_&lt;codename&gt;</code> and sends the password separately. Extract the archive once on your build machine. The local <code>keys/</code> folder is ignored by Git.</p>
 <div class="code" data-title="maintainer_mydevice/"><pre>build-zeroone.sh      <span class="c"># syncs, signs with keys/, builds, checks, writes the OTA entry</span>
 maintainer.conf       <span class="c"># DEVICE, MAINTAINER, DOWNLOAD_URL, SRC_DIR</span>
 local_manifest.xml    <span class="c"># your device repos</span>
-keys/                 <span class="c"># the device's signing keys, copied to vendor/lineage-priv/keys</span>
+keys-mydevice.7z      <span class="c"># password-protected archive, extract to keys/ before building</span>
 README.md</pre></div>
 <h3 id="setup">Set it up once</h3>
 <div class="code" data-title="Terminal"><pre><span class="p">$ </span>git clone https://github.com/ZeroOne-OS/maintainer_mydevice ~/maintainer_mydevice
 <span class="p">$ </span>cd ~/maintainer_mydevice
+<span class="p">$ </span>(umask 077; 7zz x -okeys keys-mydevice.7z) <span class="c"># enter the password when prompted</span>
 <span class="p">$ </span>nano local_manifest.xml   <span class="c"># replace every FIXME with the repo's path</span>
 <span class="p">$ </span>nano maintainer.conf      <span class="c"># DOWNLOAD_URL: where you upload the zips</span>
 <span class="p">$ </span>git commit -am "mydevice: Fill in the manifest" &amp;&amp; git push</pre></div>
+<p>Use <code>7z</code> if that is the command provided by your 7-Zip installation.</p>
 <div class="code" data-title="local_manifest.xml"><pre>&lt;manifest&gt;
   &lt;remote name="zeroone" fetch="https://github.com/" /&gt;
 
