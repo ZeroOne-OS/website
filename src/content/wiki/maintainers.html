@@ -84,9 +84,10 @@ PRODUCT_COPY_FILES += \
     <tr><td>CPU load, governors, frequency limits</td><td><code>/proc/stat</code>, <code>/sys/devices/system/cpu</code></td><td>Covered by <code>sepolicy/common</code>. To write governors and limits, your init hands those nodes to the system user (<code>chown system system</code>), as <code>init.onyx.rc</code> does for each <code>policyN/scaling_governor</code>.</td></tr>
     <tr><td>GPU clock, load and governor</td><td><code>/sys/class/kgsl/kgsl-3d0</code> (Adreno)</td><td>Covered by <code>sepolicy/qcom</code>. Label the devfreq folder <code>vendor_sysfs_kgsl</code> in <code>genfs_contexts</code> if your tree leaves it unlabeled, and hand the nodes it writes (<code>min_clock_mhz</code>, <code>max_clock_mhz</code>, the devfreq governor) to the system user in init.</td></tr>
     <tr><td>I/O scheduler and read-ahead</td><td><code>/sys/block/&lt;disk&gt;/queue</code>: <code>storage.block</code> in the device config, else the first <code>sd*</code>, <code>mmcblk*</code> or <code>nvme*n*</code> disk</td><td><code>sepolicy/qcom</code> covers <code>vendor_sysfs_sd</code>. Label your userdata LUN's <code>scheduler</code> node in <code>genfs_contexts</code> (its path has your UFS controller's address).</td></tr>
-    <tr><td>TCP congestion control</td><td><code>/proc/sys/net/ipv4/tcp_congestion_control</code></td><td>Nothing: <code>init.zeroengine.rc</code> writes it. The list comes from your kernel's <code>CONFIG_TCP_CONG_*</code>.</td></tr>
+    <tr><td>TCP congestion control</td><td><code>/proc/sys/net/ipv4/tcp_congestion_control</code></td><td>Nothing: <code>init.zeroengine.rc</code> writes it. The list comes from your kernel's <code>CONFIG_TCP_CONG_*</code>. Hidden automatically when fewer than 2 algorithms exist (or when <code>"tcp"</code> is in <code>disabled_features</code>).</td></tr>
     <tr><td>Sched boost for heavy games</td><td>A perf lock through <code>BoostFramework</code> and the QTI perf HAL (perfd)</td><td>Only when <code>config_supportsBoostFramework</code> is <code>true</code> and <code>vendor.qti.hardware.perf2.IPerf/default</code> is declared. Otherwise the switch is hidden.</td></tr>
-    <tr><td>Touch game mode, sensitivity, report rate</td><td>Xiaomi's touchfeature HAL (<code>vendor.xiaomi.hw.touchfeature.ITouchFeature/default</code>), else the driver nodes (<code>touch.sysfs_dir</code> in the device config, default <code>/sys/class/touch/touch_dev</code>)</td><td>With the HAL: in your tree, <code>allow system_app &lt;hal&gt;_service:service_manager find;</code> and <code>binder_call(system_app, &lt;hal&gt;_default)</code>. Without either, the touch settings do nothing and no error is shown.</td></tr>
+    <tr><td>Touch game mode, sensitivity, report rate, wet touch</td><td>Xiaomi's touchfeature HAL (<code>vendor.xiaomi.hw.touchfeature.ITouchFeature/default</code>), else the driver nodes (<code>touch.sysfs_dir</code> in the device config, default <code>/sys/class/touch/touch_dev</code>)</td><td>With the HAL: in your tree, <code>allow system_app &lt;hal&gt;_service:service_manager find;</code> and <code>binder_call(system_app, &lt;hal&gt;_default)</code>. Wet touch rejection auto-hides when the touchfeature HAL is not declared.</td></tr>
+    <tr><td>Bypass Charging / Battery Hold</td><td><code>BypassCharging</code> control provider (<code>dev.fakhrads.bypasscharging.control</code>)</td><td>Auto-hidden when <code>BypassCharging</code> is not installed on the device (or when <code>"bypass_charging"</code> is in <code>disabled_features</code>).</td></tr>
     <tr><td>Board temperature, thermal mode per app</td><td>The nodes in the device config's <code>thermal</code> block (Xiaomi: <code>thermal_message/board_sensor_temp</code> and <code>sconfig</code>), <code>/sys/class/thermal</code></td><td>Reading <code>sysfs_thermal</code> is covered. Writing the scenario node: label it and grant <code>rw_file_perms</code> in your tree.</td></tr>
     <tr><td>KProfiles</td><td><code>/sys/kernel/kprofiles/kp_mode</code></td><td>Only with a KProfiles kernel: label the node and grant <code>rw_file_perms</code> in your tree.</td></tr>
     <tr><td>Battery details (cycle count, gauge capacity)</td><td><code>/sys/class/power_supply/battery</code></td><td>Grant read access to the type your tree labels it with (onyx: <code>vendor_sysfs_xm_power</code>).</td></tr>
@@ -103,6 +104,7 @@ PRODUCT_COPY_FILES += \
     <tr><td><code>limits</code></td><td>The range Expert mode offers: per cluster the highest CPU minimum and lowest CPU maximum, and the GPU floor</td><td>Half of a cluster's top frequency as the lowest maximum, 60&nbsp;% as the highest minimum, the middle GPU level as the floor</td></tr>
     <tr><td><code>storage</code></td><td>The disk Expert mode tunes</td><td>The first <code>sd*</code>, <code>mmcblk*</code> or <code>nvme*n*</code> disk</td></tr>
     <tr><td><code>touch</code></td><td>The touch driver's nodes, used only without the touchfeature HAL</td><td>Xiaomi's <code>/sys/class/touch/touch_dev</code> and <code>/proc/xm_htc_report_rate</code>, if they exist</td></tr>
+    <tr><td><code>disabled_features</code></td><td>Optional array of feature keys to force-disable and hide even if their sysfs node, HAL or companion app exists</td><td>Everything runs on auto-detection</td></tr>
   </tbody>
 </table>
 <p>The POCO F7's file is below. Start from it and replace or delete every value: never keep a number you have not checked on your device. The full schema, with every field explained, is <a href="https://github.com/ZeroOne-OS/android_packages_apps_ZeroEngine/blob/zero-17/docs/device-config.md"><code>docs/device-config.md</code></a> in ZeroEngine.</p>
@@ -171,6 +173,21 @@ PRODUCT_COPY_FILES += \
   <li><strong>Skin zone and weights</strong>: <code>adb shell 'for z in /sys/class/thermal/thermal_zone*; do echo "$(cat $z/type) $(cat $z/temp)"; done'</code> lists the zones. Take the weights from your vendor's VIRTUAL-SENSOR thermal config when you have it; otherwise give only <code>skin_zone</code>.</li>
   <li><strong>Game skin loop</strong>: leave it out until you have measured your SoC. Ceilings go where a cluster's power per MHz climbs steeply, floors where a game still runs.</li>
   <li><strong>Limits</strong>: your kernel's lowest sane caps (the KProfiles Battery and Cool Battery caps on a KProfiles kernel) and the GPU floor your power HAL holds while SurfaceFlinger blurs.</li>
+  <li><strong><code>disabled_features</code></strong>: optional array of keys to explicitly hide/disable features that do not work well on your device (unknown keys are logged and ignored):
+    <table>
+      <thead><tr><th>Key</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>tcp</code></td><td>Hides TCP congestion control (BBR/CUBIC) picker and skips boot restore</td></tr>
+        <tr><td><code>kprofiles</code></td><td>Treats KProfiles as unavailable and hides its controls</td></tr>
+        <tr><td><code>thermal</code></td><td>Treats thermal scenarios as unavailable and hides thermal modes</td></tr>
+        <tr><td><code>bypass_charging</code></td><td>Hides Bypass Charging and Battery Hold entries</td></tr>
+        <tr><td><code>wet_touch</code></td><td>Hides Wet touch rejection settings</td></tr>
+        <tr><td><code>expert</code></td><td>Hides the Expert mode entry</td></tr>
+        <tr><td><code>heat_guard</code></td><td>Hides Heat Guard controls</td></tr>
+        <tr><td><code>mobile_data_always_on</code></td><td>Hides the Mobile data always on toggle</td></tr>
+      </tbody>
+    </table>
+  </li>
 </ul>
 <p>Check it on the device: <code>adb logcat -s ZeroEngineDeviceConfig</code> shows the file being read, or the block it skipped and why.</p>
 
@@ -181,7 +198,7 @@ PRODUCT_COPY_FILES += \
 <div class="code" data-title="device.mk"><pre><span class="c"># Dolby Atmos (needs the vendor's Dolby effect and service)</span>
 PRODUCT_PACKAGES += \
     LunarisDolby</pre></div>
-<p>It replaces MusicFX and AudioFX. On a device without Dolby, leave it out and keep the default equalizer.</p>
+<p>It replaces MusicFX and AudioFX. On a device without Dolby, leave it out and keep the default equalizer. If your vendor's Dolby HAL lacks stereo widening or volume leveler, override <code>dolby_stereo_widening_supported</code> or <code>dolby_volume_leveler_supported</code> to <code>false</code> in a device RRO overlay for <code>LunarisDolby</code>.</p>
 
 <h3 id="updater">Updater</h3>
 <p>Official devices use the official feed, so <strong>don't</strong> add the Updater overlay from <a href="/wiki/device-bringup/#updater">Bring up a device</a>. The Updater reads <code>ZeroOne-OS/OTA</code> (<code>zero-17</code>) for <code>ro.zeroone.device</code>, your codename.</p>
