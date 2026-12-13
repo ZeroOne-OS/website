@@ -209,7 +209,8 @@ PRODUCT_PACKAGES += \
 <h2 id="private-repo">4. Your private build repo</h2>
 <p>ZeroOne puts your device's encrypted signing key archive in <code>ZeroOne-OS/maintainer_&lt;codename&gt;</code> and sends the password separately. Extract the archive once on your build machine. The local <code>keys/</code> folder is ignored by Git.</p>
 <div class="code" data-title="maintainer_mydevice/"><pre>build-zeroone.sh      <span class="c"># syncs, signs with keys/, builds, checks, writes the OTA entry</span>
-maintainer.conf       <span class="c"># DEVICE, MAINTAINER, DOWNLOAD_URL, SRC_DIR</span>
+upload-zeroone.sh     <span class="c"># uploads to SourceForge (zeroone-os) &amp; opens the OTA pull request</span>
+maintainer.conf       <span class="c"># DEVICE, DEVICE_NAME, MAINTAINER, SF_USER, SRC_DIR</span>
 local_manifest.xml    <span class="c"># your device repos</span>
 keys-mydevice.7z      <span class="c"># password-protected archive, extract to keys/ before building</span>
 README.md</pre></div>
@@ -218,7 +219,7 @@ README.md</pre></div>
 <span class="p">$ </span>cd ~/maintainer_mydevice
 <span class="p">$ </span>(umask 077; 7zz x -okeys keys-mydevice.7z) <span class="c"># enter the password when prompted</span>
 <span class="p">$ </span>nano local_manifest.xml   <span class="c"># replace every FIXME with the repo's path</span>
-<span class="p">$ </span>nano maintainer.conf      <span class="c"># DOWNLOAD_URL: where you upload the zips</span>
+<span class="p">$ </span>nano maintainer.conf      <span class="c"># fill DEVICE_NAME, MAINTAINER_NAME and SF_USER</span>
 <span class="p">$ </span>git commit -am "mydevice: Fill in the manifest" &amp;&amp; git push</pre></div>
 <p>Use <code>7z</code> if that is the command provided by your 7-Zip installation.</p>
 <div class="code" data-title="local_manifest.xml"><pre>&lt;manifest&gt;
@@ -251,7 +252,7 @@ README.md</pre></div>
   </tbody>
 </table>
 <p>At the end it prints the zip, its SHA-256 and <code>&lt;codename&gt;.json</code>, the OTA entry, all in <code>out/target/product/&lt;codename&gt;/</code>.</p>
-<p><strong>Don't edit <code>build-zeroone.sh</code>.</strong> It is the same for every device and is replaced when ZeroOne updates it. Device settings belong in <code>maintainer.conf</code> and <code>local_manifest.xml</code>. Need something in the script? Ask in the maintainers group.</p>
+<p><strong>Don't edit <code>build-zeroone.sh</code> or <code>upload-zeroone.sh</code>.</strong> Both are the same for every device and are replaced when ZeroOne updates them. Device settings belong in <code>maintainer.conf</code> and <code>local_manifest.xml</code>. Need something in either script? Ask in the maintainers group.</p>
 
 <h2 id="keys">5. The signing keys</h2>
 <ul>
@@ -263,12 +264,13 @@ README.md</pre></div>
 <p>Check a build on the phone: <code>adb shell getprop ro.build.tags</code> prints <code>release-keys</code>.</p>
 
 <h2 id="release">6. Releasing</h2>
+<p>Official builds are hosted in the central <a href="https://sourceforge.net/projects/zeroone-os/files/"><code>zeroone-os</code> SourceForge project</a> under <code>&lt;codename&gt;/17/&lt;YYYYMMDD&gt;/</code>. Uploads use SSH (<code>rsync</code> over SSH) with your own SourceForge account &mdash; no API key or shared password:</p>
 <ol>
-  <li>Build with <code>ZEROONE_BUILD_TYPE=Official</code>, flash it on your own device as an update over the previous release, use it for a day.</li>
-  <li>Run the <a href="#checklist">release checklist</a>.</li>
-  <li>Upload the zip to <code>DOWNLOAD_URL</code>.</li>
-  <li>Fork <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a> and on <code>zero-17</code> replace <code>&lt;codename&gt;.json</code> with the one the script wrote, and add the changes on top of <code>changelog/&lt;codename&gt;.md</code>. The first release also adds your device to <code>info/device-info.json</code>. Formats: <a href="/wiki/ota/">Ship OTA updates</a>.</li>
-  <li>Open a pull request titled <code>&lt;codename&gt;: &lt;date of the build&gt;</code>. Phones see the update when it is merged.</li>
+  <li>Add your SSH public key (<code>~/.ssh/id_ed25519.pub</code>) at <a href="https://sourceforge.net/auth/shell_services">SourceForge Shell Services</a>, and send your SourceForge username to the ZeroOne OS owner to be added to the <code>zeroone-os</code> project.</li>
+  <li>Fill <code>DEVICE_NAME</code>, <code>MAINTAINER_NAME</code>, and <code>SF_USER</code> in <code>maintainer.conf</code>, and log in once with <code>gh auth login</code>.</li>
+  <li>Build with <code>ZEROONE_BUILD_TYPE=Official ./build-zeroone.sh</code>, flash it on your own device as an update over the previous release, and run the <a href="#checklist">release checklist</a>.</li>
+  <li>Publish with <code>./upload-zeroone.sh</code> (optional dry run: <code>DRY_RUN=1 ./upload-zeroone.sh</code>). It verifies the build &amp; signing certificate, uploads the zip + partition images + <code>SHA256SUMS</code> via rsync, verifies HTTPS 200 &amp; HTTP 206 range requests for Updater, and automatically opens the pull request to <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a> (<code>&lt;codename&gt;.json</code>, <code>info/device-info.json</code>, and <code>changelog/&lt;codename&gt;.md</code>).</li>
+  <li>Phones see the update as soon as the OTA PR is merged.</li>
 </ol>
 <p>Release at least once a month, so your device gets each month's security patch and ZeroOne's changes.</p>
 
@@ -281,7 +283,7 @@ README.md</pre></div>
     <tr><td>Every device on your SoC needs it</td><td>The SoC repo (<code>&lt;soc&gt;-17</code>), as a pull request if another device shares it.</td></tr>
     <tr><td>A fix or feature in the ROM itself (frameworks, apps, <code>vendor/lineage</code>, ZeroEngine)</td><td>A pull request to that repo's <code>zero-17</code>: see <a href="/wiki/contributing/">Contributing</a>.</td></tr>
     <tr><td>Your device needs shared code to behave differently</td><td>Gate it in the shared repo behind a property or build flag that keeps the old behavior by default, and turn it on from your device tree (<a href="/wiki/device-bringup/#changing-shared-code">how</a>).</td></tr>
-    <tr><td>A change in <code>build-zeroone.sh</code></td><td>Ask in the maintainers group. It comes back with the next update of your private repo.</td></tr>
+    <tr><td>A change in <code>build-zeroone.sh</code> or <code>upload-zeroone.sh</code></td><td>Ask in the maintainers group. It comes back with the next update of your private repo.</td></tr>
   </tbody>
 </table>
 <h3 id="commits">Commits</h3>
