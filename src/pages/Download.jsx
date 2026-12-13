@@ -33,7 +33,7 @@ export function Download() {
               <a class="btn primary" href={b.url}>Download ROM<DownloadIcon size={15} /></a>
               <a class="btn" href={b.folder}>Images &amp; checksums</a>
             </div>
-            <p class="muted small">The build folder also has the boot, dtbo, init_boot, vendor_boot and recovery images for a first install, and a <code>SHA256SUMS</code> file. <a href="https://sourceforge.net/projects/fakhrads-builds/files/onyx/ZeroOne/17/">All builds</a> · <a href="https://github.com/ZeroOne-OS/OTA/blob/zero-17/changelog/onyx.md">Changelog</a></p>
+            <p class="muted small">The build folder also has the boot, dtbo, init_boot, vendor_boot and recovery images for a first install, and a <code>SHA256SUMS</code> file. <a href="https://sourceforge.net/projects/zeroone-os/files/onyx/17/">All builds</a> · <a href="https://github.com/ZeroOne-OS/OTA/blob/zero-17/changelog/onyx.md">Changelog</a></p>
           </div>
 
           <div class="card">
