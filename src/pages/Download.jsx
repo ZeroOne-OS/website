@@ -20,7 +20,7 @@ export function Download() {
           <div class="card card-main">
             <span class="status">Official · Active</span>
             <h2>POCO F7</h2>
-            <p class="sub">onyx · Snapdragon 8s Gen 4 (SM8735) · Maintained by Fakhri Adi Saputra</p>
+            <p class="sub">onyx · Snapdragon 8s Gen 4 (SM8735) · Maintained by fakhrads</p>
             <dl class="spec">
               <dt>Build</dt><dd>{b.tag} · {b.type}</dd>
               <dt>Released</dt><dd>{b.date}</dd>
