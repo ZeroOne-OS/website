@@ -85,7 +85,7 @@ PRODUCT_COPY_FILES += \
     <tr><td>GPU clock, load and governor</td><td><code>/sys/class/kgsl/kgsl-3d0</code> (Adreno)</td><td>Covered by <code>sepolicy/qcom</code>. Label the devfreq folder <code>vendor_sysfs_kgsl</code> in <code>genfs_contexts</code> if your tree leaves it unlabeled, and hand the nodes it writes (<code>min_clock_mhz</code>, <code>max_clock_mhz</code>, the devfreq governor) to the system user in init.</td></tr>
     <tr><td>I/O scheduler and read-ahead</td><td><code>/sys/block/&lt;disk&gt;/queue</code>: <code>storage.block</code> in the device config, else the first <code>sd*</code>, <code>mmcblk*</code> or <code>nvme*n*</code> disk</td><td><code>sepolicy/qcom</code> covers <code>vendor_sysfs_sd</code>. Label your userdata LUN's <code>scheduler</code> node in <code>genfs_contexts</code> (its path has your UFS controller's address).</td></tr>
     <tr><td>TCP congestion control</td><td><code>/proc/sys/net/ipv4/tcp_congestion_control</code></td><td>Nothing: <code>init.zeroengine.rc</code> writes it. The list comes from your kernel's <code>CONFIG_TCP_CONG_*</code>. Hidden automatically when fewer than 2 algorithms exist (or when <code>"tcp"</code> is in <code>disabled_features</code>).</td></tr>
-    <tr><td>Sched boost for heavy games</td><td>A perf lock through <code>BoostFramework</code> and the QTI perf HAL (perfd)</td><td>Only when <code>config_supportsBoostFramework</code> is <code>true</code> and <code>vendor.qti.hardware.perf2.IPerf/default</code> is declared. Otherwise the switch is hidden.</td></tr>
+    <tr><td>Sched boost for heavy games</td><td>A perf lock through <code>BoostFramework</code> and the QTI perf HAL (perfd)</td><td>Only when <code>IS_DEVICE_SUPPORT_BOOST_FRAMEWORK := true</code> (or <code>config_supportsBoostFramework</code> is <code>true</code>) and <code>vendor.qti.hardware.perf2.IPerf/default</code> is declared. Otherwise the switch is hidden.</td></tr>
     <tr><td>Touch game mode, sensitivity, report rate, wet touch</td><td>Xiaomi's touchfeature HAL (<code>vendor.xiaomi.hw.touchfeature.ITouchFeature/default</code>), else the driver nodes (<code>touch.sysfs_dir</code> in the device config, default <code>/sys/class/touch/touch_dev</code>)</td><td>With the HAL: in your tree, <code>allow system_app &lt;hal&gt;_service:service_manager find;</code> and <code>binder_call(system_app, &lt;hal&gt;_default)</code>. Wet touch rejection auto-hides when the touchfeature HAL is not declared.</td></tr>
     <tr><td>Bypass Charging / Battery Hold</td><td><code>BypassCharging</code> control provider (<code>dev.fakhrads.bypasscharging.control</code>)</td><td>Auto-hidden when <code>BypassCharging</code> is not installed on the device (or when <code>"bypass_charging"</code> is in <code>disabled_features</code>).</td></tr>
     <tr><td>Board temperature, thermal mode per app</td><td>The nodes in the device config's <code>thermal</code> block (Xiaomi: <code>thermal_message/board_sensor_temp</code> and <code>sconfig</code>), <code>/sys/class/thermal</code></td><td>Reading <code>sysfs_thermal</code> is covered. Writing the scenario node: label it and grant <code>rw_file_perms</code> in your tree.</td></tr>
@@ -200,11 +200,11 @@ PRODUCT_PACKAGES += \
     LunarisDolby</pre></div>
 <p>It replaces MusicFX and AudioFX. On a device without Dolby, leave it out and keep the default equalizer. If your vendor's Dolby HAL lacks stereo widening or volume leveler, override <code>dolby_stereo_widening_supported</code> or <code>dolby_volume_leveler_supported</code> to <code>false</code> in a device RRO overlay for <code>LunarisDolby</code>.</p>
 
-<h3 id="overlays">Device overlays</h3>
-<p>Two device RRO overlays are easy to miss because the build succeeds without them, leaving silent issues on the phone:</p>
+<h3 id="overlays">Device overlays &amp; opt-in flags</h3>
+<p>Two settings are easy to miss because the build succeeds without them, leaving silent issues on the phone. Both can be set either as a flag in <code>lineage_&lt;device&gt;.mk</code> (above <code>common_full_phone.mk</code>) or via a device RRO overlay:</p>
 
 <div class="note">
-  <p><strong>Qualcomm devices: enable <code>BoostFramework</code> explicitly.</strong> ZeroOne sets <code>config_supportsBoostFramework</code> to <code>false</code> by default in <code>frameworks/base</code>. Even if your device ships QTI <code>perfd</code> (<code>vendor.qti.hardware.perf2.IPerf/default</code>) and adds <code>QPerformance</code> / <code>UxPerformance</code> to <code>PRODUCT_BOOT_JARS</code>, the framework will not load them or send launch, scroll, drag, or animation hints to <code>perfd</code> until your framework overlay sets <code>config_supportsBoostFramework</code> to <code>true</code>. ZeroEngine also hides its <em>Sched boost</em> toggle while it is <code>false</code>. Leave it <code>false</code> on non-Qualcomm devices or trees that do not ship <code>perfd</code>.</p>
+  <p><strong>Qualcomm devices: enable <code>BoostFramework</code> explicitly.</strong> ZeroOne sets <code>BoostFramework</code> off by default in <code>frameworks/base</code>. Even if your device ships QTI <code>perfd</code> (<code>vendor.qti.hardware.perf2.IPerf/default</code>) and adds <code>QPerformance</code> / <code>UxPerformance</code> to <code>PRODUCT_BOOT_JARS</code>, the framework will not load them or send launch, scroll, drag, or animation hints to <code>perfd</code> until you set <code>IS_DEVICE_SUPPORT_BOOST_FRAMEWORK := true</code> in <code>lineage_&lt;device&gt;.mk</code> or set <code>config_supportsBoostFramework</code> to <code>true</code> in your framework overlay. ZeroEngine also hides its <em>Sched boost</em> toggle while both are off. Leave it off on non-Qualcomm devices or trees that do not ship <code>perfd</code>.</p>
 </div>
 <div class="code" data-title="overlay/FrameworkOverlayMydevice/res/values/config.xml (targetPackage: android)"><pre>&lt;resources&gt;
     &lt;!-- Only on Qualcomm devices shipping perfd + QPerformance / UxPerformance --&gt;
@@ -212,19 +212,19 @@ PRODUCT_PACKAGES += \
 &lt;/resources&gt;</pre></div>
 
 <div class="note">
-  <p><strong>Set your maintainer name in the Settings overlay.</strong> <code>zeroone_maintainer</code> is empty by default. If you leave it unset, <strong>Settings → About phone</strong> falls back to <em>Unofficial Maintainer</em> even on signed <code>OFFICIAL</code> builds.</p>
+  <p><strong>Set your maintainer name.</strong> Both <code>zeroone_maintainer</code> (Settings RRO) and <code>ZEROONE_MAINTAINER</code> (makefile flag) are empty by default. If you leave both unset, <strong>Settings → About phone</strong> falls back to <em>Unofficial Maintainer</em> even on signed <code>OFFICIAL</code> builds (if both are set, the RRO string takes precedence).</p>
 </div>
 <div class="code" data-title="overlay/SettingsOverlayMydevice/res/values/strings.xml (targetPackage: com.android.settings)"><pre>&lt;resources&gt;
     &lt;!-- Maintainer name shown in Settings → About phone --&gt;
     &lt;string name="zeroone_maintainer" translatable="false"&gt;YourName&lt;/string&gt;
 &lt;/resources&gt;</pre></div>
-<p>Make sure both overlay packages are included in <code>PRODUCT_PACKAGES</code> in your <code>device.mk</code> (most LineageOS trees already have <code>FrameworkOverlay&lt;Device&gt;</code> and <code>SettingsOverlay&lt;Device&gt;</code>).</p>
+<p>If using RRO overlays, make sure both overlay packages are included in <code>PRODUCT_PACKAGES</code> in your <code>device.mk</code> (most LineageOS trees already have <code>FrameworkOverlay&lt;Device&gt;</code> and <code>SettingsOverlay&lt;Device&gt;</code>).</p>
 
 <h3 id="updater">Updater</h3>
 <p>Official devices use the official feed, so <strong>don't</strong> add the Updater overlay from <a href="/wiki/device-bringup/#updater">Bring up a device</a>. The Updater reads <code>ZeroOne-OS/OTA</code> (<code>zero-17</code>) for <code>ro.zeroone.device</code>, your codename.</p>
 
 <h3 id="device-flags">Device flags</h3>
-<p>Set the flags of <a href="/wiki/device-bringup/#knobs">Device flags</a> that apply: reverse charging, face unlock HAL, Quick Tap, blur. Keep <code>WITH_GMS</code> and <code>WITH_REVANCED</code> at their defaults in official builds.</p>
+<p>Set the flags of <a href="/wiki/device-bringup/#knobs">Device flags</a> that apply (above <code>common_full_phone.mk</code>): maintainer name, <code>BoostFramework</code>, Dual ALS, smooth darkening, reverse charging, Play Store Pixel Camera guard, Bluetooth A2DP context-switch codec keep, face unlock HAL, Quick Tap, blur. Keep <code>WITH_GMS</code> and <code>WITH_REVANCED</code> at their defaults in official builds.</p>
 
 <h2 id="private-repo">4. Your private build repo</h2>
 <p>ZeroOne puts your device's encrypted signing key archive in <code>ZeroOne-OS/maintainer_&lt;codename&gt;</code> and sends the password separately. Extract the archive once on your build machine. The local <code>keys/</code> folder is ignored by Git.</p>
@@ -326,7 +326,7 @@ README.md</pre></div>
 <ul>
   <li><code>adb shell getenforce</code> prints <code>Enforcing</code>; <code>ro.build.tags</code> is <code>release-keys</code>; the zip says <code>OFFICIAL</code>.</li>
   <li><strong>Settings → About phone</strong> shows your maintainer name (not <em>Unofficial Maintainer</em>).</li>
-  <li>On Qualcomm devices using <code>perfd</code>, <code>config_supportsBoostFramework</code> is <code>true</code> in your framework overlay and ZeroEngine shows the <em>Sched boost</em> toggle.</li>
+  <li>On Qualcomm devices using <code>perfd</code>, <code>IS_DEVICE_SUPPORT_BOOST_FRAMEWORK := true</code> (or <code>config_supportsBoostFramework</code> in your framework overlay) is set and ZeroEngine shows the <em>Sched boost</em> toggle.</li>
   <li>Updating from the previous release with the Updater works and keeps data.</li>
   <li>Calls, SMS, mobile data, VoLTE, Wi-Fi, Bluetooth audio, GPS, cameras, fingerprint, speakers and microphone work.</li>
   <li><code>adb logcat -b crash</code> is empty after boot and some use; no new <code>avc: denied</code> in <code>dmesg</code>.</li>

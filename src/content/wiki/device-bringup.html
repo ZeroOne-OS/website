@@ -24,6 +24,10 @@ group: Develop
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 <span class="c"># ZeroOne flags that must come before the common config</span>
+ZEROONE_MAINTAINER := YourName
+IS_DEVICE_SUPPORT_BOOST_FRAMEWORK := false
+IS_DEVICE_SUPPORT_DUAL_ALS := false
+IS_DEVICE_SUPPORT_SMOOTH_DARKENING := false
 IS_DEVICE_SUPPORT_REVERSE_CHARGING := false
 
 <span class="c"># LineageOS + ZeroOne common config</span>
@@ -59,14 +63,23 @@ PRODUCT_MANUFACTURER := Vendor</pre></div>
     <tr><td><code>TARGET_REVERSE_CHARGING_TYPE</code></td><td><code>wired</code></td><td><code>wired</code> or <code>wireless</code>.</td></tr>
     <tr><td><code>TARGET_REVERSE_CHARGING_NODE</code></td><td>empty</td><td>sysfs node that switches reverse charging, for example <code>/sys/class/…/start_quick_revchg</code>.</td></tr>
     <tr><td><code>TARGET_REVERSE_CHARGING_ENABLE_VALUE</code> / <code>_DISABLE_VALUE</code></td><td><code>1</code> / <code>0</code></td><td>Values written to the node.</td></tr>
+    <tr><td><code>ZEROONE_MAINTAINER</code></td><td>empty</td><td>Maintainer name shown in Settings → About phone (<code>ro.zeroone.maintainer</code>). Set before inheriting the common config; an overlay of <code>zeroone_maintainer</code> in Settings takes precedence if both are set.</td></tr>
+    <tr><td><code>IS_DEVICE_SUPPORT_BOOST_FRAMEWORK</code></td><td><code>false</code></td><td>Enables Qualcomm <code>BoostFramework</code> (<code>ro.zeroone.boost_framework.supported</code>) alongside or instead of overlaying <code>config_supportsBoostFramework</code>. Set before inheriting the common config, only on Qualcomm devices shipping <code>perfd</code> + <code>QPerformance</code>/<code>UxPerformance</code>.</td></tr>
+    <tr><td><code>IS_DEVICE_SUPPORT_DUAL_ALS</code></td><td><code>false</code></td><td>Enables the dual front + rear ambient light sensor auto-brightness policy (<code>ro.zeroone.dual_als.supported</code>). Set before inheriting the common config.</td></tr>
+    <tr><td><code>TARGET_DUAL_ALS_SENSOR_TYPE</code></td><td><code>33171055</code></td><td>Rear ALS sensor identifier: integer sensor type (e.g. <code>33171055</code>) or sensor string type (e.g. <code>xiaomi.sensor.back_lux</code>, <code>oplus.sensor.rear_als</code>).</td></tr>
+    <tr><td><code>TARGET_DUAL_ALS_HBM_MIN_LUX</code></td><td><code>4475</code></td><td>Lux threshold above which every brightening step bypasses hysteresis. Set <code>0</code> to disable HBM step bypass.</td></tr>
+    <tr><td><code>TARGET_DUAL_ALS_TOUCH_COVER_RECT</code></td><td><code>0,0,1440,750</code></td><td>Portrait physical pixel rectangle (<code>left,top,right,bottom</code>) to ignore landscape finger cover over the front ALS. Set <code>0,0,0,0</code> to disable.</td></tr>
+    <tr><td><code>IS_DEVICE_SUPPORT_SMOOTH_DARKENING</code></td><td><code>false</code></td><td>Enables the smooth exponential auto-brightness darkening ramp above 40 nits (<code>ro.zeroone.display.smooth_darkening</code>). Set before inheriting the common config.</td></tr>
+    <tr><td><code>TARGET_BLOCK_PLAY_GCAM</code></td><td><code>false</code></td><td>Blocks Google Play Store from auto-installing Tensor-only Pixel Camera (<code>ro.zeroone.block_play_gcam</code>); manual GCam sideloading stays allowed. Set before inheriting the common config.</td></tr>
+    <tr><td><code>TARGET_BT_A2DP_KEEP_CODEC_ON_CONTEXT_SWITCH</code></td><td><code>false</code></td><td>Sets <code>bluetooth.a2dp.source.keep_codec_on_context_switch=true</code> to keep the active A2DP offload codec on GAME/MEDIA transitions for offload HALs that fail on mid-stream reconfig. Set before inheriting the common config.</td></tr>
   </tbody>
 </table>
 
 <h2 id="overlays">Device overlays</h2>
 <p>Two RRO entries matter on ZeroOne and are easy to overlook because the build succeeds without them:</p>
 <div class="note">
-  <p><strong>Qualcomm devices (<code>perfd</code>):</strong> <code>config_supportsBoostFramework</code> defaults to <code>false</code> in <code>frameworks/base</code>. If your tree ships QTI <code>perfd</code> with <code>QPerformance</code> / <code>UxPerformance</code> in <code>PRODUCT_BOOT_JARS</code>, you must set <code>config_supportsBoostFramework</code> to <code>true</code> in your framework overlay (<code>targetPackage="android"</code>); otherwise <code>BoostFramework</code> stays inactive and ZeroEngine hides <em>Sched boost</em>. Leave it <code>false</code> if your device does not ship <code>perfd</code>.</p>
-  <p><strong>Maintainer name:</strong> set <code>zeroone_maintainer</code> in your Settings overlay (<code>targetPackage="com.android.settings"</code>). Leaving it empty makes <strong>Settings → About phone</strong> display <em>Unofficial Maintainer</em>.</p>
+  <p><strong>Qualcomm devices (<code>perfd</code>):</strong> <code>BoostFramework</code> defaults to <code>false</code> in <code>frameworks/base</code>. If your tree ships QTI <code>perfd</code> with <code>QPerformance</code> / <code>UxPerformance</code> in <code>PRODUCT_BOOT_JARS</code>, either set <code>IS_DEVICE_SUPPORT_BOOST_FRAMEWORK := true</code> in <code>lineage_&lt;device&gt;.mk</code> (above <code>common_full_phone.mk</code>) or overlay <code>config_supportsBoostFramework</code> to <code>true</code> in your framework overlay (<code>targetPackage="android"</code>); otherwise <code>BoostFramework</code> stays inactive and ZeroEngine hides <em>Sched boost</em>. Leave both <code>false</code> if your device does not ship <code>perfd</code>.</p>
+  <p><strong>Maintainer name:</strong> set <code>ZEROONE_MAINTAINER := YourName</code> in <code>lineage_&lt;device&gt;.mk</code> (above <code>common_full_phone.mk</code>) or overlay <code>zeroone_maintainer</code> in your Settings overlay (<code>targetPackage="com.android.settings"</code>). Leaving both empty makes <strong>Settings → About phone</strong> display <em>Unofficial Maintainer</em>.</p>
 </div>
 <div class="code" data-title="overlay/FrameworkOverlayMydevice/res/values/config.xml"><pre>&lt;resources&gt;
     &lt;!-- Only on Qualcomm devices shipping perfd + QPerformance / UxPerformance --&gt;
