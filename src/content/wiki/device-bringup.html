@@ -62,6 +62,21 @@ PRODUCT_MANUFACTURER := Vendor</pre></div>
   </tbody>
 </table>
 
+<h2 id="overlays">Device overlays</h2>
+<p>Two RRO entries matter on ZeroOne and are easy to overlook because the build succeeds without them:</p>
+<div class="note">
+  <p><strong>Qualcomm devices (<code>perfd</code>):</strong> <code>config_supportsBoostFramework</code> defaults to <code>false</code> in <code>frameworks/base</code>. If your tree ships QTI <code>perfd</code> with <code>QPerformance</code> / <code>UxPerformance</code> in <code>PRODUCT_BOOT_JARS</code>, you must set <code>config_supportsBoostFramework</code> to <code>true</code> in your framework overlay (<code>targetPackage="android"</code>); otherwise <code>BoostFramework</code> stays inactive and ZeroEngine hides <em>Sched boost</em>. Leave it <code>false</code> if your device does not ship <code>perfd</code>.</p>
+  <p><strong>Maintainer name:</strong> set <code>zeroone_maintainer</code> in your Settings overlay (<code>targetPackage="com.android.settings"</code>). Leaving it empty makes <strong>Settings → About phone</strong> display <em>Unofficial Maintainer</em>.</p>
+</div>
+<div class="code" data-title="overlay/FrameworkOverlayMydevice/res/values/config.xml"><pre>&lt;resources&gt;
+    &lt;!-- Only on Qualcomm devices shipping perfd + QPerformance / UxPerformance --&gt;
+    &lt;bool name="config_supportsBoostFramework"&gt;true&lt;/bool&gt;
+&lt;/resources&gt;</pre></div>
+<div class="code" data-title="overlay/SettingsOverlayMydevice/res/values/strings.xml"><pre>&lt;resources&gt;
+    &lt;string name="zeroone_maintainer" translatable="false"&gt;YourName&lt;/string&gt;
+&lt;/resources&gt;</pre></div>
+<p>See <a href="/wiki/maintainers/#overlays">Maintain a device</a> for the full maintainer setup and checklist.</p>
+
 <h2 id="updater">Point the Updater at your builds</h2>
 <p>By default the Updater reads <code>https://raw.githubusercontent.com/ZeroOne-OS/OTA/zero-17/{device}.json</code>. That feed only lists official builds. For your own builds, override the URLs with a runtime resource overlay in your device tree:</p>
 <div class="code" data-title="overlay/UpdaterOverlayMydevice/Android.bp"><pre>runtime_resource_overlay {

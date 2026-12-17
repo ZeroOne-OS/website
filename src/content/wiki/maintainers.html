@@ -200,6 +200,26 @@ PRODUCT_PACKAGES += \
     LunarisDolby</pre></div>
 <p>It replaces MusicFX and AudioFX. On a device without Dolby, leave it out and keep the default equalizer. If your vendor's Dolby HAL lacks stereo widening or volume leveler, override <code>dolby_stereo_widening_supported</code> or <code>dolby_volume_leveler_supported</code> to <code>false</code> in a device RRO overlay for <code>LunarisDolby</code>.</p>
 
+<h3 id="overlays">Device overlays</h3>
+<p>Two device RRO overlays are easy to miss because the build succeeds without them, leaving silent issues on the phone:</p>
+
+<div class="note">
+  <p><strong>Qualcomm devices: enable <code>BoostFramework</code> explicitly.</strong> ZeroOne sets <code>config_supportsBoostFramework</code> to <code>false</code> by default in <code>frameworks/base</code>. Even if your device ships QTI <code>perfd</code> (<code>vendor.qti.hardware.perf2.IPerf/default</code>) and adds <code>QPerformance</code> / <code>UxPerformance</code> to <code>PRODUCT_BOOT_JARS</code>, the framework will not load them or send launch, scroll, drag, or animation hints to <code>perfd</code> until your framework overlay sets <code>config_supportsBoostFramework</code> to <code>true</code>. ZeroEngine also hides its <em>Sched boost</em> toggle while it is <code>false</code>. Leave it <code>false</code> on non-Qualcomm devices or trees that do not ship <code>perfd</code>.</p>
+</div>
+<div class="code" data-title="overlay/FrameworkOverlayMydevice/res/values/config.xml (targetPackage: android)"><pre>&lt;resources&gt;
+    &lt;!-- Only on Qualcomm devices shipping perfd + QPerformance / UxPerformance --&gt;
+    &lt;bool name="config_supportsBoostFramework"&gt;true&lt;/bool&gt;
+&lt;/resources&gt;</pre></div>
+
+<div class="note">
+  <p><strong>Set your maintainer name in the Settings overlay.</strong> <code>zeroone_maintainer</code> is empty by default. If you leave it unset, <strong>Settings → About phone</strong> falls back to <em>Unofficial Maintainer</em> even on signed <code>OFFICIAL</code> builds.</p>
+</div>
+<div class="code" data-title="overlay/SettingsOverlayMydevice/res/values/strings.xml (targetPackage: com.android.settings)"><pre>&lt;resources&gt;
+    &lt;!-- Maintainer name shown in Settings → About phone --&gt;
+    &lt;string name="zeroone_maintainer" translatable="false"&gt;YourName&lt;/string&gt;
+&lt;/resources&gt;</pre></div>
+<p>Make sure both overlay packages are included in <code>PRODUCT_PACKAGES</code> in your <code>device.mk</code> (most LineageOS trees already have <code>FrameworkOverlay&lt;Device&gt;</code> and <code>SettingsOverlay&lt;Device&gt;</code>).</p>
+
 <h3 id="updater">Updater</h3>
 <p>Official devices use the official feed, so <strong>don't</strong> add the Updater overlay from <a href="/wiki/device-bringup/#updater">Bring up a device</a>. The Updater reads <code>ZeroOne-OS/OTA</code> (<code>zero-17</code>) for <code>ro.zeroone.device</code>, your codename.</p>
 
@@ -305,6 +325,8 @@ README.md</pre></div>
 <h2 id="checklist">Release checklist</h2>
 <ul>
   <li><code>adb shell getenforce</code> prints <code>Enforcing</code>; <code>ro.build.tags</code> is <code>release-keys</code>; the zip says <code>OFFICIAL</code>.</li>
+  <li><strong>Settings → About phone</strong> shows your maintainer name (not <em>Unofficial Maintainer</em>).</li>
+  <li>On Qualcomm devices using <code>perfd</code>, <code>config_supportsBoostFramework</code> is <code>true</code> in your framework overlay and ZeroEngine shows the <em>Sched boost</em> toggle.</li>
   <li>Updating from the previous release with the Updater works and keeps data.</li>
   <li>Calls, SMS, mobile data, VoLTE, Wi-Fi, Bluetooth audio, GPS, cameras, fingerprint, speakers and microphone work.</li>
   <li><code>adb logcat -b crash</code> is empty after boot and some use; no new <code>avc: denied</code> in <code>dmesg</code>.</li>
