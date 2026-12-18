@@ -1,4 +1,6 @@
 # Build the Preact site (prerendered to static HTML) and publish it to GitHub Pages on every push to main.
+# Auto-detects base_path from configure-pages so it serves cleanly at /website/ before rename
+# and at / (https://zeroone-os.github.io/) immediately after renaming to ZeroOne-OS/zeroone-os.github.io.
 name: Pages
 
 on:
@@ -23,12 +25,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - name: Install
         run: npm ci
       - name: Build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path || '' }}/
+          VITE_SITE_URL: ${{ steps.pages.outputs.origin || 'https://zeroone-os.github.io' }}${{ steps.pages.outputs.base_path || '' }}
+          VITE_REPO_URL: https://github.com/${{ github.repository }}
         run: npm run build
-      - uses: actions/configure-pages@v5
-        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request'
         with:

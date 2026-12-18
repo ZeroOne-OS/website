@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const ssr = join(root, '.ssr');
-const SITE_URL = 'https://zeroone-os.github.io/website';
+const SITE_URL = (process.env.VITE_SITE_URL || process.env.SITE_URL || 'https://zeroone-os.github.io').replace(/\/$/, '');
 
 const { render, routes } = await import(pathToFileURL(join(ssr, 'entry-server.js')).href);
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
@@ -27,4 +27,4 @@ writeFileSync(join(dist, 'sitemap.xml'),
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 writeFileSync(join(dist, '.nojekyll'), '');
 rmSync(ssr, { recursive: true, force: true });
-console.log(`prerendered ${routes.length} pages into dist/`);
+console.log(`prerendered ${routes.length} pages into dist/ (${SITE_URL})`);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { link } from '../site.js';
+import { link, REPO_URL } from '../site.js';
 import { wiki, searchIndex } from '../content.js';
 import { Search as SearchIcon, External } from './Icons.jsx';
 
@@ -135,7 +135,7 @@ function Pager({ current }) {
 
 /** Sidebar, article and "On this page" around a wiki page. */
 export function WikiShell({ page, children }) {
-  const edit = `https://github.com/ZeroOne-OS/website/edit/main/${page.file}`;
+  const edit = `${REPO_URL}/edit/main/${page.file}`;
   return (
     <div class="wiki">
       <Sidebar current={page} />
