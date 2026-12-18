@@ -48,7 +48,7 @@ export function Download() {
           </div>
         </div>
 
-        <Note><p><strong>Use only ZeroOne Recovery or the built-in Updater.</strong> OrangeFox and other custom recoveries skip firmware partitions and change OTA/AVB metadata. That can hard-brick the phone into EDL.</p></Note>
+        <Note><p><strong>ZeroOne Recovery or built-in Updater recommended.</strong> Installing via OrangeFox (Ofox) also works, as long as you do not switch slots or change partitions mid-flash.</p></Note>
         <Note info><p><strong>Already on ZeroOne?</strong> Open Settings → System → System updates. New builds download and install in the background, and your data is kept.</p></Note>
 
         <div class="verify">
