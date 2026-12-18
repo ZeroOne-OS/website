@@ -1,4 +1,4 @@
-<p align="center"><img src="public/assets/img/zeroone-icon-512.png" width="96" alt="ZeroOne OS"></p>
+<p align="center"><img src="public/assets/brand/app-icon.png" width="96" alt="ZeroOne OS"></p>
 
 # ZeroOne OS website
 
@@ -37,7 +37,7 @@ src/
 │   ├── wiki/*.html        wiki pages as HTML fragments; the file name is the URL
 │   └── legal/*.html       terms, privacy, licenses
 └── styles/site.css        the one stylesheet
-public/assets/img/         logo, icons, social image (copied as is)
+public/assets/brand/       wordmarks, mark and app icons (copied as is)
 scripts/prerender.js       writes dist/<route>/index.html, 404.html, sitemap.xml, robots.txt
 ```
 

@@ -8,7 +8,7 @@ order: 40
 group: Build
 -->
 <h1>Build ZeroOne OS</h1>
-<p class="lede">This guide goes from a fresh Linux machine to a flashable <code>ZeroOne-v17-…zip</code>. Every command can be copied as is. Run them in order the first time. After that, a rebuild is three commands.</p>
+<p class="lede">This guide covers setting up Linux, downloading the source, adding a device tree, and building an installable ZIP. Replace placeholders such as <code>&lt;device&gt;</code> with your own device details.</p>
 
 <div class="note info">
   <p><strong>The short version</strong>, if you have built Android before:</p>
@@ -59,7 +59,7 @@ group: Build
 <span class="p">$ </span>ccache -M 50G</pre></div>
 
 <h2 id="source">3. Download the source</h2>
-<p>Pick a folder on your big disk. Everything below happens inside it.</p>
+<p>Choose a directory on a drive with enough free space. Run the source setup commands from that directory.</p>
 <div class="code" data-title="Terminal"><pre><span class="p">$ </span>mkdir -p ~/zeroone &amp;&amp; cd ~/zeroone
 <span class="p">$ </span>repo init -u https://github.com/ZeroOne-OS/android -b zero-17 --git-lfs
 <span class="p">$ </span>repo sync -c -j$(nproc --all) --force-sync --no-tags --no-clone-bundle</pre></div>

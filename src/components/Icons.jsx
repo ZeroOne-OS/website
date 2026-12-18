@@ -4,15 +4,6 @@ const S = ({ children, size = 20, ...p }) => (
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {...p}>{children}</svg>
 );
 
-export const Logo = () => (
-  <span class="brand-mark" aria-hidden="true">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-      <path d="M12 3.2C8.2 3.2 5.4 6.1 5.4 10v4c0 3.9 2.8 6.8 6.6 6.8s6.6-2.9 6.6-6.8v-4c0-3.9-2.8-6.8-6.6-6.8Z" stroke="currentColor" stroke-width="2.5" />
-      <path d="M16.8 6.4 7.2 17.6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-    </svg>
-  </span>
-);
-
 export const Apps = (p) => <S {...p}><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><rect x="14" y="14" width="7" height="7" rx="2" /></S>;
 export const Star = (p) => <S {...p}><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></S>;
 export const Headphones = (p) => <S {...p}><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="14" width="5" height="7" rx="2" /><rect x="16" y="14" width="5" height="7" rx="2" /></S>;

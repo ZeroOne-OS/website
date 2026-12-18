@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { link, GITHUB, TELEGRAM, SPONSOR } from '../site.js';
-import { Logo, External, Sun, Moon } from './Icons.jsx';
+import { External, Sun, Moon } from './Icons.jsx';
+import { Wordmark } from './Wordmark.jsx';
 
 const NAV = [
   ['download', '/download/', 'Devices'],
@@ -29,20 +30,16 @@ function ThemeToggle() {
 
 function Header({ nav }) {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(scrollY > 6);
-    on();
-    addEventListener('scroll', on, { passive: true });
-    return () => removeEventListener('scroll', on);
-  }, []);
   return (
-    <header class={`top${scrolled ? ' scrolled' : ''}`}>
+    <header class="top" onKeyDown={(event) => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false);
+        event.currentTarget.querySelector('.menu-btn')?.focus();
+      }
+    }}>
       <div class="top-inner">
         <a class="brand" href={link('/')} aria-label="ZeroOne OS home">
-          <Logo />
-          <span class="brand-name">ZeroOne OS</span>
-          <span class="brand-ver">17</span>
+          <Wordmark />
         </a>
         <nav id="nav" class={`nav${open ? ' open' : ''}`} aria-label="Main">
           {NAV.map(([key, href, label]) => (
@@ -73,8 +70,8 @@ function Footer() {
     <footer class="foot">
       <div class="foot-inner">
         <div class="foot-brand">
-          <div class="foot-lockup"><Logo /><span class="foot-word">ZeroOne OS</span></div>
-          <p class="muted">An open-source Android 17 distribution built on LineageOS 24.0. Engineered for clarity, speed, and multi-device longevity with zero telemetry.</p>
+          <div class="foot-lockup"><Wordmark alt="ZeroOne OS" /></div>
+          <p class="muted">An Android 17 ROM based on LineageOS 24.0. Find official builds, installation guides, and source code.</p>
         </div>
         <div class="foot-cols">
           {COLS.map(([h, items]) => (
@@ -94,7 +91,7 @@ function Footer() {
   );
 }
 
-/** Fade sections marked .rv in as they scroll into view. */
+/** Animate sections marked .rv as they scroll into view. */
 function useReveal() {
   useEffect(() => {
     const els = [...document.querySelectorAll('.rv')];
@@ -111,7 +108,6 @@ export function Layout({ nav, children }) {
   useReveal();
   return (
     <>
-      <div class="site-spot" aria-hidden="true" />
       <a class="skip" href="#main">Skip to content</a>
       <Header nav={nav} />
       <main id="main">{children}</main>

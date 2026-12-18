@@ -75,11 +75,10 @@ function Sidebar({ current }) {
   }
   return (
     <aside class={`side${open ? ' open' : ''}`} aria-label="Wiki">
-      <button class="wiki-menu" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span>{current.short}</span><span aria-hidden="true">{open ? 'Close' : 'Menu'}</span>
+      <button class="wiki-menu" type="button" aria-expanded={open} aria-controls="wiki-navigation" onClick={() => setOpen(!open)}>
+        <span>Browse documentation</span><span aria-hidden="true">{open ? '−' : '+'}</span>
       </button>
-      <div class="side-inner">
-        <WikiSearch />
+      <div id="wiki-navigation" class="side-inner">
         {groups.map((g) => (
           <div key={g.name}>
             <p class="side-group">{g.name}</p>
@@ -137,17 +136,25 @@ function Pager({ current }) {
 export function WikiShell({ page, children }) {
   const edit = `${REPO_URL}/edit/main/${page.file}`;
   return (
-    <div class="wiki">
-      <Sidebar current={page} />
-      <article class="doc">
-        {page.url !== '/wiki/' && (
-          <p class="crumbs"><a href={link('/wiki/')}>Wiki</a><span>/</span>{page.group}<span>/</span><b>{page.short}</b></p>
-        )}
-        {children}
-        <Pager current={page} />
-        <p class="edit"><a href={edit}>Edit this page on GitHub<External /></a></p>
-      </article>
-      <div class="toc-col"><Toc headings={page.headings} /></div>
-    </div>
+    <>
+      <div class="wiki-bar">
+        <div class="wrap wiki-bar-inner">
+          <a href={link('/wiki/')}>Documentation</a>
+          <WikiSearch />
+        </div>
+      </div>
+      <div class="wiki">
+        <Sidebar current={page} />
+        <article class="doc">
+          {page.url !== '/wiki/' && (
+            <p class="crumbs"><a href={link('/wiki/')}>Wiki</a><span>/</span>{page.group}<span>/</span><b>{page.short}</b></p>
+          )}
+          {children}
+          <Pager current={page} />
+          <p class="edit"><a href={edit}>Edit this page on GitHub<External /></a></p>
+        </article>
+        <div class="toc-col"><Toc headings={page.headings} /></div>
+      </div>
+    </>
   );
 }

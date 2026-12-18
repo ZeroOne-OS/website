@@ -24,12 +24,11 @@ const CREDITS = [
 ];
 
 const PRINCIPLES = [
-  ['Upstream first', 'ZeroOne rebases cleanly on LineageOS 24.0 and keeps framework deltas tight so monthly security patches land rapidly.'],
-  ['Multi-device by design', 'Device-specific behavior stays behind clean opt-in build flags and properties so shared repos remain universal.'],
-  ['Fix, never blindly disable', 'When an OEM or platform subsystem misbehaves, we diagnose and fix the root cause instead of turning features off.'],
-  ['Credit every port', 'Code adapted from upstream projects keeps original git authorship and explicit attribution below.'],
-  ['Zero telemetry', "ZeroOne's own code collects no analytics or tracking. Every network request is documented in the privacy policy."],
-  ['Daily-driver rigor', 'Every release is signed with release-keys, SELinux enforcing, and verified on real hardware before publishing.'],
+  ['Upstream first', 'ZeroOne uses LineageOS 24.0 as its base and aims to keep changes to shared Android code small.'],
+  ['Multi-device by design', 'Maintainers use build flags or properties to enable features that only some devices support.'],
+  ['Fix the cause', 'When a feature breaks, investigate what caused it before changing or disabling it.'],
+  ['Credit original authors', 'Keep the Git authorship when bringing in code from other projects.'],
+  ['Test official releases', 'Maintainers are expected to test signed builds on the target device with SELinux enforcing.'],
 ];
 
 export function About() {
@@ -38,19 +37,11 @@ export function About() {
   return (
     <>
       <section class="page-head">
-        <div class="wrap">
-          <p class="eyebrow"><b>About</b><span>ZeroOne OS</span></p>
-          <h1>Zero clutter.<br />One system<span class="dot">.</span></h1>
-          <p class="lede">ZeroOne OS is an open-source multi-device Android 17 distribution built on LineageOS 24.0, engineered for calm design, flagship hardware fidelity, and dependable monthly updates.</p>
-        </div>
-      </section>
-
-      <div class="wrap">
-        <div class="about-grid">
-          <div class="prose">
-            <h2>What ZeroOne is</h2>
-            <p>ZeroOne OS takes <strong>LineageOS 24.0</strong> (Android 17) as a rock-solid foundation and layers a cohesive experience on top: <strong>Zero Lock Studio</strong> with native AGSL shaders and local AI depth, <strong>Serene Editorial UI</strong> across SystemUI and system apps, <strong>Zero App Suite</strong>, <strong>ZeroDolby</strong>, <strong>ZeroEngine</strong>, and <strong>Cloax</strong> privacy controls.</p>
-            <p>ZeroOne follows a <strong>rolling release</strong> model. The platform tracks Android 17 continuously while each build is identified by its date, shipping monthly security patches, upstream LineageOS improvements, and device updates over A/B OTA.</p>
+        <div class="wrap about-intro">
+          <div>
+            <p class="eyebrow">The project</p>
+            <h1>About ZeroOne OS</h1>
+            <p class="lede">ZeroOne OS is an Android 17 ROM based on LineageOS 24.0. Official maintainers build and publish updates for their devices.</p>
           </div>
           <aside class="about-card">
             <p class="foot-h">Project Lead</p>
@@ -61,6 +52,16 @@ export function About() {
               <a class="btn sm" href={SPONSOR} target="_blank" rel="noopener">Sponsor</a>
             </div>
           </aside>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <div class="about-grid">
+          <div class="prose">
+            <h2>What ZeroOne adds</h2>
+            <p>ZeroOne adds <strong>Zero Lock Studio</strong> for lock-screen customization, <strong>ZeroDolby</strong> for audio settings, <strong>ZeroEngine</strong> for performance profiles, and <strong>Cloax</strong> for privacy controls. It also includes its own Phone, Messages, Contacts, and Gallery apps. Hardware-dependent features vary by device.</p>
+            <p>ZeroOne identifies releases by build date. The project aims to publish updates monthly, with security patches, LineageOS changes, and device fixes as they become available.</p>
+          </div>
         </div>
 
         <h2 class="h3 about-h">Official Maintainers</h2>
@@ -88,10 +89,12 @@ export function About() {
           {PRINCIPLES.map(([h, p]) => (
             <div class="rule" key={h}>
               <b>{h}</b>
-              <p>{h === 'Zero telemetry' ? <>ZeroOne's own code collects no analytics or tracking. The <a href={link('/privacy/')}>privacy policy</a> lists every network request the system makes.</> : p}</p>
+              <p>{p}</p>
             </div>
           ))}
         </div>
+
+        <p class="muted">The <a href={link('/privacy/')}>privacy page</a> explains what connects to the internet, including Google services in official builds.</p>
 
         <h2 class="h3 about-h" id="credits">Credits &amp; Attribution</h2>
         <p class="muted" style="margin:-8px 0 20px">ZeroOne OS stands on the open-source work of these projects and contributors.</p>
@@ -102,7 +105,7 @@ export function About() {
         <div class="about-foot">
           <div>
             <h2 class="h3">Support the project</h2>
-            <p class="muted">Build servers, CDN mirrors, and test devices keep releases fast and dependable. You can support ZeroOne through <a href={SPONSOR} target="_blank" rel="noopener">GitHub Sponsors</a> (worldwide) or <a href="https://sociabuzz.com/fakhrads" target="_blank" rel="noopener">SociaBuzz</a> (Indonesia: QRIS &amp; e-wallets).</p>
+            <p class="muted">Donations help cover build servers, download hosting, and test devices. You can donate through <a href={SPONSOR} target="_blank" rel="noopener">GitHub Sponsors</a> (worldwide) or <a href="https://sociabuzz.com/fakhrads" target="_blank" rel="noopener">SociaBuzz</a> (Indonesia: QRIS &amp; e-wallets).</p>
           </div>
           <div>
             <h2 class="h3">Contact &amp; Links</h2>

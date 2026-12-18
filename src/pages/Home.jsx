@@ -1,3 +1,4 @@
+import { Wordmark } from '../components/Wordmark.jsx';
 import { useState } from 'preact/hooks';
 import { link, SPONSOR } from '../site.js';
 import { useDevicesFleet } from '../hooks.js';
@@ -6,89 +7,85 @@ import * as I from '../components/Icons.jsx';
 const MODULES = [
   {
     id: 'lockstudio',
-    idx: '01',
     name: 'Zero Lock Studio',
     tag: 'AGSL · U2-Net AI',
-    headline: 'Native SystemUI clocks with on-device depth.',
-    summary: '26 handcrafted clock styles rendered with real-time AGSL shaders directly inside Keyguard, paired with local U2-Net subject segmentation and Backdrop Art.',
-    specs: ['26 Native Presets', 'Real-time AGSL Shaders', 'On-Device U2-Net Depth', '1:1 Live Preview'],
+    headline: 'Customize your lock screen',
+    summary: 'Pick a clock style and preview it before applying it. Zero Lock Studio can separate the subject in your wallpaper on the device to create a depth effect.',
+    specs: ['Clock styles', 'AGSL effects', 'On-device wallpaper depth', 'Live preview'],
     screen: 'lock',
   },
   {
     id: 'serene',
-    idx: '02',
     name: 'Serene Editorial UI',
     tag: 'SystemUI · Hub · Settings',
-    headline: 'One calm visual language across the entire OS.',
-    summary: 'Unified glass blur across Quick Settings and Dual Shade (up to 6 columns), DPI-consistent Dynamic Island, and editorial redesigns for Settings, About, and ZeroOne Hub.',
-    specs: ['5/6-Col Dual Shade', 'Unified Glass Blur', 'DPI-Locked Island', 'Editorial Settings'],
+    headline: 'Quick Settings and system apps',
+    summary: 'Adjust the Quick Settings layout and use separate panels for notifications and controls. The updated look also appears in Settings and ZeroOne Hub.',
+    specs: ['Split notification shade', 'Background blur', 'Dynamic Island', 'Updated Settings'],
     screen: 'shade',
   },
   {
     id: 'launcher',
-    idx: '03',
-    name: 'Launcher & 120Hz Freeform',
+    name: 'Launcher & floating windows',
     tag: 'ZeroLauncher · Shell',
-    headline: 'Fluid multitasking built for high-refresh panels.',
-    summary: 'Expandable folders with precision drag-resize, multi-app icon stacking, and a redesigned 120Hz floating window frame with proper minimize-to-recents support.',
-    specs: ['Expandable Folders', 'Multi-Drag Stack', '120Hz Floating Windows', 'Minimize to Recents'],
+    headline: 'Organize apps and switch between them',
+    summary: 'Resize folders on the home screen and minimize floating windows to the recent apps list.',
+    specs: ['Resizable folders', 'App shortcuts', 'Floating windows', 'Minimize to Recents'],
     screen: 'launcher',
   },
   {
     id: 'media',
-    idx: '04',
     name: 'ZeroDolby & Display',
     tag: 'Audio · HDR · Color',
-    headline: 'Studio-grade playback and accurate color control.',
-    summary: 'System-wide ZeroDolby with custom EQ profiles, offloaded aptX Lossless and LHDC 5.0 Bluetooth encoding, plus a universal Display toggle for Dolby Vision.',
-    specs: ['ZeroDolby Sound Lab', 'Universal DV Toggle', 'aptX Lossless & LHDC 5.0', 'DSP Offload'],
+    headline: 'Adjust audio and display settings',
+    summary: 'ZeroDolby offers equalizer profiles. Dolby Vision and Bluetooth codecs such as aptX Lossless and LHDC 5.0 depend on device and accessory support.',
+    specs: ['Equalizer profiles', 'Dolby Vision on supported devices', 'aptX Lossless & LHDC 5.0 on supported hardware'],
     screen: 'audio',
   },
   {
     id: 'engine',
-    idx: '05',
     name: 'ZeroEngine & Cloax',
     tag: 'Performance · Privacy',
-    headline: 'Granular tuning with uncompromising isolation.',
-    summary: 'Per-app thermal and performance orchestration via ZeroEngine, paired with Cloax App Lock, hidden spaces, strict lockscreen lockdown, and Duck RKP Play Integrity.',
-    specs: ['Per-App Profiles', 'Cloax App Lock', 'Strict Lockscreen Lock', 'Zero Telemetry'],
+    headline: 'App profiles and privacy controls',
+    summary: 'ZeroEngine lets you set performance profiles for individual apps where supported. Cloax can lock or hide apps and restrict access to controls while the phone is locked.',
+    specs: ['Per-app profiles', 'App Lock', 'Hidden apps', 'Lock-screen controls'],
     screen: 'engine',
   },
 ];
 
 const PILLARS = [
-  [I.Apps, 'Zero App Suite', 'Phone, Messages, Contacts, and Gallery designed as one system. OTP copy, spam filtering, and private vaults run locally with no cloud account required.'],
-  [I.Layers, 'Native Customization', 'Zero Lock Studio, fonts, icon packs, Dual Shade layout, and status bar controls built straight into the OS. No root or Magisk modules needed.'],
-  [I.Headphones, 'Reference Audio & Display', 'ZeroDolby audio pipeline, DSP-offloaded aptX Lossless and LHDC 5.0, and universal hardware-aware Dolby Vision control where supported.'],
-  [I.Shield, 'Privacy & Integrity', 'Cloax App Lock, hidden apps, strict lockscreen QS/power lockdown, and Play Integrity readiness. ZeroOne collects zero analytics or telemetry.'],
-  [I.Cpu, 'Multi-Device Architecture', 'Clean, opt-in device flags keep shared ROM repositories universal so every maintainer can ship tailored hardware features without breaking upstream.'],
-  [I.Refresh, 'Resilient A/B Updates', 'Rolling monthly builds track Android security bulletins and LineageOS 24.0 upstream, installing atomically to the inactive slot with automatic rollback.'],
+  [I.Apps, 'Zero App Suite', 'ZeroOne includes its own Phone, Messages, Contacts, and Gallery apps.'],
+  [I.Layers, 'Native Customization', 'Change fonts, icons, the lock screen, and supported Quick Settings layouts from the OS settings. These options require no root access.'],
+  [I.Headphones, 'Audio and display', 'Audio codecs and display options vary with your device and connected hardware.'],
+  [I.Shield, 'Privacy controls', 'Cloax can lock or hide apps and limit access to Quick Settings and power controls while the phone is locked.'],
+  [I.Cpu, 'Device support', 'Maintainers can enable hardware-specific features for their own device builds.'],
+  [I.Refresh, 'A/B updates', 'On supported devices, the updater installs the new build to the inactive slot. The phone switches to it when it restarts.'],
 ];
 
 const CYCLE = [
-  ['Security Bulletin', 'Monthly Android 17 security patches merge cleanly at the start of every cycle.'],
-  ['Upstream Rebase', 'Minimal, disciplined deltas over LineageOS 24.0 keep upstream syncs fast and conflict-free.'],
-  ['Device Verification', 'Each official maintainer verifies hardware stability, SELinux enforcing, and OTA payloads on-device.'],
-  ['Rolling A/B OTA', 'Signed release-keys builds publish to ZeroOne-OS/OTA and arrive seamlessly in System Updater.'],
+  ['Security Bulletin', 'The project follows Android security patches as part of its release cycle.'],
+  ['Upstream Rebase', 'The project brings in changes from LineageOS 24.0.'],
+  ['Device Verification', 'Maintainers are expected to test builds on their device before publishing them.'],
+  ['Rolling A/B OTA', 'The System Updater reads the official release feed in ZeroOne-OS/OTA.'],
 ];
 
 const INVOLVE = [
-  [I.Smartphone, 'Maintainership', 'Bring up a device', 'Port ZeroOne OS 17 to your device with clean opt-in flags and official OTA feeds.', 'Device bring-up guide', '/wiki/device-bringup/'],
+  [I.Smartphone, 'Maintainership', 'Bring up a device', 'Start with a working LineageOS device tree and follow the porting checklist.', 'Device bring-up guide', '/wiki/device-bringup/'],
   [I.Code, 'Engineering', 'Send a pull request', <>Submit fixes, feature ports, and upstream improvements against <code>zero-17</code>.</>, 'Contributing guide', '/wiki/contributing/'],
-  [I.Bug, 'Quality', 'Report a bug', 'Reproducible steps and logcat captures turn edge cases into permanent fixes.', 'Bug report guide', '/wiki/bug-reports/'],
-  [I.Heart, 'Sponsorship', 'Support the project', 'Build infrastructure, CDN bandwidth, and test hardware keep releases moving.', 'GitHub Sponsors', SPONSOR],
+  [I.Bug, 'Quality', 'Report a bug', 'Include the device, build date, steps to reproduce the issue, and a log if you have one.', 'Bug report guide', '/wiki/bug-reports/'],
+  [I.Heart, 'Sponsorship', 'Support the project', 'Help cover build servers, download hosting, and test devices.', 'GitHub Sponsors', SPONSOR],
 ];
 
-function StageMockup({ mod }) {
+function StageMockup({ mod, wallpaper }) {
   return (
-    <div class="stage-phone" aria-hidden="true">
+    <div class={`stage-phone${wallpaper ? ' stage-phone-wallpaper' : ''}`} aria-hidden="true">
+      {wallpaper && <img class="stage-wallpaper" src={wallpaper} alt="" fetchPriority="high" />}
       <div class="stage-notch" />
       <div class="stage-status">
         <span>09:41</span>
         <span class="stage-indicators"><i /><i /><i /></span>
       </div>
 
-      {mod.screen === 'lock' && (
+      {mod?.screen === 'lock' && (
         <div class="sc sc-lock">
           <div class="sc-date">FRIDAY · 18 DEC · ZEROONE STUDIO</div>
           <div class="sc-clock-glass">09:41</div>
@@ -103,7 +100,7 @@ function StageMockup({ mod }) {
         </div>
       )}
 
-      {mod.screen === 'shade' && (
+      {mod?.screen === 'shade' && (
         <div class="sc sc-shade">
           <div class="sc-island"><span class="sc-dot" /><span>Dynamic Island · DPI-Locked</span></div>
           <div class="sc-qs-grid">
@@ -119,7 +116,7 @@ function StageMockup({ mod }) {
         </div>
       )}
 
-      {mod.screen === 'launcher' && (
+      {mod?.screen === 'launcher' && (
         <div class="sc sc-launcher">
           <div class="sc-folder">
             <div class="sc-folder-grid">
@@ -141,7 +138,7 @@ function StageMockup({ mod }) {
         </div>
       )}
 
-      {mod.screen === 'audio' && (
+      {mod?.screen === 'audio' && (
         <div class="sc sc-audio">
           <div class="sc-hero-card">
             <span class="sc-eyebrow">ZERODOLBY LAB</span>
@@ -157,7 +154,7 @@ function StageMockup({ mod }) {
         </div>
       )}
 
-      {mod.screen === 'engine' && (
+      {mod?.screen === 'engine' && (
         <div class="sc sc-engine">
           <div class="sc-hero-card">
             <span class="sc-eyebrow">ZEROENGINE</span>
@@ -175,9 +172,8 @@ function StageMockup({ mod }) {
   );
 }
 
-const Eyebrow = ({ n, children, center }) => (
-  <p class="eyebrow" style={center ? 'justify-content:center' : undefined}>
-    {n && <b>{n}</b>}
+const Eyebrow = ({ children }) => (
+  <p class="eyebrow">
     <span>{children}</span>
   </p>
 );
@@ -191,110 +187,30 @@ export function Home() {
   return (
     <>
       <section class="hero">
-        <div class="hero-grid" aria-hidden="true" />
-        <div class="wrap hero-center">
-          <a class="pill" href={link('/download/')}>
-            <span class="pill-dot" />
-            <span class="pill-tag">Android 17</span>
-            <span>{devices.length} Official Devices · Monthly Rolling A/B OTA</span>
-            <I.Arrow size={13} />
-          </a>
+        <div class="wrap">
+          <div class="hero-inner">
+            <div class="hero-copy">
+              <p class="hero-release">Android 17 · Open source</p>
+              <h1><Wordmark alt="ZeroOne OS" /></h1>
+              <p class="hero-tagline">Android 17, built on LineageOS</p>
+              <p class="lede hero-lede">ZeroOne OS adds lock-screen customization, audio controls, and its own system apps. Features vary by device.</p>
+              <div class="btns hero-btns">
+                <a class="btn primary" href={link('/download/')}>Find your device <I.Arrow size={18} /></a>
+                <a class="btn" href={link('/wiki/build/')}>Build from source</a>
+              </div>
+            </div>
 
-          <h1 class="display">Android, engineered<br />without the noise<span class="dot">.</span></h1>
-          <p class="lede hero-lede">
-            ZeroOne OS is an open-source Android 17 distribution built on LineageOS 24.0. Built for daily drivers across supported devices with native AGSL lockscreen customization, Serene Editorial UI, Zero App Suite, and zero telemetry.
-          </p>
-
-          <div class="btns hero-btns">
-            <a class="btn primary" href={link('/download/')}>Browse Supported Devices<I.Download size={15} /></a>
-            <a class="btn" href={link('/wiki/build/')}>Build from Source</a>
+            <div class="hero-art">
+              <div class="hero-orbit" aria-hidden="true" />
+              <StageMockup wallpaper={link('/assets/brand/hero-mascot.webp')} />
+            </div>
           </div>
 
           <dl class="hero-metrics">
             <div><dt>Android 17</dt><dd>LineageOS 24.0 base</dd></div>
-            <div><dt>{devices.length} Official</dt><dd>Active OTA devices</dd></div>
-            <div><dt>{latest?.isoDate || 'Monthly'}</dt><dd>Latest fleet build</dd></div>
-            <div><dt>Zero</dt><dd>Ads, bloat &amp; telemetry</dd></div>
+            <div><dt>{devices.length} official devices</dt><dd>Over-the-air updates</dd></div>
+            <div><dt>{latest?.isoDate || 'Monthly'}</dt><dd>Latest official build</dd></div>
           </dl>
-        </div>
-      </section>
-
-      <section class="strip" aria-label="Architecture stack">
-        <div class="wrap">
-          <span class="strip-h">Core Stack</span>
-          {['LineageOS 24.0', 'AOSP 17', 'Zero Lock Studio', 'ZeroDolby', 'ZeroEngine', 'Cloax Privacy', 'Pixel GMS'].map((t) => (
-            <span key={t}>{t}</span>
-          ))}
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="wrap">
-          <div class="sec-head rv">
-            <div>
-              <Eyebrow n="01">Experience</Eyebrow>
-              <h2 class="h2">Every layer refined, nothing tacked on.</h2>
-            </div>
-            <p class="lede">Switch between ZeroOne OS subsystems to explore how visuals, audio, multitasking, and privacy fit together natively.</p>
-          </div>
-
-          <div class="stage rv">
-            <div class="stage-nav" role="tablist" aria-label="ZeroOne OS subsystems">
-              {MODULES.map((m, idx) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === activeMod}
-                  class={`stage-tab${idx === activeMod ? ' active' : ''}`}
-                  onClick={() => setActiveMod(idx)}
-                >
-                  <span class="stage-idx">{m.idx}</span>
-                  <span class="stage-tab-body">
-                    <b>{m.name}</b>
-                    <span>{m.tag}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <div class="stage-center">
-              <StageMockup mod={mod} />
-            </div>
-
-            <div class="stage-detail">
-              <span class="stage-badge">{mod.tag}</span>
-              <h3>{mod.headline}</h3>
-              <p>{mod.summary}</p>
-              <ul class="stage-specs">
-                {mod.specs.map((s) => <li key={s}><I.Check size={14} /><span>{s}</span></li>)}
-              </ul>
-              <div class="stage-foot">
-                <a class="text-link" href={link('/download/')}>Get ZeroOne OS 17 <I.Arrow size={14} /></a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section alt">
-        <div class="wrap">
-          <div class="sec-head rv">
-            <div>
-              <Eyebrow n="02">Architecture</Eyebrow>
-              <h2 class="h2">Built for daily drivers, across every device.</h2>
-            </div>
-            <p class="lede">Clean upstream alignment, opt-in hardware flags, and complete end-to-end features that work out of the box.</p>
-          </div>
-          <div class="fgrid rv">
-            {PILLARS.map(([Icon, h, p]) => (
-              <div class="fcard" key={h}>
-                <span class="ficon-box"><Icon size={20} /></span>
-                <h3>{h}</h3>
-                <p>{p}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -302,16 +218,17 @@ export function Home() {
         <div class="wrap">
           <div class="sec-head rv">
             <div>
-              <Eyebrow n="03">Supported Fleet</Eyebrow>
-              <h2 class="h2">Official devices, synced directly from OTA.</h2>
+              <Eyebrow>Supported devices</Eyebrow>
+              <h2 class="h2">Find your device.</h2>
             </div>
-            <p class="lede">Every official device listed in <code>ZeroOne-OS/OTA</code> appears here automatically with live build versions and checksums.</p>
+            <p class="lede">See the latest official build for your device, then download the ROM and verify its checksum.</p>
           </div>
 
           <div class="fleet-grid rv">
             {devices.map((d) => (
               <a class="fleet-card" key={d.codename} href={link(`/download/?device=${encodeURIComponent(d.codename)}`)}>
                 <div class="fleet-top">
+                  <I.Smartphone size={25} />
                   <span class="status-badge"><i />Official</span>
                   <span class="fleet-code">{d.codename}</span>
                 </div>
@@ -328,15 +245,16 @@ export function Home() {
 
             <a class="fleet-card fleet-open" href={link('/wiki/device-bringup/')}>
               <div class="fleet-top">
+                <I.Code size={25} />
                 <span class="status-badge open">Open</span>
                 <span class="fleet-code">your-device</span>
               </div>
               <h3>Bring ZeroOne to your device</h3>
-              <p class="fleet-sub">Maintainership is open for any modern Android 17 / LineageOS 24.0 target with clean device trees.</p>
+              <p class="fleet-sub">Have a working LineageOS 24.0 device tree? Start with the porting guide.</p>
               <div class="fleet-meta">
                 <div><span>Branch</span><b>zero-17</b></div>
                 <div><span>OTA Feed</span><b>Automated</b></div>
-                <div><span>Flags</span><b>Universal</b></div>
+                <div><span>Base</span><b>LineageOS 24.0</b></div>
               </div>
               <span class="fleet-cta">Read bring-up guide <I.Arrow size={14} /></span>
             </a>
@@ -344,11 +262,81 @@ export function Home() {
         </div>
       </section>
 
+      <section class="section experience">
+        <div class="wrap">
+          <div class="sec-head rv">
+            <div>
+              <Eyebrow>Experience</Eyebrow>
+              <h2 class="h2">Try the feature previews</h2>
+            </div>
+            <p class="lede">Select a feature to see what it does. These are mockups of the interface.</p>
+          </div>
+
+          <div class="stage rv">
+            <div class="stage-nav" role="tablist" aria-label="ZeroOne OS subsystems">
+              {MODULES.map((m, idx) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeMod}
+                  class={`stage-tab${idx === activeMod ? ' active' : ''}`}
+                  onClick={() => setActiveMod(idx)}
+                >
+                  <span class="stage-tab-body">
+                    <b>{m.name}</b>
+                    <span>{m.tag}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div class="stage-preview">
+              <div class="stage-center">
+                <StageMockup mod={mod} />
+              </div>
+
+              <div class="stage-detail">
+                <h3>{mod.headline}</h3>
+                <p>{mod.summary}</p>
+                <ul class="stage-specs">
+                  {mod.specs.map((s) => <li key={s}><I.Check size={14} /><span>{s}</span></li>)}
+                </ul>
+                <div class="stage-foot">
+                  <a class="text-link" href={link('/download/')}>Get ZeroOne OS 17 <I.Arrow size={14} /></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="wrap">
+          <div class="sec-head rv">
+            <div>
+              <Eyebrow>Architecture</Eyebrow>
+              <h2 class="h2">What comes with ZeroOne OS</h2>
+            </div>
+            <p class="lede">Features and hardware options can differ between devices.</p>
+          </div>
+          <div class="fgrid rv">
+            {PILLARS.map(([Icon, h, p]) => (
+              <div class="fcard" key={h}>
+                <span class="ficon-box"><Icon size={20} /></span>
+                <h3>{h}</h3>
+                <p>{p}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section class="section alt">
         <div class="wrap">
           <div class="rv" style="max-width:720px;margin-bottom:48px">
-            <Eyebrow n="04">Release Cadence</Eyebrow>
-            <h2 class="h2">One rolling version, rebuilt cleanly every month.</h2>
+            <Eyebrow>Release Cadence</Eyebrow>
+            <h2 class="h2">How updates are released</h2>
           </div>
           <ol class="cycle rv">
             {CYCLE.map(([h, p], i) => (
@@ -365,9 +353,9 @@ export function Home() {
       <section class="section">
         <div class="wrap split">
           <div class="rv">
-            <Eyebrow n="05">Open Source</Eyebrow>
-            <h2 class="h2">Read it. Build it. Ship it on any device.</h2>
-            <p class="lede" style="margin-top:18px">Every ZeroOne repository lives in the open on GitHub with one working branch per release. Sync the manifest, configure your device tree, and compile a flashable zip.</p>
+            <Eyebrow>Open Source</Eyebrow>
+            <h2 class="h2">Build from source</h2>
+            <p class="lede" style="margin-top:18px">Start with the public manifest and a compatible device tree. The build guide covers prerequisites and device-specific setup.</p>
             <div class="btns" style="margin-top:28px">
               <a class="btn primary" href={link('/wiki/build/')}>Build Guide</a>
               <a class="btn" href={link('/wiki/repositories/')}>Repository Map</a>
@@ -379,7 +367,7 @@ export function Home() {
 <span class="c"># 1. Initialize and sync the ZeroOne OS 17 manifest</span>{'\n'}
 <span class="p">$ </span>repo init -u https://github.com/ZeroOne-OS/android -b zero-17 --git-lfs{'\n'}
 <span class="p">$ </span>repo sync -c -j$(nproc) --no-tags --no-clone-bundle{'\n\n'}
-<span class="c"># 2. Build for any supported or custom target</span>{'\n'}
+<span class="c"># 2. Build after adding your device tree</span>{'\n'}
 <span class="p">$ </span>source build/envsetup.sh{'\n'}
 <span class="p">$ </span>lunch lineage_&lt;codename&gt;-cp2a-userdebug{'\n'}
 <span class="p">$ </span>m zeroone{'\n\n'}
@@ -394,10 +382,10 @@ export function Home() {
         <div class="wrap">
           <div class="sec-head rv">
             <div>
-              <Eyebrow n="06">Community</Eyebrow>
-              <h2 class="h2">Built in the open, strengthened by maintainers.</h2>
+              <Eyebrow>Community</Eyebrow>
+              <h2 class="h2">Help with ZeroOne OS</h2>
             </div>
-            <p class="lede">Whether you maintain a device tree, fix framework bugs, or test monthly builds, every contribution matters.</p>
+            <p class="lede">Report an issue, send a code change, or help maintain a device.</p>
           </div>
           <div class="igrid rv">
             {INVOLVE.map(([Icon, k, h, p, cta, href]) => (
@@ -414,9 +402,8 @@ export function Home() {
 
       <section class="cta">
         <div class="cta-box rv">
-          <Eyebrow center>Ready to switch</Eyebrow>
-          <h2 class="display">Zero clutter.<br />One system<span class="dot">.</span></h2>
-          <p class="lede">Explore official builds with verified SHA-256 checksums, or bring ZeroOne OS 17 to your own hardware.</p>
+          <h2 class="display">Get ZeroOne OS<span class="dot">.</span></h2>
+          <p class="lede">Find an official build for your device and check the installation steps before flashing.</p>
           <div class="btns">
             <a class="btn primary" href={link('/download/')}>Open Download Hub<I.Download size={15} /></a>
             <a class="btn" href={link('/wiki/install/')}>Installation Guide</a>
@@ -428,7 +415,7 @@ export function Home() {
 }
 
 export const homeMeta = {
-  title: 'ZeroOne OS — Android 17, Engineered Without the Noise',
-  description: 'ZeroOne OS is an open-source multi-device Android 17 distribution built on LineageOS 24.0, featuring Zero Lock Studio, Serene Editorial UI, ZeroDolby, ZeroEngine, and monthly A/B OTA updates.',
+  title: 'ZeroOne OS — Android 17 ROM',
+  description: 'ZeroOne OS is an Android 17 ROM based on LineageOS 24.0. Find downloads, installation guides, and instructions for building from source.',
   nav: 'home',
 };

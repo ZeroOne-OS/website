@@ -8,7 +8,7 @@ order: 70
 group: Develop
 -->
 <h1>Ship OTA updates</h1>
-<p class="lede">The Updater app checks a JSON file for new builds. Host that file anywhere that serves raw text over HTTPS. A git repository works well.</p>
+<p class="lede">The Updater reads a JSON feed over HTTPS to find builds for the device. This guide explains the feed format and the files used by official releases.</p>
 
 <h2 id="files">The files</h2>
 <p>The official feed is the <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a> repository, with one branch per Android version (<code>zero-17</code>):</p>
@@ -49,7 +49,7 @@ group: Develop
 </table>
 
 <h2 id="fill-it">Fill it from a build</h2>
-<p>Every value comes from the build output. Run this after <code>m zeroone</code>, from the source tree, with <code>lunch</code> done:</p>
+<p>Run this from the source tree after selecting the target with <code>lunch</code> and finishing <code>m zeroone</code>:</p>
 <div class="code" data-title="Terminal"><pre><span class="p">$ </span>zip=$(ls -t $OUT/ZeroOne-v17-*.zip | head -1)
 <span class="p">$ </span>python3 - "$zip" "$OUT/system/build.prop" &lt;&lt;'EOF'
 import hashlib, json, os, re, sys

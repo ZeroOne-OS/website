@@ -1,14 +1,14 @@
 <!--
 title: Maintain a device
 short: Maintainer guide
-description: Everything an official ZeroOne OS device maintainer sets up: applying, the device repos, the ZeroOne apps in a device tree (ZeroEngine, Zero Launcher, Dolby), the private build repo with the signing keys, releases and the development flow.
+description: How to apply as a device maintainer, configure device repositories, and publish an official ZeroOne OS build.
 layout: wiki
 nav: wiki
 order: 65
 group: Develop
 -->
 <h1>Maintain a device</h1>
-<p class="lede">An official device has a maintainer who owns it, builds ZeroOne OS for it and ships the updates. This page is the whole setup, from the application to the monthly release.</p>
+<p class="lede">Official maintainers build and test ZeroOne OS on their own devices, then publish updates. This guide covers applying, setting up the device repositories, and releasing a build.</p>
 
 <div class="note info">
   <p><strong>The short version:</strong> get ZeroOne booting on your device (<a href="/wiki/build/">Build</a>, <a href="/wiki/device-bringup/">Bring up a device</a>), <a href="https://github.com/ZeroOne-OS/maintainership/issues/new?template=apply.yml">apply</a>, move your device repos to the ZeroOne-OS org, add the ZeroOne apps to your device tree, then build official releases with <code>build-zeroone.sh</code> from your private <code>maintainer_&lt;codename&gt;</code> repo and send the OTA entry as a pull request.</p>
@@ -28,7 +28,7 @@ group: Develop
 
 <h2 id="apply">1. Before you apply</h2>
 <ul>
-  <li>You own the device and use it. Every build you release, you ran first.</li>
+  <li>You own the device and test each build on it before releasing it.</li>
   <li>It boots ZeroOne OS from your own build, with SELinux <strong>Enforcing</strong>. Calls, mobile data, Wi-Fi, Bluetooth, cameras and fingerprint work.</li>
   <li>Your device tree, vendor tree and kernel are public, with their git history and the original authors kept.</li>
   <li>You can build on your own Linux machine: see <a href="/wiki/build/#requirements">What you need</a>.</li>
@@ -289,7 +289,7 @@ README.md</pre></div>
   <li>Ask the ZeroOne OS owner for your per-device upload token (<code>R2_UPLOAD_URL</code> and <code>R2_UPLOAD_TOKEN</code>) and save it locally in the git-ignored <code>.r2.env</code> file (<code>chmod 600</code>). Never commit <code>.r2.env</code>.</li>
   <li>Fill <code>DEVICE_NAME</code> and <code>MAINTAINER_NAME</code> in <code>maintainer.conf</code>, and log in once with <code>gh auth login</code>.</li>
   <li>Build with <code>ZEROONE_BUILD_TYPE=Official ./build-zeroone.sh</code>, flash it on your own device as an update over the previous release, and run the <a href="#checklist">release checklist</a>.</li>
-  <li>Publish with <code>./upload-zeroone.sh</code> (optional dry run: <code>DRY_RUN=1 ./upload-zeroone.sh</code>). It verifies the build &amp; signing certificate, stages the zip + partition images + <code>SHA256SUMS</code> + flagship <code>index.html</code>, uploads in parallel 50 MB multipart chunks to Cloudflare R2, verifies HTTPS 200 &amp; HTTP 206 range requests for Updater, and automatically opens the pull request to <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a> (<code>&lt;codename&gt;.json</code>, <code>info/device-info.json</code>, and <code>changelog/&lt;codename&gt;.md</code>).</li>
+  <li>Publish with <code>./upload-zeroone.sh</code> (optional dry run: <code>DRY_RUN=1 ./upload-zeroone.sh</code>). It verifies the build &amp; signing certificate, stages the zip + partition images + <code>SHA256SUMS</code> + release page (<code>index.html</code>), uploads in parallel 50 MB multipart chunks to Cloudflare R2, verifies HTTPS 200 &amp; HTTP 206 range requests for Updater, and automatically opens the pull request to <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a> (<code>&lt;codename&gt;.json</code>, <code>info/device-info.json</code>, and <code>changelog/&lt;codename&gt;.md</code>).</li>
   <li>Phones see the update as soon as the OTA PR is merged.</li>
 </ol>
 <p>Release at least once a month, so your device gets each month's security patch and ZeroOne's changes.</p>

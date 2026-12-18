@@ -7,12 +7,12 @@ const DEVICE_META = {
   onyx: {
     chipset: 'Snapdragon 8s Gen 4 (SM8735)',
     brand: 'POCO',
-    notes: 'HyperOS 4 Global firmware and Pixel GMS are included in every build.',
+    notes: 'The POCO F7 build includes HyperOS 4 Global firmware and Google apps.',
   },
   garnet: {
     chipset: 'Snapdragon 7s Gen 2 (SM7435)',
     brand: 'Redmi / POCO',
-    notes: 'Official ZeroOne OS 17 rolling build maintained by Jotanh.',
+    notes: 'See the release notes for changes specific to garnet.',
   },
 };
 
@@ -151,9 +151,9 @@ export function useDevicesFleet() {
             codename,
             name: meta?.name || fallback?.name || codename,
             maintainer: meta?.maintainer || fallback?.maintainer || 'Community',
-            chipset: extra.chipset || 'Official Android 17 Target',
+            chipset: extra.chipset || 'Android 17 device',
             brand: extra.brand || 'Official',
-            notes: extra.notes || `Official ZeroOne OS 17 rolling build maintained by ${meta?.maintainer || 'the ZeroOne community'}.`,
+            notes: extra.notes || 'Check the release notes for device-specific changes.',
             changelogUrl: `${OTA_REPO}/blob/zero-17/changelog/${codename}.md`,
             build,
           };

@@ -10,9 +10,9 @@ const WAYS = [
   [I.Code, 'Fix a bug', 'Find the root cause, test it on a device, send the fix.', '#workflow'],
   [I.Branch, 'Port a feature', 'One change at a time, with the original author kept.', '#credit'],
   [I.Globe, 'Translate', "Strings for ZeroOne's own apps, in your language.", '#translations'],
-  [I.Bug, 'Report a bug', 'A good log is often worth more than a patch.', '/wiki/bug-reports/'],
+  [I.Bug, 'Report a bug', 'Include steps to reproduce the issue and a log if available.', '/wiki/bug-reports/'],
   [I.Book, 'Improve the docs', 'Every wiki page has an edit link at the bottom.', '#this-site'],
-  [I.Heart, 'Test new builds', 'Run the latest build and tell us what broke.', TELEGRAM],
+  [I.Heart, 'Test new builds', 'Try a build for your device and report any issues you find.', TELEGRAM],
 ];
 
 const BRANCHES = [
@@ -29,12 +29,12 @@ const STEPS = [
 ];
 
 const RULES = [
-  ['No SELinux shortcuts', <>No permissive domains and no broad <code>allow</code> rules. Write the narrow rule the denial asks for.</>],
+  ['No SELinux shortcuts', <>No permissive domains and no broad <code>allow</code> rules. Investigate the denial and grant only the access the feature needs.</>],
   ["Fix, don't disable", 'If a feature misbehaves, find the root cause instead of turning the feature off.'],
   ['Device-specific changes stay opt-in', 'A change in a shared repo that only one device needs goes behind a property or a build flag that defaults to the old behavior.'],
-  ['One logical change per commit', "Don't mix a fix with formatting changes or unrelated cleanups. Small commits get reviewed faster."],
-  ['Keep upstream close', "Don't reformat or move upstream code you don't need to change. Every extra line makes the next LineageOS rebase harder."],
-  ['Test on a real device', 'Say in the pull request what you tested and on which build. "Builds fine" is not a test.'],
+  ['One logical change per commit', "Don't mix a fix with formatting changes or unrelated cleanups. Keep each commit focused on one change."],
+  ['Keep upstream close', "Don't reformat or move upstream code you don't need to change. Keeping the diff focused makes it easier to merge future LineageOS changes."],
+  ['Test on a real device', 'Say in the pull request what you tested and on which build. Include the behavior you checked on the device.'],
 ];
 
 const CHECKLIST = [
@@ -50,7 +50,7 @@ export function Contributing() {
   return (
     <>
       <h1>Contributing<span class="dot">.</span></h1>
-      <p class="lede">ZeroOne is maintained by one person, so every good pull request counts. Fixes, ports, translations and documentation are all welcome. This page shows how to send a change that gets merged quickly.</p>
+      <p class="lede">You can help with bug fixes, feature ports, translations, testing, or documentation. If you plan to send code, this guide explains where to put it and what to include in your pull request.</p>
 
       <H2 id="ways">Ways to help</H2>
       <p>You don't need to know Android internals to help. Pick what fits you:</p>
@@ -64,11 +64,11 @@ export function Contributing() {
       <ul class="ticks">
         <li><I.Check size={16} /><span><strong>Sync the source</strong> by following <a href={link('/wiki/build/')}>Build ZeroOne OS</a>. You need a tree that builds before you change it.</span></li>
         <li><I.Check size={16} /><span><strong>Find the right repository</strong> in the <a href={link('/wiki/repositories/')}>repository map</a>. Most ROM changes live in a <code>ZeroOne-OS/android_*</code> fork.</span></li>
-        <li><I.Check size={16} /><span><strong>Talk first about big changes.</strong> For a new feature or a large refactor, ask in the <a href={TELEGRAM}>Telegram group</a> before you spend a weekend on it.</span></li>
+        <li><I.Check size={16} /><span><strong>Talk first about big changes.</strong> For a new feature or a large refactor, ask in the <a href={TELEGRAM}>Telegram group</a> before starting the work.</span></li>
       </ul>
 
       <H2 id="branches">Branches</H2>
-      <p>Every repository has <strong>one working branch</strong>. Send pull requests to it. There are no develop or staging branches.</p>
+      <p>Send your pull request to the branch used by the current manifest. The table lists branches for the Android 17 release.</p>
       <div class="table-box">
         <table>
           <thead><tr><th>Branch</th><th>Used by</th></tr></thead>
@@ -77,7 +77,7 @@ export function Contributing() {
           </tbody>
         </table>
       </div>
-      <p>The number is the Android version. When Android 18 arrives, new branches (<code>zero-18</code>, …) are created and the old ones stay as they are.</p>
+      <p>The number in each branch name refers to the Android version.</p>
 
       <H2 id="workflow">From fork to pull request</H2>
       <ol class="timeline">

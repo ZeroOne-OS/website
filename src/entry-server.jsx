@@ -19,7 +19,7 @@ export function render(url) {
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(r.description)}">`,
     `<meta property="og:url" content="${canonical}">`,
-    `<meta property="og:image" content="${SITE_URL}/assets/img/zeroone-avatar-social.png">`,
+    `<meta property="og:image" content="${SITE_URL}/assets/brand/app-icon.png">`,
     '<meta name="twitter:card" content="summary">',
     r.notFound ? '<meta name="robots" content="noindex">' : '',
   ].filter(Boolean).join('\n');
