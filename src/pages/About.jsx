@@ -59,7 +59,7 @@ export function About() {
         <div class="about-grid">
           <div class="prose">
             <h2>What ZeroOne adds</h2>
-            <p>ZeroOne adds <strong>Zero Lock Studio</strong> for lock-screen customization, <strong>ZeroDolby</strong> for audio settings, <strong>ZeroEngine</strong> for performance profiles, and <strong>Cloax</strong> for privacy controls. It also includes its own Phone, Messages, Contacts, and Gallery apps. Hardware-dependent features vary by device.</p>
+            <p>ZeroOne adds lock-screen and Quick Settings customization, its own launcher and system apps, and controls for privacy, audio, and performance. See the <a href={link('/#features')}>feature overview</a> for details and device requirements.</p>
             <p>ZeroOne identifies releases by build date. The project aims to publish updates monthly, with security patches, LineageOS changes, and device fixes as they become available.</p>
           </div>
         </div>

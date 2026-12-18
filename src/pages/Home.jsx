@@ -53,12 +53,14 @@ const MODULES = [
 ];
 
 const PILLARS = [
-  [I.Apps, 'Zero App Suite', 'ZeroOne includes its own Phone, Messages, Contacts, and Gallery apps.'],
-  [I.Layers, 'Native Customization', 'Change fonts, icons, the lock screen, and supported Quick Settings layouts from the OS settings. These options require no root access.'],
-  [I.Headphones, 'Audio and display', 'Audio codecs and display options vary with your device and connected hardware.'],
-  [I.Shield, 'Privacy controls', 'Cloax can lock or hide apps and limit access to Quick Settings and power controls while the phone is locked.'],
-  [I.Cpu, 'Device support', 'Maintainers can enable hardware-specific features for their own device builds.'],
-  [I.Refresh, 'A/B updates', 'On supported devices, the updater installs the new build to the inactive slot. The phone switches to it when it restarts.'],
+  [I.Layers, 'Lock screen and system UI', 'Use Zero Lock Studio to pick a clock and preview wallpaper depth effects. Adjust fonts, icon packs, and Quick Settings, including separate panels for notifications and controls.'],
+  [I.Star, 'ZeroOne Hub', 'Find customization options, boot animations, system tools, and your device’s changelog in one place.'],
+  [I.Apps, 'Launcher and multitasking', 'Resize folders in Zero Launcher, minimize floating windows to Recents, and use Dual Apps to run a second copy of a supported app.'],
+  [I.Shield, 'Cloax and privacy controls', 'Use a private space, lock or hide apps, and restrict access to Quick Settings and power controls while the phone is locked.'],
+  [I.Smartphone, 'Built-in apps', 'ZeroOne includes its own Phone, Messages, Contacts, and Gallery apps. Official builds also include the Play Store and Google Play services.'],
+  [I.Cpu, 'Performance and device controls', 'Set per-app performance profiles in ZeroEngine. Refresh-rate options, charging controls, Quick Tap, and face unlock depend on the device.'],
+  [I.Headphones, 'Audio and display', 'Tune equalizer profiles with ZeroDolby. Dolby Vision, aptX Lossless, and LHDC depend on the device and connected hardware.'],
+  [I.Refresh, 'System updates', 'Check for updates with System Updater. On devices with A/B updates, the new build installs to the inactive slot and takes effect after a restart.'],
 ];
 
 const CYCLE = [
@@ -316,9 +318,9 @@ export function Home() {
           <div class="sec-head rv">
             <div>
               <Eyebrow>Architecture</Eyebrow>
-              <h2 class="h2">What comes with ZeroOne OS</h2>
+              <h2 class="h2" id="features">What’s in ZeroOne OS</h2>
             </div>
-            <p class="lede">Features and hardware options can differ between devices.</p>
+            <p class="lede">Check your device’s release notes for hardware-specific features.</p>
           </div>
           <div class="fgrid rv">
             {PILLARS.map(([Icon, h, p]) => (
