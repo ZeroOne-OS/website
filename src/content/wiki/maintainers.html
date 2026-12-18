@@ -284,12 +284,12 @@ README.md</pre></div>
 <p>Check a build on the phone: <code>adb shell getprop ro.build.tags</code> prints <code>release-keys</code>.</p>
 
 <h2 id="release">6. Releasing</h2>
-<p>Official builds are hosted in the central <a href="https://sourceforge.net/projects/zeroone-os/files/"><code>zeroone-os</code> SourceForge project</a> under <code>&lt;codename&gt;/17/&lt;YYYYMMDD&gt;/</code>. Uploads use SSH (<code>rsync</code> over SSH) with your own SourceForge account &mdash; no API key or shared password:</p>
+<p>Official builds are hosted on the central ZeroOne Cloudflare R2 CDN (<code>https://cdn.fakhrads.dev/&lt;codename&gt;/17/&lt;YYYYMMDD&gt;/</code>). Uploads authenticate through ZeroOne's prefix-locked upload Worker using a personal per-device token scoped strictly to your device folder (no <code>rclone</code> or shared R2 S3 keys required):</p>
 <ol>
-  <li>Add your SSH public key (<code>~/.ssh/id_ed25519.pub</code>) at <a href="https://sourceforge.net/auth/shell_services">SourceForge Shell Services</a>, and send your SourceForge username to the ZeroOne OS owner to be added to the <code>zeroone-os</code> project.</li>
-  <li>Fill <code>DEVICE_NAME</code>, <code>MAINTAINER_NAME</code>, and <code>SF_USER</code> in <code>maintainer.conf</code>, and log in once with <code>gh auth login</code>.</li>
+  <li>Ask the ZeroOne OS owner for your per-device upload token (<code>R2_UPLOAD_URL</code> and <code>R2_UPLOAD_TOKEN</code>) and save it locally in the git-ignored <code>.r2.env</code> file (<code>chmod 600</code>). Never commit <code>.r2.env</code>.</li>
+  <li>Fill <code>DEVICE_NAME</code> and <code>MAINTAINER_NAME</code> in <code>maintainer.conf</code>, and log in once with <code>gh auth login</code>.</li>
   <li>Build with <code>ZEROONE_BUILD_TYPE=Official ./build-zeroone.sh</code>, flash it on your own device as an update over the previous release, and run the <a href="#checklist">release checklist</a>.</li>
-  <li>Publish with <code>./upload-zeroone.sh</code> (optional dry run: <code>DRY_RUN=1 ./upload-zeroone.sh</code>). It verifies the build &amp; signing certificate, uploads the zip + partition images + <code>SHA256SUMS</code> via rsync, verifies HTTPS 200 &amp; HTTP 206 range requests for Updater, and automatically opens the pull request to <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a> (<code>&lt;codename&gt;.json</code>, <code>info/device-info.json</code>, and <code>changelog/&lt;codename&gt;.md</code>).</li>
+  <li>Publish with <code>./upload-zeroone.sh</code> (optional dry run: <code>DRY_RUN=1 ./upload-zeroone.sh</code>). It verifies the build &amp; signing certificate, stages the zip + partition images + <code>SHA256SUMS</code> + flagship <code>index.html</code>, uploads in parallel 50 MB multipart chunks to Cloudflare R2, verifies HTTPS 200 &amp; HTTP 206 range requests for Updater, and automatically opens the pull request to <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a> (<code>&lt;codename&gt;.json</code>, <code>info/device-info.json</code>, and <code>changelog/&lt;codename&gt;.md</code>).</li>
   <li>Phones see the update as soon as the OTA PR is merged.</li>
 </ol>
 <p>Release at least once a month, so your device gets each month's security patch and ZeroOne's changes.</p>
