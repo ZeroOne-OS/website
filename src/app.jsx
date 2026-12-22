@@ -2,17 +2,25 @@ import { Layout } from './components/Layout.jsx';
 import { WikiShell } from './components/Wiki.jsx';
 import { HtmlContent } from './pages/ContentPage.jsx';
 import { Home, homeMeta } from './pages/Home.jsx';
-import { Download, downloadMeta } from './pages/Download.jsx';
+import { Download, DeviceDownload, downloadMeta, deviceMeta } from './pages/Download.jsx';
+import { Changelog, changelogMeta } from './pages/Changelog.jsx';
 import { About, aboutMeta } from './pages/About.jsx';
+import { Install } from './pages/Install.jsx';
 import { Contributing } from './pages/Contributing.jsx';
 import { NotFound, notFoundMeta } from './pages/NotFound.jsx';
 import { wiki, legal } from './content.js';
+import { DEVICES } from './hooks.js';
 
 const PAGES = {
   '/': [Home, homeMeta],
   '/download/': [Download, downloadMeta],
+  '/changelog/': [Changelog, changelogMeta],
   '/about/': [About, aboutMeta],
 };
+for (const d of DEVICES) PAGES[`/download/${d.codename}/`] = [() => <DeviceDownload codename={d.codename} />, deviceMeta(d)];
+
+/** Guides written as components instead of HTML. */
+const GUIDES = { '/wiki/install/': Install, '/wiki/contributing/': Contributing };
 
 /** Every URL the prerender writes. */
 export const routes = [...Object.keys(PAGES), ...wiki.map((p) => p.url), ...legal.map((p) => p.url), '/404.html'];
@@ -21,19 +29,19 @@ export const routes = [...Object.keys(PAGES), ...wiki.map((p) => p.url), ...lega
 export function resolve(url) {
   if (PAGES[url]) {
     const [Page, meta] = PAGES[url];
-    return { ...meta, layout: 'page', element: <Page /> };
+    return { ...meta, element: <Page /> };
   }
   const w = wiki.find((p) => p.url === url);
   if (w) {
-    const body = w.html ? <HtmlContent page={w} /> : <Contributing />;
-    return { title: w.title, description: w.description, nav: url === '/wiki/contributing/' ? 'contribute' : 'wiki', layout: 'wiki', element: <WikiShell page={w}>{body}</WikiShell> };
+    const Guide = GUIDES[url];
+    return { title: w.title, description: w.description, nav: 'wiki', element: <WikiShell page={w}>{Guide ? <Guide /> : <HtmlContent page={w} />}</WikiShell> };
   }
   const l = legal.find((p) => p.url === url);
-  if (l) return { title: l.title, description: l.description, layout: 'page', element: <HtmlContent page={l} /> };
-  return { ...notFoundMeta, layout: 'page', notFound: true, element: <NotFound /> };
+  if (l) return { title: l.title, description: l.description, element: <HtmlContent page={l} /> };
+  return { ...notFoundMeta, notFound: true, element: <NotFound /> };
 }
 
 export function App({ url }) {
   const r = resolve(url);
-  return <div class={`layout-${r.layout}`}><Layout nav={r.nav}>{r.element}</Layout></div>;
+  return <Layout nav={r.nav}>{r.element}</Layout>;
 }

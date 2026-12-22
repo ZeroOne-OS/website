@@ -17,8 +17,8 @@ const WAYS = [
 
 const BRANCHES = [
   ['zero-17', 'The ROM: the manifest, frameworks, apps, vendor/lineage and the other forks'],
-  ['sm8735-17', 'Shared SoC code for Snapdragon 8s Gen 4: kernel, kernel modules, device trees, audio HAL and PAL'],
-  ['onyx-17', 'POCO F7 code: device tree and vendor blobs'],
+  ['<codename>-17', 'One phone: its device tree, vendor files and usually its kernel. For example garnet-17 or onyx-17'],
+  ['<soc>-17', 'Code shared by phones with the same chip, such as the audio HAL. For example sm8735-17'],
 ];
 
 const STEPS = [
@@ -38,7 +38,7 @@ const RULES = [
 ];
 
 const CHECKLIST = [
-  <>It targets the working branch: <code>zero-17</code>, <code>sm8735-17</code> or <code>onyx-17</code>.</>,
+  <>It targets the repository’s working branch, such as <code>zero-17</code>.</>,
   'Each commit is one logical change, and its message says why.',
   'Ported commits keep their original author, and your changes are noted.',
   'It was built and tested on a real device. The description says which device and build.',
@@ -49,7 +49,7 @@ const CHECKLIST = [
 export function Contributing() {
   return (
     <>
-      <h1>Contributing<span class="dot">.</span></h1>
+      <h1>Contributing</h1>
       <p class="lede">You can help with bug fixes, feature ports, translations, testing, or documentation. If you plan to send code, this guide explains where to put it and what to include in your pull request.</p>
 
       <H2 id="ways">Ways to help</H2>
@@ -77,7 +77,7 @@ export function Contributing() {
           </tbody>
         </table>
       </div>
-      <p>The number in each branch name refers to the Android version.</p>
+      <p>The number is the Android version. The default branch on GitHub is always the working one: some kernel repositories use the kernel version instead, such as <code>6.12.y</code>.</p>
 
       <H2 id="workflow">From fork to pull request</H2>
       <ol class="timeline">
@@ -109,7 +109,7 @@ $ git push https://github.com/<you>/android_frameworks_base my-fix
         </ul>
       </div>
       <div class="compare">
-        <div class="good"><span>Good</span><code>Settings: Fix crash when opening Dual Apps</code><code>audio: Route voice calls through PAL on onyx</code></div>
+        <div class="good"><span>Good</span><code>Settings: Fix crash when opening Dual Apps</code><code>audio: Route voice calls through PAL on mydevice</code></div>
         <div class="bad"><span>Avoid</span><code>fixed some stuff</code><code>Update Settings.java + formatting.</code></div>
       </div>
 
@@ -154,7 +154,7 @@ SystemUI: Add Quick Tap tile
       <p>Translations for LineageOS apps go to <a href="https://crowdin.com/project/lineageos">LineageOS on Crowdin</a>, and reach ZeroOne with the next rebase.</p>
 
       <H2 id="this-site">This website</H2>
-      <p>Every wiki page has an <strong>Edit this page on GitHub</strong> link at the bottom. The site is a small Preact app, prerendered to static HTML: most wiki pages are plain HTML files in <code>src/content/wiki/</code>. See the <a href="https://github.com/ZeroOne-OS/website">website repository</a> for how to run it locally.</p>
+      <p>Every wiki page has an <strong>Edit this page on GitHub</strong> link at the bottom. The site is a small Preact app, prerendered to static HTML: most guides are plain HTML files in <code>src/content/wiki/</code>. See the <a href="https://github.com/ZeroOne-OS/website">website repository</a> for how to run it locally.</p>
 
       <div class="help">
         <div><b>Not sure where to start?</b><span>Ask in the Telegram group. Someone will point you to a good first change.</span></div>

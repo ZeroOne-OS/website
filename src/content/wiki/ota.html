@@ -22,15 +22,15 @@ group: Develop
 </table>
 
 <h2 id="device-json">&lt;device&gt;.json</h2>
-<div class="code" data-title="onyx.json"><pre>{
+<div class="code" data-title="mydevice.json"><pre>{
   "response": [
     {
       "datetime": 1796812341,
-      "filename": "ZeroOne-v17-20261209-onyx-OFFICIAL.zip",
+      "filename": "ZeroOne-v17-20261209-mydevice-OFFICIAL.zip",
       "id": "bfcdce4f4baab149…",
       "romtype": "OFFICIAL",
       "size": 4735909635,
-      "url": "https://example.com/ZeroOne-v17-20261209-onyx-OFFICIAL.zip",
+      "url": "https://example.com/ZeroOne-v17-20261209-mydevice-OFFICIAL.zip",
       "version": "17"
     }
   ]
@@ -70,18 +70,20 @@ EOF</pre></div>
 
 <h2 id="device-info">info/device-info.json</h2>
 <div class="code" data-title="info/device-info.json"><pre>{
-  "onyx": {
-    "name": "POCO F7",
-    "maintainer": "fakhrads"
+  "mydevice": {
+    "name": "My Phone 5G",
+    "maintainer": "your-github-name"
   }
 }</pre></div>
 
+<p>Add the device here and it also shows up on <a href="/download/">this site</a>: the download page, the release notes and the install guide are made from these files. For exact install commands, upload the partition images as <code>&lt;partition&gt;-&lt;date&gt;.img</code> and a <code>SHA256SUMS</code> file next to the ZIP. The release script does that for you.</p>
+
 <h2 id="changelog">changelog/&lt;device&gt;.md</h2>
-<p>Newest build first. Each build is a <code>## YYYY-MM-DD</code> heading followed by <code>- </code> lines. A <code>### </code> line groups them. ZeroOne Hub shows it as written.</p>
-<div class="code" data-title="changelog/onyx.md"><pre>## 2026-12-09
+<p>Newest build first. Each build is a <code>## YYYY-MM-DD</code> heading followed by <code>- </code> lines. A <code>### </code> line groups them, and a group called <code>Known Issues</code> is shown first on this site. Start a line with a short bold title: people scan those first.</p>
+<div class="code" data-title="changelog/mydevice.md"><pre>## 2026-12-09
 
 ### Bluetooth &amp; Audio
-- LHDC 5.0 is now encoded on the DSP
+- **LHDC 5.0**: now encoded on the DSP
 
 ### Known Issues
-- by.U VoLTE does not register on the OS4 firmware</pre></div>
+- VoLTE does not register on some carriers</pre></div>

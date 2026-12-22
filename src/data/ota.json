@@ -1,0 +1,510 @@
+{
+ "devices": [
+  {
+   "codename": "onyx",
+   "name": "POCO F7",
+   "maintainer": "fakhrads",
+   "build": {
+    "datetime": 1797644057,
+    "filename": "ZeroOne-v17-20261219-onyx-OFFICIAL-b6ed8834a2.zip",
+    "id": "b6ed8834a22d0d4a9642487f110d18e47d117f162bf277a497107446e0fb0ac0",
+    "romtype": "OFFICIAL",
+    "size": 4733991262,
+    "url": "https://cdn.fakhrads.dev/onyx/17/20261219/ZeroOne-v17-20261219-onyx-OFFICIAL-b6ed8834a2.zip",
+    "version": "17"
+   },
+   "files": [
+    {
+     "name": "ZeroOne-v17-20261219-onyx-OFFICIAL-b6ed8834a2.zip",
+     "sha": "b6ed8834a22d0d4a9642487f110d18e47d117f162bf277a497107446e0fb0ac0"
+    },
+    {
+     "name": "boot-20261219.img",
+     "sha": "799da9bdabc7f21866fac3eef2036ed804b5828447aade87adcfd4947528cbb9"
+    },
+    {
+     "name": "dtbo-20261219.img",
+     "sha": "9616f26d4eb319b1637289c2907b11e424c849a62fb090d06608eb8c9ce07577"
+    },
+    {
+     "name": "init_boot-20261219.img",
+     "sha": "4df95a65d26b55a3328d7ebf74720a66020c8417db6daffa92a3228cad4a4e17"
+    },
+    {
+     "name": "vendor_boot-20261219.img",
+     "sha": "d1c78267b7bc6591147642e69a8173a5c36511ba23b28c410e2aba5c6a5265ad"
+    },
+    {
+     "name": "recovery-20261219.img",
+     "sha": "bc9a64173d011565ff7bedae9e59319cbd9bb442d26adedc4f627a4cc876722a"
+    },
+    {
+     "name": "kernelsu-next-v3.4.2-20261219.ko",
+     "sha": "046f271d4a7051d27ca0b4e8ea9c8fe5119a7fe5f67a28744dca2031fe09e750"
+    },
+    {
+     "name": "init_boot-ksun-v3.4.2-20261219.img",
+     "sha": "46420282bb22d2d6d829e3728b06c018b233a28b6b3d15f4c45ae6f94b5bb8ef"
+    }
+   ],
+   "changelog": [
+    {
+     "date": "2026-12-20",
+     "note": "Changes since the 19 December OTA release.",
+     "groups": [
+      {
+       "title": "Audio",
+       "known": false,
+       "items": [
+        {
+         "title": "Speaker calibration on CN units",
+         "text": "Fixed the factory speaker calibration being ignored on units with **SIA91xx** amps. Their calibration file is shorter than PAL expected, so it was rejected and every speaker session got default values, with the temperature reference and coefficient left at 0. The measured values are now read the same way stock HyperOS reads them."
+        },
+        {
+         "title": "Speaker crackling at high volume on CN units",
+         "text": "Added the **SIA91xx speaker monitor** from stock HyperOS. While the speaker plays, it reads the battery voltage every 10 seconds and lowers the amp output step by step as the battery sags (100% down to 63%), to reduce crackling when loud audio pulls the battery voltage down. It only runs on SIA91xx units; Awinic units are unchanged."
+        },
+        {
+         "title": "Analog USB-C earphones and adapters work again",
+         "text": "on the 6.12 kernel the audio switch never moved to the earphone path, so a USB-C to 3.5 mm adapter was not detected and sound stayed on the speaker."
+        },
+        {
+         "title": "LHDC 5.0",
+         "text": "Addressed LHDC playing no sound over the DSP encoder. The offload now sends the channel split mode the way the upstream port does."
+        }
+       ]
+      },
+      {
+       "title": "Recovery & Updater",
+       "known": false,
+       "items": [
+        {
+         "title": "Clear install errors in ZeroOne Recovery",
+         "text": "a failed install now shows a status card with the reason and a \"What to do\" line, instead of a raw `status 1` error. During sideload or an install from internal storage, the card shows the current step, the overall percentage, a progress bar and the elapsed time."
+        },
+        {
+         "title": "Real install progress in recovery",
+         "text": "the progress bar now moves as the update is written, instead of sitting at the start of each step and then jumping to the end."
+        },
+        {
+         "title": "Updater checks local packages at import",
+         "text": "a local zip is now checked when you pick it (a valid A/B OTA, made for this device and not older than the installed build), so a damaged or partial download is rejected up front instead of failing part way through. More install errors now get a plain explanation."
+        },
+        {
+         "title": "About phone → System updates",
+         "text": "opens the Updater directly from About phone."
+        }
+       ]
+      },
+      {
+       "title": "SystemUI & Lock Screen",
+       "known": false,
+       "items": [
+        {
+         "title": "Live charging info on the lock screen",
+         "text": "the charging line now shows the real current and battery voltage while charging, instead of the charger's fixed rated values."
+        },
+        {
+         "title": "Device controls without unlocking",
+         "text": "\"Use device controls without unlocking\" now works with the customizable lock screen; controls that need authentication still ask for it."
+        },
+        {
+         "title": "Tap to wake on pulsing notifications",
+         "text": "a tap on a notification that lights up the screen now wakes the device reliably (before, often only the power key worked)."
+        },
+        {
+         "title": "Notification haptics",
+         "text": "tapping a notification plays a click, and expanding or collapsing one plays a tick. The system Touch feedback setting still applies."
+        },
+        {
+         "title": "Dynamic Island",
+         "text": "removed the dark corner squares around the media, screen record, live score, flashlight, stopwatch, alarm and ongoing popup cards."
+        }
+       ]
+      },
+      {
+       "title": "Haptics & Touch",
+       "known": false,
+       "items": [
+        {
+         "title": "Stronger keyboard haptics",
+         "text": "keyboard taps now vibrate at the same strength as other taps (they were played at medium intensity)."
+        },
+        {
+         "title": "Glove mode",
+         "text": "the **High touch sensitivity** switch now really turns on glove detection; before, the touch firmware received the command but kept the glove module disabled."
+        }
+       ]
+      },
+      {
+       "title": "ZeroEngine & System Services",
+       "known": false,
+       "items": [
+        {
+         "title": "zeroengined",
+         "text": "ZeroEngine's kernel writes (game thermal loop, CPU/GPU caps, thermal scenario, KProfiles) now run in a separate Rust daemon. If the ZeroEngine app stops during a game, the caps are restored right away instead of staying until the app starts again. Each game session is logged for future tuning."
+        },
+        {
+         "title": "Device daemons and HALs rewritten in Rust",
+         "text": "thermalbreak, gameaffinity and the light, vibrator, touch, micharge and hypsys services now run as memory-safe Rust ports with the same behaviour as before, and crashes are logged with their reason."
+        },
+        {
+         "title": "Play Integrity",
+         "text": "fixed the daily fingerprint refresh and RKP renewal check no longer running, because a job left by the old standalone Hub app blocked the new one."
+        }
+       ]
+      },
+      {
+       "title": "Apps",
+       "known": false,
+       "items": [
+        {
+         "title": "ReVanced update guard",
+         "text": "while ReVanced is on, store updates for YouTube and YouTube Music are refused, so an update no longer silently turns ReVanced off. The guard is a switch in **ZeroOne Hub → ReVanced**; ADB installs always go through."
+        },
+        {
+         "title": "Dual Apps",
+         "text": "clones now get the runtime permissions the original app already has, instead of asking for each one again."
+        },
+        {
+         "title": "Zero App Suite in 20 languages",
+         "text": "Phone, Messages, Contacts and Gallery are now translated into Arabic, German, Spanish, French, Hindi, Italian, Japanese, Korean, Malay, Dutch, Polish, Brazilian Portuguese, Russian, Thai, Turkish, Ukrainian, Vietnamese, and Simplified and Traditional Chinese. The default Messages quick replies now follow the system language."
+        },
+        {
+         "title": "ZeroOne Phone",
+         "text": "the speed dial hint no longer covers the digits on the in-call dialpad."
+        },
+        {
+         "title": "Zero Launcher",
+         "text": "long-press shortcut popups with many system shortcuts list them as rows while they fit half the screen, and the compact icon row now always fits the screen width instead of being cut off on both sides."
+        }
+       ]
+      },
+      {
+       "title": "Kernel & Platform",
+       "known": false,
+       "items": [
+        {
+         "title": "Kernel 6.12.122",
+         "text": "with Qualcomm **KERNEL.PLATFORM.5.0.r1-21600**, plus security fixes in the Qualcomm modules (kgsl, qseecom, tz_log) and updated touch drivers."
+        },
+        {
+         "title": "",
+         "text": "Synced with **LineageOS 24.0** (20 December)."
+        }
+       ]
+      },
+      {
+       "title": "Known Issues",
+       "known": true,
+       "items": [
+        {
+         "title": "",
+         "text": "On CN units (SIA91xx amps), the **earpiece** can still crackle now and then in **WhatsApp and other VoIP calls**. Lowering the call volume may help. Under investigation."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "date": "2026-12-19",
+     "note": "Changes since the 18 December OTA release.",
+     "groups": [
+      {
+       "title": "Offline Charging",
+       "known": false,
+       "items": [
+        {
+         "title": "Fixed Offline Charging Stuck on POCO Logo (`onyx`)",
+         "text": "Enabled Qualcomm atomic DRM `libminui` (`target_recovery_uses_qti_drm`) with `RGBX_8888` pixel format and charger suspend (`ro.charger.enable_suspend`), added `charger_vendor` SELinux permissions for Xiaomi power, Qualcomm battery, display backlight, and graphics sysfs nodes, and added automatic `power_off_mode` re-arming so offline charging works reliably across power-off, unplug/replug, and screen wake/sleep scenarios."
+        },
+        {
+         "title": "QTI DRM `libminui` Crash Fix",
+         "text": "Fixed an out-of-bounds crash in `MinuiBackendDrmQti::DisableNonMainCrtcs()` on multi-connector Qualcomm SDE displays and hardened atomic plane selection."
+        }
+       ]
+      },
+      {
+       "title": "LMOFreeform 120 Hz & Floating Window Fixes",
+       "known": false,
+       "items": [
+        {
+         "title": "True 120 Hz Floating Window Smoothness",
+         "text": "Replaced `TextureView` with direct hardware-backed `SurfaceView` rendering (`RGBX_8888`, synchronized `SurfaceControl` alpha & `FLAG_SECURE`), preserved batched high-rate touch history for fluid scrolling and flings, engaged 120 Hz pacing while floating windows are active (and released when docked, minimized, or closed), paused virtual display composition when docked to a bubble, and fixed virtual display resize metadata synchronization."
+        },
+        {
+         "title": "Fullscreen Keyboard (IME) Fix",
+         "text": "Fixed an issue where the keyboard failed to open after maximizing or moving a floating app to fullscreen by clearing `FLAG_ALT_FOCUSABLE_IM` prior to reparenting and fixing cross-display WindowManager/IME focus handoff."
+        }
+       ]
+      },
+      {
+       "title": "Play Integrity, Keybox & Auto-Renewing Device RKP",
+       "known": false,
+       "items": [
+        {
+         "title": "Play Integrity UI/UX Polish",
+         "text": "Refined the **Play Integrity** screen in **ZeroOne Hub** under the **Serene Editorial Material 3 Expressive** style with a live status hero card, 3 frosted status tiles, one-tap **Restart Play Services**, an interactive **Certificate Chain Inspector**, and tap-to-copy fingerprint and serial numbers."
+        },
+        {
+         "title": "Remove Keybox (Restore Device Default)",
+         "text": "Added a **Remove keybox** button with confirmation dialog to cleanly remove custom/imported keyboxes and revert to native device hardware attestation."
+        },
+        {
+         "title": "Automatic Device RKP Renewal",
+         "text": "Hardened **Duck RKP** background auto-renewal to recover automatically from network timeouts or interrupted attempts, paired with a daily background CRL revocation and certificate expiry check so RKP stays valid hands-free."
+        }
+       ]
+      },
+      {
+       "title": "Zero Lock Studio",
+       "known": false,
+       "items": [
+        {
+         "title": "Sharp Depth Wallpaper Cutouts",
+         "text": "Fixed blurry subject cutouts and ghosting when enabling **Depth Wallpaper** by saving native-resolution U2-Net-P cutouts with sharp alpha-only edge feathering."
+        }
+       ]
+      },
+      {
+       "title": "Audio & SmartPA",
+       "known": false,
+       "items": [
+        {
+         "title": "Boot-Time No-Sound Fix",
+         "text": "Fixed a concurrent shared-GPIO (`-EBUSY`) probe race between the `aw882xx` and `sia91xx` smartPA kernel drivers on boot so speakers initialize reliably after updates."
+        },
+        {
+         "title": "CN Variant Voice Call Crackling Fix",
+         "text": "Aligned **SIA91xx** voice call speaker protection (`SP`), `VI`, `MFC`, `VCPM`, and stop order in PAL with stock CN HyperOS 4 to resolve voice call crackling on Chinese (`onyx`) units."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "date": "2026-12-18",
+     "note": "Changes since the 16 December OTA release.",
+     "groups": [
+      {
+       "title": "Zero Lock Studio",
+       "known": false,
+       "items": [
+        {
+         "title": "Native SystemUI & ThemePicker Integration",
+         "text": "Embedded **Zero Lock Studio** directly into Android's `ClockRegistry` (`ZEROONE_LOCK_STUDIO`) and `SceneContainer` (`Clock.Large` / `Clock.Small`) with seamless **Wallpaper & Style** sync, live wallpaper-change detection, and 1:1 preview-to-lockscreen rendering across both normal and compact notification states (zero notification overlap or Smartspace clipping)."
+        },
+        {
+         "title": "14 Clock Layouts & 26 Curated Presets",
+         "text": "Added **Split Bar**, **Analog Hybrid**, **Dot Matrix**, **Word Clock**, **Magazine Cover**, and **Spatial Orbit** alongside stacked/editorial/bleed layouts, organized with **Simple** and **Advanced** UX modes, pinned live preview, 2-finger pinch-to-zoom, drag-to-reposition, Undo, fullscreen preview, on-device **Magic Wallpaper Palette**, and 1-tap **Magic Remix**."
+        },
+        {
+         "title": "11 GPU AGSL Materials",
+         "text": "Added **Liquid Mercury Chrome**, live animated **Aurora Plasma Silk**, and **Frosted Acrylic** alongside **Liquid Glass**, **Gyro Metallic**, **Iridescent**, **Neon**, **Duotone**, **Hollow**, **Gradient**, and **Solid**, with centered shader coordinates and live hardware gyro tilt."
+        },
+        {
+         "title": "On-Device AI Depth & Scene Effects",
+         "text": "Integrated on-device **U2-Net-P** subject cutout (with stale-cutout guard when changing wallpapers), **Backdrop Art** (**Color-Pop B&W**, **Cinema**, **Duotone Poster**, **Matte Frame**), and awake-only **Live Ambient FX** (**Floating Bokeh**, **Starlight**, **Aurora**, **Rain**) with zero AOD battery drain."
+        }
+       ]
+      },
+      {
+       "title": "Serene Editorial Redesign",
+       "known": false,
+       "items": [
+        {
+         "title": "",
+         "text": "Renamed `LunarisDolby` to **ZeroDolby** and unified **ZeroDolby**, **ZeroEngine**, **ZeroOne Hub** (including category tabs & **About OS**), **About Phone**, and the **Settings** homepage hero under the new **Serene Editorial Material 3 Expressive** design across both Dark and Light modes."
+        },
+        {
+         "title": "",
+         "text": "Standardized **Settings** bento summary card heights uniformly across rows and columns."
+        }
+       ]
+      },
+      {
+       "title": "Zero Launcher & LMOFreeform 120 Hz",
+       "known": false,
+       "items": [
+        {
+         "title": "Expandable Folders",
+         "text": "Added HyperOS 4-style free drag-resize expandable folders on the Home screen with live neighbor reflow, tap-outside dismissal, and a concentric bottom-right corner grip matching the folder's curve."
+        },
+        {
+         "title": "Multi-Drag Fix",
+         "text": "Dropping a multi-dragged icon stack onto **Remove from home** now removes every stacked item instead of only the first, and dropping into an open folder adds the full batch cleanly."
+        },
+        {
+         "title": "LMOFreeform 120 Hz",
+         "text": "Enabled full **120 Hz** refresh rate rendering for floating windows, redesigned the floating window frame chrome, and added a **Minimize** button to send floating windows to Recents instead of closing them."
+        }
+       ]
+      },
+      {
+       "title": "SystemUI, Quick Settings, Lockscreen Security & Display",
+       "known": false,
+       "items": [
+        {
+         "title": "Universal Dolby Vision Toggle",
+         "text": "Added an instant, no-reboot **Dolby Vision** switch under **Settings → Display → Color** (automatically shown only on Dolby Vision-capable displays), filtering disabled HDR formats across both `Display.getHdrCapabilities()` and Android 14+ `Display.Mode.getSupportedHdrTypes()`."
+        },
+        {
+         "title": "Quick Settings & Dynamic Island",
+         "text": "Unified Quick Settings and Dual Shade backdrop blur tint, unlocked **5 and 6 columns** in separate Dual Shade mode, and aligned **Dynamic Island** panel width and padding to Quick Settings across all DPIs."
+        },
+        {
+         "title": "Lockscreen Security",
+         "text": "Closed remaining secure lockscreen bypasses for **Quick Settings** and **Power menu** when restricted, and clarified the lockscreen Power menu toggle wording."
+        },
+        {
+         "title": "Dual ALS & Universal Device Flags",
+         "text": "Fixed **Dual Ambient Light Sensor** torch suppression on multi-camera devices so turning on the flashlight no longer spikes screen brightness, and gated device-specific policies (`BoostFramework`, `Dual ALS`, maintainer overlay) behind universal ZeroOne build flags."
+        }
+       ]
+      },
+      {
+       "title": "Audio, Bluetooth & POCO F7 (onyx) Calibration",
+       "known": false,
+       "items": [
+        {
+         "title": "Dolby Vision White-Point Calibration (`onyx`)",
+         "text": "Calibrated `dolby_vision.cfg` `TPrimaries` white point to Display P3 **D65** (`0.3127 0.3290`) to eliminate the double-warm yellow cast during Dolby Vision playback, aligned `ro.vendor.display.dolbyvision.support=true` to stock, and mapped **Natural (Colorimetric)** in `ColorService`."
+        },
+        {
+         "title": "No-Sound & Voice Call Fixes (`onyx`)",
+         "text": "Fixed the 3-channel TDM no-sound race on `VIRT` playback (`PCM device 39`) in `aw882xx`, added Xiaomi `SP_Profile` CKV and **SIA91xx** VI/Rdc calibration support in PAL for CN variants, and switched VoIP speaker playback to the `Voice` smartPA profile to eliminate full-volume glitches."
+        },
+        {
+         "title": "Bluetooth Streaming Stability",
+         "text": "Fixed audio interrupts and session state corruption when codec configuration is bypassed during Bluetooth streaming."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codename": "garnet",
+   "name": "Redmi Note 13 Pro 5G / POCO X6 5G",
+   "maintainer": "Jotanh",
+   "build": {
+    "datetime": 1797570217,
+    "filename": "ZeroOne-v17-20261218-garnet-OFFICIAL-ae0e0f5a20.zip",
+    "id": "ae0e0f5a20460f2bc97bbb5535ffa3bfb228a8b5670564fed15197ea96b187ac",
+    "romtype": "OFFICIAL",
+    "size": 3134552391,
+    "url": "https://cdn.fakhrads.dev/garnet/17/20261218/ZeroOne-v17-20261218-garnet-OFFICIAL-ae0e0f5a20.zip",
+    "version": "17"
+   },
+   "files": [
+    {
+     "name": "ZeroOne-v17-20261218-garnet-OFFICIAL-ae0e0f5a20.zip",
+     "sha": "ae0e0f5a20460f2bc97bbb5535ffa3bfb228a8b5670564fed15197ea96b187ac"
+    },
+    {
+     "name": "boot-20261218.img",
+     "sha": "7bfe8557e095dc89549f1eb16dc1e973858805d90bbd7063e40dc1dd0091b674"
+    },
+    {
+     "name": "dtbo-20261218.img",
+     "sha": "4db40db361a511cd99e6a1173cdbe0d234e3ec2a8f40e036ef92235b85382536"
+    },
+    {
+     "name": "vendor_boot-20261218.img",
+     "sha": "8bbe09d39a3bbc91b23be47180d37f3b3db7aba7e6d24fcc5d014007e6dddd46"
+    },
+    {
+     "name": "recovery-20261218.img",
+     "sha": "b033edd136f9c968f02f5a1921b106cc71b2d4e04e3c71ac036052e686d00746"
+    },
+    {
+     "name": "vbmeta-20261218.img",
+     "sha": "f5a2664322c910ff931cd5e4ea703aaa97ef0f046f2c28a205800f1c3b1ac220"
+    }
+   ],
+   "changelog": [
+    {
+     "date": "2026-12-18",
+     "note": "",
+     "groups": [
+      {
+       "title": "Device",
+       "known": false,
+       "items": [
+        {
+         "title": "SystemUI",
+         "text": "Improved Smoothness in 25%"
+        },
+        {
+         "title": "Overlay",
+         "text": "Enabled BoostFramework"
+        }
+       ]
+      },
+      {
+       "title": "Dolby",
+       "known": false,
+       "items": [
+        {
+         "title": "APP",
+         "text": "Updated to new ZeroDolby"
+        },
+        {
+         "title": "Codecs",
+         "text": "Fixed Dolby Codecs Detection"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "date": "2026-12-13",
+     "note": "",
+     "groups": [
+      {
+       "title": "Device",
+       "known": false,
+       "items": [
+        {
+         "title": "Switch to QTI PerfD",
+         "text": "replaces libperfmgr with the QTI performance stack."
+        },
+        {
+         "title": "BringUP DT to ZeroOne",
+         "text": "initial ZeroOne bringup for garnet."
+        },
+        {
+         "title": "Pixel Camera install guard",
+         "text": "blocks the Tensor-only Pixel Camera from Play Store."
+        },
+        {
+         "title": "ZeroEngine thermal",
+         "text": "10 scenarios configured, Parts thermal removed."
+        },
+        {
+         "title": "Remove duplicated GameBar",
+         "text": "ZeroEngine already ships its own game bar."
+        },
+        {
+         "title": "Improvements",
+         "text": "fingerprint perf, MiuiCamera and GNSS DMA-BUF."
+        }
+       ]
+      },
+      {
+       "title": "Kernel",
+       "known": false,
+       "items": [
+        {
+         "title": "BBRv3",
+         "text": "added as an option in ZeroEngine."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

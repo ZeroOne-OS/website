@@ -1,14 +1,14 @@
 import { link } from '../site.js';
+import { Arrow } from '../components/Icons.jsx';
 
-export function NotFound() {
-  return (
-    <section class="cta" style="border-top:0;padding:160px 24px">
-      <p class="eyebrow" style="justify-content:center">Error 404</p>
-      <h1 class="display">Page not found</h1>
-      <p class="lede">This page doesn't exist, or it moved.</p>
-      <div class="btns"><a class="btn primary" href={link('/')}>Home</a><a class="btn" href={link('/wiki/')}>Wiki</a></div>
-    </section>
-  );
-}
+const GO = [['Download ZeroOne for my phone', '/download/'], ['Install or update', '/wiki/install/'], ['Browse all guides', '/wiki/']];
+
+export const NotFound = () => (
+  <section class="page wrap lost">
+    <h1>This page isn’t here</h1>
+    <p class="lede">The link may be old. One of these probably has what you need:</p>
+    {GO.map(([label, href]) => <a key={href} class="more" href={link(href)}>{label} <Arrow size={18} /></a>)}
+  </section>
+);
 
 export const notFoundMeta = { title: 'Page not found', description: 'This page does not exist.' };

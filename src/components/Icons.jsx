@@ -27,3 +27,9 @@ export const Cpu = (p) => <S {...p}><rect x="4" y="4" width="16" height="16" rx=
 export const Shield = (p) => <S {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></S>;
 export const Smartphone = (p) => <S {...p}><rect x="6" y="2" width="12" height="20" rx="3" /><line x1="12" y1="18" x2="12.01" y2="18" /></S>;
 export const Sliders = (p) => <S {...p}><line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" /></S>;
+export const Home = (p) => <S {...p}><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z" /><path d="M9.5 20.5V14h5v6.5" /></S>;
+export const Sparkle = (p) => <S {...p}><path d="M12 3c.6 5 3.4 8 9 9-5.6 1-8.4 4-9 9-.6-5-3.4-8-9-9 5.6-1 8.4-4 9-9z" /></S>;
+export const Close = (p) => <S {...p}><path d="M6 6l12 12M18 6L6 18" /></S>;
+export const Chevron = (p) => <S {...p}><path d="M6 9l6 6 6-6" /></S>;
+export const Warning = (p) => <S {...p}><path d="M12 4L2.5 20h19z" /><path d="M12 10v4.5M12 17.3v.01" /></S>;
+export const Folder = (p) => <S {...p}><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2.5 3h8A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z" /></S>;

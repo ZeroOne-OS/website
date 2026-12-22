@@ -57,27 +57,42 @@ group: Develop
 </table>
 <p>Two external projects are synced as is: <code>vendor/pixel/gms</code> (PixelOS) and <code>vendor/revanced</code>.</p>
 
-<h2 id="soc">Snapdragon 8s Gen 4 (SM8735) <span class="badge">sm8735-17</span></h2>
-<p>Shared by every SM8735 device, not only the POCO F7.</p>
+<h2 id="devices">Devices</h2>
+<p>A device has its own repositories, on the branch <code>&lt;codename&gt;-17</code>. Code that several phones with the same chip can share is kept apart, so a new phone can start from it.</p>
+
+<h3 id="garnet">Redmi Note 13 Pro 5G / POCO X6 5G (garnet) <span class="badge">garnet-17</span></h3>
 <table>
-  <thead><tr><th>Path</th><th>Repo</th></tr></thead>
+  <thead><tr><th>Repo</th><th>What it holds</th></tr></thead>
   <tbody>
-    <tr><td><code>kernel/xiaomi/sm8735</code></td><td><code>android_kernel_xiaomi_sm8735</code>: Linux 6.6 (CLO, WALT)</td></tr>
-    <tr><td><code>kernel/xiaomi/sm8735-modules</code></td><td><code>android_kernel_xiaomi_sm8735-modules</code></td></tr>
-    <tr><td><code>kernel/xiaomi/sm8735-devicetrees</code></td><td><code>android_kernel_xiaomi_sm8735-devicetrees</code></td></tr>
-    <tr><td><code>hardware/qcom-caf/sm8750/audio/pal</code></td><td><code>android_vendor_qcom_opensource_arpal-lx</code>: PAL with LHDC offload</td></tr>
-    <tr><td><code>hardware/qcom-caf/sm8750/audio/primary-hal</code></td><td><code>android_hardware_qcom_audio-ar</code></td></tr>
+    <tr><td><code>android_device_xiaomi_garnet</code></td><td>Device tree</td></tr>
+    <tr><td><code>proprietary_vendor_xiaomi_garnet</code></td><td>Vendor blobs</td></tr>
+    <tr><td><code>android_xiaomi_kernel_sm7435</code></td><td>Kernel (Linux 6.6)</td></tr>
+    <tr><td><code>android_kernel_xiaomi_sm7435-modules</code></td><td>Kernel modules</td></tr>
+    <tr><td><code>android_kernel_xiaomi_garnet-devicetrees</code></td><td>Kernel device trees</td></tr>
+    <tr><td><code>android_device_xiaomi_garnet-miuicamera, proprietary_vendor_xiaomi_garnet-miuicamera</code></td><td>Camera</td></tr>
   </tbody>
 </table>
 
-<h2 id="onyx">POCO F7 (onyx) <span class="badge">onyx-17</span></h2>
+<h3 id="onyx">POCO F7 (onyx) <span class="badge">onyx-17</span></h3>
 <table>
-  <thead><tr><th>Path</th><th>Repo</th></tr></thead>
+  <thead><tr><th>Repo</th><th>What it holds</th></tr></thead>
   <tbody>
-    <tr><td><code>device/xiaomi/onyx</code></td><td><code>android_device_xiaomi_onyx</code> (not public yet)</td></tr>
-    <tr><td><code>vendor/xiaomi/onyx</code></td><td><code>proprietary_vendor_xiaomi_onyx</code>: blobs and firmware (Git LFS)</td></tr>
-    <tr><td><code>vendor/xiaomi/onyx-leicacamera</code></td><td><code>proprietary_vendor_xiaomi_onyx-leicacamera</code> (Git LFS)</td></tr>
-    <tr><td><code>vendor/xiaomi/onyx-perf</code></td><td><code>proprietary_vendor_xiaomi_onyx-perf</code></td></tr>
+    <tr><td><code>android_device_xiaomi_onyx</code></td><td>Device tree (not public yet)</td></tr>
+    <tr><td><code>proprietary_vendor_xiaomi_onyx</code></td><td>Vendor blobs and firmware (Git LFS)</td></tr>
+    <tr><td><code>proprietary_vendor_xiaomi_onyx-leicacamera</code></td><td>Camera (Git LFS)</td></tr>
+    <tr><td><code>proprietary_vendor_xiaomi_onyx-perf</code></td><td>Performance blobs</td></tr>
   </tbody>
 </table>
-<div class="note info"><p>The public manifest does not include the POCO F7 device tree needed to reproduce the official <code>onyx</code> build. To build for another device, you still need its device tree and dependencies.</p></div>
+
+<h3 id="soc">Shared: Snapdragon 8s Gen 4 (SM8735)</h3>
+<table>
+  <thead><tr><th>Repo</th><th>What it holds</th></tr></thead>
+  <tbody>
+    <tr><td><code>android_kernel_xiaomi_sm8735</code></td><td>Kernel (Linux 6.12, branch <code>6.12.y</code>)</td></tr>
+    <tr><td><code>android_kernel_xiaomi_sm8735-modules</code></td><td>Kernel modules (<code>6.12.y</code>)</td></tr>
+    <tr><td><code>android_kernel_xiaomi_sm8735-devicetrees</code></td><td>Kernel device trees (<code>6.12.y</code>)</td></tr>
+    <tr><td><code>android_vendor_qcom_opensource_arpal-lx</code></td><td>Audio PAL with LHDC offload (<code>sm8735-17</code>)</td></tr>
+    <tr><td><code>android_hardware_qcom_audio-ar</code></td><td>Audio HAL (<code>sm8735-17</code>)</td></tr>
+  </tbody>
+</table>
+<div class="note info"><p>The public manifest holds the ROM, not the devices. To build for a phone, add its device tree, vendor files and kernel in a local manifest. The <code>onyx</code> device tree is not public yet.</p></div>

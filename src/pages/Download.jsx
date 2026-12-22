@@ -1,235 +1,144 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import { link, OTA_REPO } from '../site.js';
-import { useDevicesFleet, useDeviceChangelog } from '../hooks.js';
-import { Code, CopyButton, Note } from '../components/Code.jsx';
+import { useFleet, useChangelog, selectDevice } from '../hooks.js';
+import { DeviceCards, Inline, Release } from '../components/Device.jsx';
+import { Code, CopyButton } from '../components/Code.jsx';
+import { fileSize, installPlan, longDate, notesFor, tagOf } from '../ota.js';
 import * as I from '../components/Icons.jsx';
 
-function renderInlineMarkdown(text) {
-  const parts = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
-  let last = 0;
-  let m;
-  let k = 0;
-  while ((m = re.exec(text)) !== null) {
-    if (m.index > last) parts.push(text.slice(last, m.index));
-    const tok = m[0];
-    if (tok.startsWith('**')) parts.push(<strong key={k++}>{tok.slice(2, -2)}</strong>);
-    else parts.push(<code key={k++}>{tok.slice(1, -1)}</code>);
-    last = re.lastIndex;
+const PART = {
+  boot: 'Kernel', dtbo: 'Device tree overlay', init_boot: 'First ramdisk', vendor_boot: 'Vendor ramdisk',
+  recovery: 'ZeroOne Recovery', vbmeta: 'Verified Boot metadata',
+};
+
+const FileRow = ({ name, what, sha, folder }) => (
+  <li>
+    <a href={folder + name}><b>{name}</b><span>{what}</span></a>
+    {sha && <CopyButton text={sha} label="Copy SHA-256" />}
+  </li>
+);
+
+function DevicePage({ device }) {
+  const { build } = device;
+  const plan = installPlan(device);
+  const { current, next, known } = notesFor(useChangelog(device), build);
+  const guide = `/wiki/install/?device=${device.codename}`;
+  if (!plan) {
+    return <section class="page wrap"><h1>{device.name}</h1><p class="lede">There is no public build for this phone yet.</p><a class="more" href={link('/download/')}>All phones <I.Arrow size={18} /></a></section>;
   }
-  if (last < text.length) parts.push(text.slice(last));
-  return parts;
-}
-
-export function Download() {
-  const { devices, liveLoaded } = useDevicesFleet();
-  const [query, setQuery] = useState('');
-  const [selectedCode, setSelectedCode] = useState(devices[0]?.codename || 'onyx');
-
-  useEffect(() => {
-    try {
-      const params = new URLSearchParams(location.search);
-      const fromUrl = (params.get('device') || location.hash.replace(/^#/, '')).trim().toLowerCase();
-      if (fromUrl && devices.some((d) => d.codename.toLowerCase() === fromUrl)) {
-        setSelectedCode(fromUrl);
-      }
-    } catch { /* ignore */ }
-  }, [devices]);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return devices;
-    return devices.filter((d) =>
-      `${d.name} ${d.codename} ${d.maintainer} ${d.chipset}`.toLowerCase().includes(q)
-    );
-  }, [devices, query]);
-
-  const current = devices.find((d) => d.codename === selectedCode) || filtered[0] || devices[0];
-  const b = current?.build;
-  const changelog = useDeviceChangelog(current?.codename);
-
-  const selectDevice = (code) => {
-    setSelectedCode(code);
-    try {
-      const u = new URL(location.href);
-      u.searchParams.set('device', code);
-      history.replaceState(null, '', u.pathname + u.search);
-    } catch { /* ignore */ }
-  };
-
   return (
     <>
-      <section class="page-head">
-        <div class="wrap">
-          <p class="eyebrow">ZeroOne OS 17</p>
-          <h1>Download ZeroOne OS</h1>
-          <p class="lede">
-            Select your device to see its latest build, release notes, and checksum.
-          </p>
+      <section class="page tint">
+        <div class="wrap get">
+          <div>
+            <a class="back" href={link('/download/')}>All phones</a>
+            <h1>{device.name}</h1>
+            <p class="lede">Codename <code>{device.codename}</code>{device.chipset && `, ${device.chipset}`}. Maintained by @{device.maintainer}.</p>
+            <p>{device.firmware ? `Google apps and ${device.firmware} firmware are inside the ROM.` : 'Google apps are inside the ROM. Phone firmware is not.'}</p>
+          </div>
+          <div class="get-box">
+            <p><b>{longDate(tagOf(build.filename))}</b><span>Android {build.version}, {build.romtype.toLowerCase()} build</span></p>
+            <a class="btn big" href={build.url}><I.Download size={22} />Download ROM, {fileSize(build.size)}</a>
+            <a class="btn quiet" href={plan.page}><I.Folder size={18} />Open the release folder</a>
+          </div>
         </div>
       </section>
 
-      <section class="wrap dl-hub">
-        <aside class="device-picker" aria-labelledby="device-picker-title">
-          <h2 id="device-picker-title">Select your device</h2>
-          <div class="dl-toolbar">
-            <label class="dl-search">
-              <I.Search size={15} />
-              <span class="sr">Search devices</span>
-              <input
-                type="search"
-                value={query}
-                placeholder="Search devices"
-                onInput={(e) => setQuery(e.currentTarget.value)}
-              />
-            </label>
-            <div class="dl-count">
-              <span class={`live-dot${liveLoaded ? ' on' : ''}`} />
-              <span>{devices.length} official {devices.length === 1 ? 'device' : 'devices'} · {liveLoaded ? 'OTA feed loaded' : 'Showing saved build info'}</span>
-            </div>
-          </div>
+      <div class="wrap stack">
+        {known.length > 0 && (
+          <section class="alert">
+            <h2><I.Warning size={22} />Known issues</h2>
+            <ul>{known.map((k, i) => <li key={i}>{k.title && <b>{k.title}: </b>}<Inline text={k.text} /></li>)}</ul>
+          </section>
+        )}
 
-          <div class="device-pills" role="group" aria-label="Supported devices">
-            {filtered.length ? filtered.map((d) => {
-              const active = d.codename === current?.codename;
-              return (
-                <button
-                  key={d.codename}
-                  type="button"
-                  aria-pressed={active}
-                  class={`dev-tab${active ? ' active' : ''}`}
-                  onClick={() => selectDevice(d.codename)}
-                >
-                  <span class="dev-tab-top">
-                    <b>{d.name}</b>
-                    <code>{d.codename}</code>
-                  </span>
-                  <span class="dev-tab-meta">@{d.maintainer} · {d.build?.tag || 'Official'}</span>
-                </button>
-              );
-            }) : (
-              <div class="dev-empty">
-                No official device matches “{query.trim()}”. <a href={link('/wiki/device-bringup/')}>Want to bring ZeroOne to your device?</a>
-              </div>
-            )}
-          </div>
-        </aside>
-
-        <div class="download-details">
-          {current && !b && (
-            <div class="card"><h2>{current.name}</h2><p class="muted">No build is available for this device yet.</p></div>
-          )}
-
-          {current && b && (
-            <div class="dl">
-              <div class="card card-main">
-                <div class="card-head-row">
-                  <span class="status">{b.type}</span>
-                  <span class="mirror-tag">{b.mirror}</span>
-                </div>
-                <h2>{current.name}</h2>
-                <p class="sub">{current.codename} · {current.chipset} · Maintained by @{current.maintainer}</p>
-
-                <div class="dl-metrics">
-                  <div><span>Build</span><b>{b.tag || 'Latest'}</b></div>
-                  <div><span>Released</span><b>{b.date}</b></div>
-                  <div><span>Base</span><b>{b.version}</b></div>
-                  <div><span>Size</span><b>{b.size}</b></div>
-                </div>
-
-                <div class="btns">
-                  <a class="btn primary" href={b.url} target="_blank" rel="noopener">Download ROM ({b.size})<I.Download size={15} /></a>
-                  {b.folder && (
-                    <a class="btn" href={b.folder} target="_blank" rel="noopener">Release files<I.External /></a>
-                  )}
-                  <a class="btn" href={current.changelogUrl} target="_blank" rel="noopener">Full Changelog<I.External /></a>
-                </div>
-
-                <div class="sha-panel">
-                  <div class="sha-row">
-                    <span class="sha-k">FILE</span>
-                    <code>{b.filename}</code>
-                  </div>
-                  <div class="sha-row">
-                    <span class="sha-k">SHA-256</span>
-                    <code>{b.sha}</code>
-                    <CopyButton text={b.sha} />
-                  </div>
-                </div>
-
-                <p class="muted small">{current.notes} <a href={`${OTA_REPO}/blob/zero-17/${current.codename}.json`} target="_blank" rel="noopener">Raw OTA JSON</a></p>
-              </div>
-
-              <div class="card">
-                <h2 class="card-h">Before you flash</h2>
-                <p class="sub">Clean install checklist</p>
-                <ol class="steps">
-                  <li><strong>Unlocked bootloader</strong>Unlocking wipes user data. Back up anything important first.</li>
-                  <li><strong>Android platform-tools</strong>Use current <code>adb</code> and <code>fastboot</code> binaries from Google.</li>
-                  <li><strong>Verify the archive</strong>Match the SHA-256 checksum before flashing or sideloading.</li>
-                </ol>
-                <div class="btns" style="margin-top:8px">
-                  <a class="btn sm" href={link('/wiki/install/')}>Install Guide</a>
-                  <a class="btn sm" href={link('/wiki/ota/')}>OTA Docs</a>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <Note><p><strong>ZeroOne Recovery or built-in Updater recommended.</strong> Installing via OrangeFox (Ofox) also works, as long as you do not switch slots or change partitions mid-flash.</p></Note>
-          <Note info><p><strong>Already running ZeroOne OS 17?</strong> Open <strong>Settings → System → System updates</strong>. Use the updater to download and install a newer build for the same device.</p></Note>
-
-          {changelog && (
-            <div class="cl-box">
-              <div class="cl-head">
-                <div>
-                  <p class="eyebrow" style="margin-bottom:6px"><b>Changelog</b><span>{current.codename}</span></p>
-                  <h2>{changelog.heading}</h2>
-                </div>
-                <a class="text-link" href={current.changelogUrl} target="_blank" rel="noopener">View on GitHub <I.Arrow size={14} /></a>
-              </div>
-              <div class="cl-cols">
-                {changelog.groups.map((g) => (
-                  <div class="cl-group" key={g.title}>
-                    <h3>{g.title}</h3>
-                    <ul>
-                      {g.items.map((item, idx) => <li key={idx}>{renderInlineMarkdown(item)}</li>)}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {b && (
-            <div class="verify">
-              <h2>Verify your download</h2>
-              <p>Check the SHA-256 of <code>{b.filename}</code> locally before flashing.</p>
-              <div class="verify-grid">
-                <Code title="Linux / macOS">{`$ sha256sum ${b.filename}`}</Code>
-                <Code title="Windows (PowerShell)" plain>{`Get-FileHash .\\${b.filename} -Algorithm SHA256`}</Code>
-              </div>
-            </div>
-          )}
-
-          <div class="bringup-banner">
+        <section>
+          <h2>How do you want to install it?</h2>
+          <div class="ways2">
             <div>
-              <h3>Don't see your device?</h3>
-              <p class="muted">If you have a working LineageOS 24.0 device tree, see what you need to build ZeroOne for it.</p>
+              <h3>I already run ZeroOne</h3>
+              <p>You don’t need this page. Open <strong>Settings, System, System updates</strong> and tap Download, then Install. Apps and data are kept.</p>
+              <a class="more" href={link('/wiki/install/#updating')}>More ways to update <I.Arrow size={18} /></a>
             </div>
-            <div class="btns">
-              <a class="btn primary sm" href={link('/wiki/device-bringup/')}>Device Bring-Up</a>
-              <a class="btn sm" href={link('/wiki/maintainers/')}>Maintainership</a>
+            <div>
+              <h3>I come from another ROM</h3>
+              <p>This erases the phone. You need a PC, an unlocked bootloader{plan.images.length ? `, the ROM and ${plan.images.length} image files from the list below` : ' and the files in the release folder'}.</p>
+              <a class="btn" href={link(guide)}>Install guide for this phone</a>
             </div>
           </div>
+        </section>
+
+        <section id="files">
+          <h2>Files in this build</h2>
+          <ul class="files">
+            <FileRow {...plan.zip} what="The ROM" folder={plan.folder} />
+            {plan.images.map((f) => <FileRow key={f.name} {...f} what={PART[f.part] || 'Partition image'} folder={plan.folder} />)}
+            {plan.rootImage && <FileRow {...plan.rootImage} what="Optional: root with KernelSU-Next" folder={plan.folder} />}
+          </ul>
+          <details class="notes">
+            <summary><h3>Check a download on your PC</h3></summary>
+            <p>Run this in the folder with the ROM and compare the result with its SHA-256.</p>
+            <Code title="Linux and macOS">{`$ sha256sum ${plan.zip.name}`}</Code>
+            <Code title="Windows PowerShell" plain>{`Get-FileHash .\\${plan.zip.name} -Algorithm SHA256`}</Code>
+          </details>
+        </section>
+
+        {current && (
+          <section>
+            <div class="head"><h2>What’s in this build</h2><a class="more" href={link(`/changelog/?device=${device.codename}`)}>Older builds <I.Arrow size={18} /></a></div>
+            <Release release={{ ...current, groups: current.groups.filter((g) => !g.known) }} />
+          </section>
+        )}
+        {next.length > 0 && <p class="fine">Changes for the next build are already in the <a href={link(`/changelog/?device=${device.codename}`)}>release notes</a>.</p>}
+        <p class="fine">The Updater reads the same information from <a href={`${OTA_REPO}/blob/zero-17/${device.codename}.json`}>the OTA feed</a>.</p>
+      </div>
+    </>
+  );
+}
+
+/** /download/<codename>/ */
+export function DeviceDownload({ codename }) {
+  const { devices } = useFleet();
+  useEffect(() => { selectDevice(codename); }, [codename]);
+  return <DevicePage device={devices.find((d) => d.codename === codename)} />;
+}
+
+/** /download/, and /download/?device=x for phones added after the site was built. */
+export function Download({ picked }) {
+  const { device } = useFleet();
+  const asked = picked || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('device'));
+  if (device && asked && device.codename === asked.toLowerCase()) return <DevicePage device={device} />;
+  return (
+    <>
+      <section class="page tint">
+        <div class="wrap">
+          <h1>Choose your phone</h1>
+          <p class="lede">Builds are made for one phone only. Installing the wrong one can stop it from starting.</p>
+          <DeviceCards />
         </div>
       </section>
+      <div class="wrap stack">
+        <section>
+          <h2>Not sure which phone you have?</h2>
+          <p>Compare the codename, because phones with similar names can be different inside. Turn on USB debugging and run this on a PC:</p>
+          <Code title="PC terminal">{'$ adb shell getprop ro.product.device'}</Code>
+        </section>
+        <section class="ways2">
+          <div><h3>Your phone isn’t here</h3><p>With a working LineageOS 24.0 device tree, you can port ZeroOne yourself.</p><a class="more" href={link('/wiki/device-bringup/')}>Bring up a device <I.Arrow size={18} /></a></div>
+          <div><h3>You already have it running</h3><p>Apply as a maintainer, and your builds are listed here and reach phones over the air.</p><a class="more" href={link('/wiki/maintainers/')}>Become a maintainer <I.Arrow size={18} /></a></div>
+        </section>
+      </div>
     </>
   );
 }
 
 export const downloadMeta = {
-  title: 'Devices & Download',
-  description: 'Find official ZeroOne OS 17 downloads, SHA-256 checksums, and release notes by device.',
+  title: 'Download',
+  description: 'Choose your phone to download the latest official ZeroOne OS build, with its extra files, checksums and known issues.',
   nav: 'download',
 };
+export const deviceMeta = (d) => ({
+  title: `Download for ${d.name}`,
+  description: `The latest official ZeroOne OS build for the ${d.name} (${d.codename}): ROM, partition images, checksums, known issues and release notes.`,
+  nav: 'download',
+});

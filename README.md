@@ -7,8 +7,8 @@ The website and wiki of [ZeroOne OS](https://github.com/ZeroOne-OS), served at
 
 A small [Preact](https://preactjs.com) app built with [Vite](https://vite.dev). Every page is
 prerendered to static HTML, so the site works without JavaScript and search engines see the full
-text; Preact then hydrates the page for the menu, wiki search, copy buttons and the latest-build
-details. No tracking.
+text; Preact then hydrates the page for search, the phone picker, copy buttons and live build
+details. No tracking, and fonts are served from the site.
 
 ## Run it locally
 
@@ -29,17 +29,32 @@ src/
 ├── entry-server.jsx       renders one URL to HTML and <head> tags (used by the prerender)
 ├── app.jsx                routes: which URL shows which page
 ├── site.js                base path, link() helper, external URLs
-├── content.js             loads src/content/ and builds the wiki index and search index
-├── hooks.js               latest build from the OTA feed, copy buttons for HTML pages
-├── components/            Layout (header, footer), Wiki (sidebar, search, toc, pager), Code, Icons
-├── pages/                 Home, Download, About, Contributing, NotFound (Preact components)
+├── ota.js                 reads the OTA feed formats: builds, checksums, release notes, install plan
+├── hooks.js               live devices and notes, the picked phone, copy buttons for HTML pages
+├── devices.js             optional extras per device (chipset, firmware in the ROM)
+├── data/ota.json          snapshot of the OTA feed, refreshed by every build
+├── content.js             loads src/content/ and builds the guide list and search index
+├── components/            Layout, Search, Wiki, Device, LockDemo, Code, Icons
+├── pages/                 Home, Download, Changelog, Install, About, Contributing, NotFound
 ├── content/
-│   ├── wiki/*.html        wiki pages as HTML fragments; the file name is the URL
+│   ├── wiki/*.html        guides as HTML fragments; the file name is the URL
 │   └── legal/*.html       terms, privacy, licenses
 └── styles/site.css        the one stylesheet
-public/assets/brand/       wordmarks, mark and app icons (copied as is)
+public/assets/brand/       wordmarks, mascot, icons and the link preview (copied as is)
+scripts/fetch-ota.js       writes src/data/ota.json (runs before the build)
 scripts/prerender.js       writes dist/<route>/index.html, 404.html, sitemap.xml, robots.txt
 ```
+
+### Devices
+
+There is no device list to edit here. A device appears once
+[ZeroOne-OS/OTA](https://github.com/ZeroOne-OS/OTA) has it in `info/device-info.json`, with its
+`<codename>.json` and `changelog/<codename>.md`. The download page, the release notes and the
+install guide are made from those files, and from `SHA256SUMS` in the release folder: the
+partition images listed there become the fastboot commands. Add the chipset, and the firmware if
+the ROM zip carries it, in `src/devices.js`.
+
+The site rebuilds every six hours, and pages also read the live feed in the browser.
 
 ### Wiki pages
 
@@ -65,8 +80,9 @@ A new file shows up in the sidebar, the pager, the search and the sitemap by its
   prompt and without their output.
 - `<div class="note">` is a warning, `<div class="note info">` a tip.
 
-The Contributing page is a Preact component (`src/pages/Contributing.jsx`); its sidebar entry and
-headings are in `src/pages/contributing.meta.js`.
+The install guide and the Contributing page are Preact components (`src/pages/Install.jsx`,
+`src/pages/Contributing.jsx`); their sidebar entries and headings are in the `.meta.js` files next
+to them.
 
 ### Base path
 

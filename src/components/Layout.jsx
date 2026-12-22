@@ -1,117 +1,73 @@
 import { useEffect, useState } from 'preact/hooks';
 import { link, GITHUB, TELEGRAM, SPONSOR } from '../site.js';
-import { External, Sun, Moon } from './Icons.jsx';
+import * as I from './Icons.jsx';
+import { Search } from './Search.jsx';
 import { Wordmark } from './Wordmark.jsx';
 
+// The same places in the header (desktop) and in the bar at the bottom (phone).
 const NAV = [
-  ['download', '/download/', 'Devices'],
-  ['wiki', '/wiki/', 'Wiki'],
-  ['contribute', '/wiki/contributing/', 'Contribute'],
-  ['about', '/about/', 'About'],
+  ['home', '/', 'Home', I.Home],
+  ['download', '/download/', 'Download', I.Download],
+  ['changelog', '/changelog/', 'What’s new', I.Sparkle],
+  ['wiki', '/wiki/', 'Guides', I.Book],
+  ['about', '/about/', 'About', null],
 ];
 
 function ThemeToggle() {
   const [dark, setDark] = useState(true);
-  useEffect(() => {
-    setDark(document.documentElement.getAttribute('data-theme') !== 'light');
-  }, []);
+  useEffect(() => { setDark(document.documentElement.dataset.theme === 'dark'); }, []);
   const toggle = () => {
     const next = dark ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
+    document.documentElement.dataset.theme = next;
     setDark(!dark);
-    try { localStorage.setItem('zo-site-theme', next); } catch { /* ignore */ }
+    try { localStorage.setItem('zo-site-theme', next); } catch { /* storage blocked */ }
   };
   return (
-    <button type="button" class="theme-btn" onClick={toggle} aria-label="Switch light or dark theme" title="Switch light or dark theme">
-      {dark ? <Sun size={16} /> : <Moon size={16} />}
+    <button type="button" class="icon-btn" onClick={toggle} aria-label={`Switch to the ${dark ? 'light' : 'dark'} theme`}>
+      {dark ? <I.Sun size={18} /> : <I.Moon size={18} />}
     </button>
   );
 }
 
-function Header({ nav }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <header class="top" onKeyDown={(event) => {
-      if (event.key === 'Escape' && open) {
-        setOpen(false);
-        event.currentTarget.querySelector('.menu-btn')?.focus();
-      }
-    }}>
-      <div class="top-inner">
-        <a class="brand" href={link('/')} aria-label="ZeroOne OS home">
-          <Wordmark />
-        </a>
-        <nav id="nav" class={`nav${open ? ' open' : ''}`} aria-label="Main">
-          {NAV.map(([key, href, label]) => (
-            <a key={key} href={link(href)} aria-current={nav === key ? 'page' : undefined}>{label}</a>
-          ))}
-          <a class="nav-gh" href={GITHUB} target="_blank" rel="noopener">GitHub<External /></a>
-        </nav>
-        <div class="top-actions">
-          <ThemeToggle />
-          <a class="btn primary sm nav-cta" href={link('/download/')}>Get ZeroOne</a>
-          <button class="menu-btn" type="button" aria-expanded={open} aria-controls="nav" aria-label="Menu"
-            onClick={() => setOpen(!open)}><span /><span /></button>
-        </div>
-      </div>
-    </header>
-  );
-}
+const Links = ({ nav, icons }) => NAV.filter(([, , , Icon]) => !icons || Icon).map(([key, href, label, Icon]) => (
+  <a key={key} href={link(href)} aria-current={nav === key ? 'page' : undefined}>{icons && <Icon size={22} />}<span>{label}</span></a>
+));
 
 const COLS = [
-  ['Project', [['Devices & Download', '/download/'], ['About', '/about/'], ['Credits', '/about/#credits'], ['Sponsor', SPONSOR]]],
-  ['Developers', [['Build from source', '/wiki/build/'], ['Bring up a device', '/wiki/device-bringup/'], ['Maintainership', '/wiki/maintainers/'], ['Source code', GITHUB]]],
-  ['Documentation', [['Install guide', '/wiki/install/'], ['OTA architecture', '/wiki/ota/'], ['FAQ', '/wiki/faq/'], ['Telegram', TELEGRAM]]],
+  ['Your phone', [['Download', '/download/'], ['What’s new', '/changelog/'], ['Install and update', '/wiki/install/'], ['Questions', '/wiki/faq/'], ['Report a bug', '/wiki/bug-reports/']]],
+  ['Build and port', [['Build from source', '/wiki/build/'], ['Bring up a device', '/wiki/device-bringup/'], ['Become a maintainer', '/wiki/maintainers/'], ['Contribute', '/wiki/contributing/'], ['Source code', GITHUB]]],
+  ['Project', [['About', '/about/'], ['Credits', '/about/#credits'], ['Telegram group', TELEGRAM], ['Sponsor', SPONSOR]]],
   ['Legal', [['Terms', '/terms/'], ['Privacy', '/privacy/'], ['Licenses', '/licenses/']]],
 ];
 
-function Footer() {
-  return (
-    <footer class="foot">
-      <div class="foot-inner">
-        <div class="foot-brand">
-          <div class="foot-lockup"><Wordmark alt="ZeroOne OS" /></div>
-          <p class="muted">An Android 17 ROM based on LineageOS 24.0. Find official builds, installation guides, and source code.</p>
-        </div>
-        <div class="foot-cols">
-          {COLS.map(([h, items]) => (
-            <div key={h}>
-              <p class="foot-h">{h}</p>
-              {items.map(([label, href]) => (
-                <a key={label} href={link(href)} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener' : undefined}>{label}</a>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div class="foot-base">
-        <p class="muted">Not affiliated with Google, Xiaomi, or the LineageOS project. Android is a trademark of Google LLC.</p>
-      </div>
-    </footer>
-  );
-}
+const Footer = () => (
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <Wordmark alt="ZeroOne OS" />
+      {COLS.map(([h, items]) => (
+        <nav key={h} aria-label={h}>
+          <h2>{h}</h2>
+          {items.map(([label, href]) => <a key={label} href={link(href)}>{label}</a>)}
+        </nav>
+      ))}
+      <p>Not affiliated with Google, Xiaomi or the LineageOS project. Android is a trademark of Google LLC.</p>
+    </div>
+  </footer>
+);
 
-/** Animate sections marked .rv as they scroll into view. */
-function useReveal() {
-  useEffect(() => {
-    const els = [...document.querySelectorAll('.rv')];
-    if (!('IntersectionObserver' in window)) return els.forEach((el) => el.classList.add('in'));
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -6% 0px' });
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-}
-
-export function Layout({ nav, children }) {
-  useReveal();
-  return (
-    <>
-      <a class="skip" href="#main">Skip to content</a>
-      <Header nav={nav} />
-      <main id="main">{children}</main>
-      <Footer />
-    </>
-  );
-}
+export const Layout = ({ nav, children }) => (
+  <>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href={link('/')} aria-label="ZeroOne OS home"><Wordmark /></a>
+        <nav class="nav" aria-label="Main"><Links nav={nav} /></nav>
+        <Search />
+        <ThemeToggle />
+      </div>
+    </header>
+    <main id="main">{children}</main>
+    <Footer />
+    <nav class="tabs" aria-label="Main"><Links nav={nav} icons /></nav>
+  </>
+);

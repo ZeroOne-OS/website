@@ -1,6 +1,8 @@
 import { hydrate, render } from 'preact';
 import { App } from './app.jsx';
 import { routeOf } from './site.js';
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/jetbrains-mono';
 import './styles/site.css';
 
 const root = document.getElementById('app');

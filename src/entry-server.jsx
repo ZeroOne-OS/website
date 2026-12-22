@@ -19,8 +19,9 @@ export function render(url) {
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(r.description)}">`,
     `<meta property="og:url" content="${canonical}">`,
-    `<meta property="og:image" content="${SITE_URL}/assets/brand/app-icon.png">`,
-    '<meta name="twitter:card" content="summary">',
+    `<meta property="og:image" content="${SITE_URL}/assets/brand/og.jpg">`,
+    '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
+    '<meta name="twitter:card" content="summary_large_image">',
     r.notFound ? '<meta name="robots" content="noindex">' : '',
   ].filter(Boolean).join('\n');
   return { html: renderToString(<App url={url} />), head, base: BASE };

@@ -5,6 +5,7 @@
 
 import { BASE } from './site.js';
 import { contributingMeta } from './pages/contributing.meta.js';
+import { installMeta } from './pages/install.meta.js';
 
 const HEADER_RE = /^\s*<!--([\s\S]*?)-->\s*/;
 const HEADING_RE = /<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g;
@@ -23,7 +24,7 @@ function parse(file, raw, prefix) {
   }
   const name = file.split('/').pop().replace(/\.html$/, '');
   const url = name === 'index' ? prefix : `${prefix}${name}/`;
-  const headings = [...body.matchAll(HEADING_RE)].map(([, l, id, t]) => ({ level: +l, id, text: strip(t) }));
+  const headings = [...body.matchAll(HEADING_RE)].map(([, l, id, t]) => ({ level: +l, id, text: strip(t.replace(/<span class="badge">.*?<\/span>/g, '')) }));
   body = body
     // anchor links on headings
     .replace(HEADING_RE, (_, l, id, t) => `<h${l} id="${id}"><a class="anchor" href="#${id}" aria-hidden="true">#</a>${t}</h${l}>`)
@@ -48,13 +49,25 @@ const wikiFiles = import.meta.glob('./content/wiki/*.html', { query: '?raw', imp
 const legalFiles = import.meta.glob('./content/legal/*.html', { query: '?raw', import: 'default', eager: true });
 
 /** Wiki pages, sorted the way the sidebar shows them. */
-export const wiki = [...load(wikiFiles, '/wiki/'), contributingMeta].sort((a, b) => a.order - b.order);
+export const wiki = [...load(wikiFiles, '/wiki/'), contributingMeta, installMeta].sort((a, b) => a.order - b.order);
 
 /** Terms, privacy, licenses. */
 export const legal = load(legalFiles, '/');
 
-/** Search index: every wiki page and its sections. */
-export const searchIndex = wiki.flatMap((p) => [
-  { url: p.url, title: p.title, section: p.group, text: (p.description || '').toLowerCase() },
-  ...p.headings.map((h) => ({ url: `${p.url}#${h.id}`, title: h.text, section: p.short, text: '' })),
-]);
+/** The words of each section, so search also finds text inside a page. */
+function sections(p) {
+  if (!p.html) return {};
+  const parts = p.html.split(/<h[23] id="([^"]+)">/);
+  const out = { '': strip(parts[0]).toLowerCase() };
+  for (let i = 1; i < parts.length; i += 2) out[parts[i]] = strip(parts[i + 1]).toLowerCase();
+  return out;
+}
+
+/** Search index: every guide and its sections. */
+export const searchIndex = wiki.flatMap((p) => {
+  const text = sections(p);
+  return [
+    { url: p.url, title: p.title, section: p.group, text: `${p.description} ${text[''] || ''}`.toLowerCase() },
+    ...p.headings.map((h) => ({ url: `${p.url}#${h.id}`, title: h.text, section: p.short, text: text[h.id] || '' })),
+  ];
+});
