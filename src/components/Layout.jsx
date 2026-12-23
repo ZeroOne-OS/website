@@ -7,6 +7,7 @@ import { Wordmark } from './Wordmark.jsx';
 // The same places in the header (desktop) and in the bar at the bottom (phone).
 const NAV = [
   ['home', '/', 'Home', I.Home],
+  ['features', '/features/', 'Features', I.Layers],
   ['download', '/download/', 'Download', I.Download],
   ['changelog', '/changelog/', 'What’s new', I.Sparkle],
   ['wiki', '/wiki/', 'Guides', I.Book],
@@ -34,7 +35,7 @@ const Links = ({ nav, icons }) => NAV.filter(([, , , Icon]) => !icons || Icon).m
 ));
 
 const COLS = [
-  ['Your phone', [['Download', '/download/'], ['What’s new', '/changelog/'], ['Install and update', '/wiki/install/'], ['Questions', '/wiki/faq/'], ['Report a bug', '/wiki/bug-reports/']]],
+  ['Your phone', [['Every feature', '/features/'], ['Download', '/download/'], ['What’s new', '/changelog/'], ['Install and update', '/wiki/install/'], ['Questions', '/wiki/faq/'], ['Report a bug', '/wiki/bug-reports/']]],
   ['Build and port', [['Build from source', '/wiki/build/'], ['Bring up a device', '/wiki/device-bringup/'], ['Become a maintainer', '/wiki/maintainers/'], ['Contribute', '/wiki/contributing/'], ['Source code', GITHUB]]],
   ['Project', [['About', '/about/'], ['Credits', '/about/#credits'], ['Telegram group', TELEGRAM], ['Sponsor', SPONSOR]]],
   ['Legal', [['Terms', '/terms/'], ['Privacy', '/privacy/'], ['Licenses', '/licenses/']]],

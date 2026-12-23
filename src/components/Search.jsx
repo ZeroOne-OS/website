@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { link } from '../site.js';
 import { searchIndex } from '../content.js';
+import { GROUPS } from '../features.js';
 import { useFleet } from '../hooks.js';
 import { Search as SearchIcon, Close } from './Icons.jsx';
 
+const FEATURES = GROUPS.flatMap(([id, name, list]) => list.map(([n, d]) => ({ url: `/features/#${id}`, key: `${id}${n}`, title: n, section: name, text: d.toLowerCase() })));
 const PAGES = [
+  { url: '/features/', title: 'Every feature', section: 'Page', boost: 2, text: 'features list lock studio hub engine dolby island' },
   { url: '/download/', title: 'Download', section: 'Page', text: 'devices phones rom zip build checksum sha-256' },
   { url: '/changelog/', title: 'What’s new', section: 'Page', text: 'changelog release notes known issues updates' },
   { url: '/about/', title: 'About', section: 'Page', text: 'maintainers team credits donate sponsor contact telegram' },
@@ -38,7 +41,7 @@ export function Search() {
   const [sel, setSel] = useState(0);
   const all = useMemo(() => [
     ...devices.map((d) => ({ url: `/download/${d.codename}/`, title: d.name, section: 'Download', boost: 8, text: `${d.codename} ${d.chipset || ''} ${d.maintainer}`.toLowerCase() })),
-    ...PAGES, ...searchIndex,
+    ...PAGES, ...searchIndex, ...FEATURES,
   ], [devices]);
   const results = useMemo(() => find(all, q), [all, q]);
 
@@ -74,15 +77,15 @@ export function Search() {
         <div class="finder-box">
           <div class="finder-top">
             <SearchIcon size={20} />
-            <input ref={input} id="site-search" type="search" placeholder="Search guides and downloads" autocomplete="off" value={q}
-              aria-label="Search guides and downloads" role="combobox" aria-expanded="true" aria-controls="finder-list"
+            <input ref={input} id="site-search" type="search" placeholder="Search features, guides and downloads" autocomplete="off" value={q}
+              aria-label="Search features, guides and downloads" role="combobox" aria-expanded="true" aria-controls="finder-list"
               aria-activedescendant={results[sel] ? `hit-${sel}` : undefined}
               onInput={(e) => { setQ(e.currentTarget.value); setSel(0); }} onKeyDown={onKeyDown} />
             <button type="button" class="icon-btn" onClick={() => dialog.current.close()} aria-label="Close search"><Close size={18} /></button>
           </div>
           <ul id="finder-list" role="listbox" aria-label="Results">
             {results.map((r, i) => (
-              <li key={r.url} id={`hit-${i}`} role="option" aria-selected={i === sel}>
+              <li key={r.key || r.url} id={`hit-${i}`} role="option" aria-selected={i === sel}>
                 <a href={link(r.url)} tabIndex={-1} onMouseEnter={() => setSel(i)} onClick={() => dialog.current.close()}>
                   <b>{r.title}</b><span>{r.section}</span>
                 </a>

@@ -24,5 +24,5 @@ export function render(url) {
     '<meta name="twitter:card" content="summary_large_image">',
     r.notFound ? '<meta name="robots" content="noindex">' : '',
   ].filter(Boolean).join('\n');
-  return { html: renderToString(<App url={url} />), head, base: BASE };
+  return { html: renderToString(<App url={url} />), head, base: BASE, page: url === '/' ? 'on-home' : r.head === false ? 'plain' : '' };
 }

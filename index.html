@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!--app-head-->
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#10131c" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2540c4" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#8eabff" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/assets/brand/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/brand/app-icon.png">
 <script>
 (function(){
+  // .motion turns on the scroll scenes; without it the pages are plain and complete.
+  if(!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){document.documentElement.classList.add("motion");}
   try{
     var t=localStorage.getItem("zo-site-theme");
     if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);}

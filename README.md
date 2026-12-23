@@ -34,12 +34,15 @@ src/
 ├── devices.js             optional extras per device (chipset, firmware in the ROM)
 ├── data/ota.json          snapshot of the OTA feed, refreshed by every build
 ├── content.js             loads src/content/ and builds the guide list and search index
-├── components/            Layout, Search, Wiki, Device, LockDemo, Code, Icons
-├── pages/                 Home, Download, Changelog, Install, About, Contributing, NotFound
+├── features.js            every feature, for the home page, /features/ and the search
+├── scroll.js              scroll engine for the home page scenes
+├── components/            Layout, Search, Wiki, Device, Code, Icons
+├── pages/                 Home, Features, Download, Changelog, Install, About, Contributing, NotFound
+│   └── home/              the scenes of the home page
 ├── content/
 │   ├── wiki/*.html        guides as HTML fragments; the file name is the URL
 │   └── legal/*.html       terms, privacy, licenses
-└── styles/site.css        the one stylesheet
+└── styles/                site.css for the whole site, home.css for the scenes
 public/assets/brand/       wordmarks, mascot, icons and the link preview (copied as is)
 scripts/fetch-ota.js       writes src/data/ota.json (runs before the build)
 scripts/prerender.js       writes dist/<route>/index.html, 404.html, sitemap.xml, robots.txt
@@ -55,6 +58,18 @@ partition images listed there become the fastboot commands. Add the chipset, and
 the ROM zip carries it, in `src/devices.js`.
 
 The site rebuilds every six hours, and pages also read the live feed in the browser.
+
+### Features and scenes
+
+`src/features.js` lists what ZeroOne can do. Add a feature there and it shows up on `/features/`
+and in the search. Set the third value to `true` when it needs certain hardware. Features for a
+single phone belong in its release notes.
+
+The home page is a row of scenes in `src/pages/home/`. A scene is a tall section with a sticky
+stage. `useScene()` from `src/scroll.js` calls its draw function with the scroll position, counted
+in screens, and the function writes transforms. In `Story.jsx`, `BEATS` holds the text of each step
+and when it is visible, and `WIPES` the background colors. With reduced motion, or without
+JavaScript, the `.motion` class is missing and the same text is shown as ordinary sections.
 
 ### Wiki pages
 

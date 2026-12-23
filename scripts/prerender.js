@@ -13,8 +13,9 @@ const { render, routes } = await import(pathToFileURL(join(ssr, 'entry-server.js
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
 
 for (const url of routes) {
-  const { html, head } = render(url);
-  const page = template.replace('<!--app-head-->', head).replace('<!--app-html-->', html);
+  const { html, head, page: kind } = render(url);
+  const page = template.replace('<!--app-head-->', head).replace('<!--app-html-->', () => html)
+    .replace('<html lang="en"', kind ? `<html lang="en" class="${kind}"` : '<html lang="en"');
   const file = url.endsWith('.html') ? join(dist, url) : join(dist, url, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, page);

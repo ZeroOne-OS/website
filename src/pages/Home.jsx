@@ -1,119 +1,78 @@
-import { link } from '../site.js';
-import { useFleet, selectDevice } from '../hooks.js';
-import { DeviceCards, deviceUrl, Inline } from '../components/Device.jsx';
-import { LockDemo } from '../components/LockDemo.jsx';
-import { notesFor, longDate, tagOf } from '../ota.js';
-import * as I from '../components/Icons.jsx';
+import { useEffect, useState } from 'preact/hooks';
+import { Story } from './home/Story.jsx';
+import { Apps } from './home/Apps.jsx';
+import { Hub } from './home/Hub.jsx';
+import { Shield } from './home/Shield.jsx';
+import { Sound, Looks, Updates, Finale } from './home/Rest.jsx';
 
-const FEATURES = [
-  [I.Sliders, 'Quick Settings', 'Rearrange the tiles, and keep notifications and controls in separate panels.'],
-  [I.Apps, 'Launcher and windows', 'Resize folders on the home screen. Float any app, then park it in Recents.'],
-  [I.Shield, 'Privacy', 'Lock or hide apps, use a private space, and block Quick Settings while the phone is locked.'],
-  [I.Cpu, 'Performance', 'Give each app or game its own profile in ZeroEngine.'],
-  [I.Headphones, 'Sound', 'Equalizer profiles in ZeroDolby. Hi-res Bluetooth codecs where the phone supports them.'],
-  [I.Smartphone, 'Its own apps', 'Phone, Messages, Contacts and Gallery, plus Google Play in official builds.'],
+const CHAPTERS = [
+  ['lock', 'Lock screen'], ['controls', 'Quick Settings'], ['island', 'Dynamic Island'], ['windows', 'Windows'], ['games', 'Games'],
+  ['apps', 'Apps'], ['hub', 'Hub'], ['privacy', 'Privacy'], ['sound', 'Sound'], ['looks', 'Looks'], ['updates', 'Updates'], ['get', 'Get ZeroOne'],
 ];
 
-const STEPS = [
-  ['Get the build for your phone', 'Every phone has its own page with the ROM, the extra files and their checksums.', 'Choose your phone', '/download/'],
-  ['Install it once with a PC', 'You need an unlocked bootloader. The guide fills in the right commands for your phone.', 'Open the install guide', '/wiki/install/'],
-  ['Update from Settings', 'New builds arrive over the air. Your apps and data stay where they are.', 'How updating works', '/wiki/install/#updating'],
-];
-
-const BUILDERS = [
-  ['Build from source', 'Set up Linux, sync the code and build a ZIP.', '/wiki/build/'],
-  ['Bring up a device', 'Start from a working LineageOS 24.0 device tree.', '/wiki/device-bringup/'],
-  ['Become a maintainer', 'Ship official builds for a phone you own.', '/wiki/maintainers/'],
-  ['Send a change', 'Branches, commit style and pull requests.', '/wiki/contributing/'],
-];
-
-function Latest({ d }) {
-  const { current } = notesFor(d.changelog, d.build);
-  const items = (current?.groups || []).filter((g) => !g.known).flatMap((g) => g.items);
+/** Slanted marks at the edge of the window: where you are, and a way to jump. */
+function Rail() {
+  const [now, setNow] = useState('');
+  useEffect(() => {
+    let raf = 0;
+    const find = () => {
+      raf = 0;
+      let cur = '';
+      for (const [id] of CHAPTERS) {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        if (top !== undefined && top < innerHeight * 0.5) cur = id;
+      }
+      setNow(cur);
+    };
+    const on = () => { raf ||= requestAnimationFrame(find); };
+    find();
+    addEventListener('scroll', on, { passive: true });
+    return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+  }, []);
   return (
-    <article>
-      <h3>{d.name}</h3>
-      <p>{longDate(tagOf(d.build.filename))}</p>
-      <ul>{items.slice(0, 4).map((it, i) => <li key={i}><Inline text={!it.title.includes(' ') ? [it.title, it.text].filter(Boolean).join(': ') : it.title} /></li>)}</ul>
-      <a class="more" href={deviceUrl(d)} onClick={() => selectDevice(d.codename)}>See this build <I.Arrow size={18} /></a>
-    </article>
+    <nav class="rail" aria-label="On this page">
+      {CHAPTERS.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={now === id ? 'true' : undefined}><span>{label}</span></a>)}
+    </nav>
   );
 }
 
+/** The header is see-through here, so it takes the ink that suits the section under it. */
+function useTone() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { const { tone, solid = '' } = e.target.dataset; if (!e.isIntersecting) return; root.dataset.tone = tone; if (solid) root.dataset.solid = solid; else delete root.dataset.solid; }), { rootMargin: '-32px 0px -95% 0px' });
+    document.querySelectorAll('[data-tone]:not(html)').forEach((el) => io.observe(el));
+    let last = scrollY;
+    const on = () => {
+      const y = scrollY;
+      if (Math.abs(y - last) < 6) return;
+      root.classList.toggle('bars-off', y > last && y > 80);
+      last = y;
+    };
+    addEventListener('scroll', on, { passive: true });
+    return () => { io.disconnect(); removeEventListener('scroll', on); root.classList.remove('bars-off'); delete root.dataset.tone; delete root.dataset.solid; };
+  }, []);
+}
+
 export function Home() {
-  const { devices } = useFleet();
+  useTone();
   return (
-    <>
-      <section class="hero">
-        <div class="wrap">
-          <div class="hero-text">
-            <h1>Make Android&nbsp;17 your own</h1>
-            <p class="lede">ZeroOne OS is a free, open-source ROM built on LineageOS. It adds its own lock screen, apps and controls, and updates over the air.</p>
-            <h2>Choose your phone</h2>
-            <DeviceCards heading="h3" />
-            <a class="more" href={link('/wiki/device-bringup/')}>Phone not listed? Port ZeroOne to it <I.Arrow size={18} /></a>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <svg viewBox="0 0 600 640"><rect class="zero" x="150" y="50" width="300" height="540" rx="150" /><path class="slash" d="M-420 897L1020-317v112L-420 1009z" /></svg>
-            <img src={link('/assets/brand/mascot-cutout.webp')} alt="" width="1000" height="1000" fetchPriority="high" />
-          </div>
-        </div>
-      </section>
-
-      <section class="band" id="features">
-        <div class="wrap lock">
-          <div>
-            <h2>A lock screen with depth</h2>
-            <p class="lede">Lock Studio finds the subject in your wallpaper and puts the clock behind it. That happens on the phone, without uploading the photo.</p>
-            <p>Pick a clock and see it move. This is a simplified preview of the real editor.</p>
-          </div>
-          <LockDemo />
-        </div>
-      </section>
-
-      <section class="band tint">
-        <div class="wrap">
-          <h2>What else is inside</h2>
-          <div class="feats">
-            {FEATURES.map(([Icon, h, p]) => <div key={h}><Icon size={26} /><h3>{h}</h3><p>{p}</p></div>)}
-          </div>
-          <p class="fine">Some features depend on the hardware. Each phone’s release notes say what applies to it.</p>
-        </div>
-      </section>
-
-      <section class="band">
-        <div class="wrap">
-          <div class="head"><h2>In the latest builds</h2><a class="more" href={link('/changelog/')}>All release notes <I.Arrow size={18} /></a></div>
-          <div class="latest">{devices.filter((d) => d.build).map((d) => <Latest key={d.codename} d={d} />)}</div>
-        </div>
-      </section>
-
-      <section class="band tint">
-        <div class="wrap">
-          <h2>From download to daily use</h2>
-          <ol class="path">
-            {STEPS.map(([h, p, cta, href]) => (
-              <li key={h}><h3>{h}</h3><p>{p}</p><a class="more" href={link(href)}>{cta} <I.Arrow size={18} /></a></li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section class="band blue">
-        <div class="wrap builders">
-          <div>
-            <h2>Build it, port it, improve it</h2>
-            <p class="lede">The source is public, and the guides cover the whole way from an empty folder to an official release.</p>
-          </div>
-          <div>{BUILDERS.map(([h, p, href]) => <a key={h} href={link(href)}><b>{h}</b><span>{p}</span><I.Arrow size={20} /></a>)}</div>
-        </div>
-      </section>
-    </>
+    <div class="home">
+      <Story />
+      <Apps />
+      <Hub />
+      <Shield />
+      <Sound />
+      <Looks />
+      <Updates />
+      <Finale />
+      <Rail />
+    </div>
   );
 }
 
 export const homeMeta = {
   title: 'ZeroOne OS: an Android 17 ROM',
-  description: 'ZeroOne OS is a free, open-source Android 17 ROM based on LineageOS. Choose your phone to find its latest build, install guide and release notes.',
+  description: 'ZeroOne OS is a free, open-source Android 17 ROM based on LineageOS, with its own lock screen, Quick Settings, apps, ad blocking and game tools.',
   nav: 'home',
 };

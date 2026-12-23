@@ -2,6 +2,7 @@ import { Layout } from './components/Layout.jsx';
 import { WikiShell } from './components/Wiki.jsx';
 import { HtmlContent } from './pages/ContentPage.jsx';
 import { Home, homeMeta } from './pages/Home.jsx';
+import { Features, featuresMeta } from './pages/Features.jsx';
 import { Download, DeviceDownload, downloadMeta, deviceMeta } from './pages/Download.jsx';
 import { Changelog, changelogMeta } from './pages/Changelog.jsx';
 import { About, aboutMeta } from './pages/About.jsx';
@@ -13,6 +14,7 @@ import { DEVICES } from './hooks.js';
 
 const PAGES = {
   '/': [Home, homeMeta],
+  '/features/': [Features, featuresMeta],
   '/download/': [Download, downloadMeta],
   '/changelog/': [Changelog, changelogMeta],
   '/about/': [About, aboutMeta],
@@ -34,11 +36,11 @@ export function resolve(url) {
   const w = wiki.find((p) => p.url === url);
   if (w) {
     const Guide = GUIDES[url];
-    return { title: w.title, description: w.description, nav: 'wiki', element: <WikiShell page={w}>{Guide ? <Guide /> : <HtmlContent page={w} />}</WikiShell> };
+    return { title: w.title, description: w.description, nav: 'wiki', head: false, element: <WikiShell page={w}>{Guide ? <Guide /> : <HtmlContent page={w} />}</WikiShell> };
   }
   const l = legal.find((p) => p.url === url);
-  if (l) return { title: l.title, description: l.description, element: <HtmlContent page={l} /> };
-  return { ...notFoundMeta, notFound: true, element: <NotFound /> };
+  if (l) return { title: l.title, description: l.description, head: false, element: <HtmlContent page={l} /> };
+  return { ...notFoundMeta, head: false, notFound: true, element: <NotFound /> };
 }
 
 export function App({ url }) {
