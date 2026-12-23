@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { link, REPO_URL } from '../site.js';
-import { wiki } from '../content.js';
-import { Chevron, External } from './Icons.jsx';
+import { wiki, legal } from 'virtual:guides';
+import { useCodeCopy } from '../hooks.js';
+import { Arrow, Chevron, External } from '../components/Icons.jsx';
 
-const GROUPS = [];
+const GUIDES = [{ name: 'Start here', pages: [{ url: '/wiki/', short: 'All guides' }] }];
 for (const p of wiki) {
-  if (GROUPS.at(-1)?.name !== p.group) GROUPS.push({ name: p.group, pages: [] });
-  GROUPS.at(-1).pages.push(p);
+  if (GUIDES.at(-1).name !== p.group) GUIDES.push({ name: p.group, pages: [] });
+  GUIDES.at(-1).pages.push(p);
 }
+const LEGAL = [{ name: 'Legal', pages: legal }];
 
-const Pages = ({ current }) => GROUPS.map((g) => (
+const Pages = ({ groups, current }) => groups.map((g) => (
   <section key={g.name}>
     <h2>{g.name}</h2>
     {g.pages.map((p) => <a key={p.url} href={link(p.url)} aria-current={p.url === current.url ? 'page' : undefined}>{p.short}</a>)}
@@ -20,7 +22,6 @@ const Pages = ({ current }) => GROUPS.map((g) => (
 function useActive(headings) {
   const [active, setActive] = useState('');
   useEffect(() => {
-    if (!('IntersectionObserver' in window)) return undefined;
     const seen = new Set();
     const io = new IntersectionObserver((es) => {
       es.forEach((e) => (e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id)));
@@ -38,7 +39,7 @@ const Toc = ({ headings, active }) => headings.map((h) => (
 ));
 
 /** Phone and tablet: sections of this page and all guides, in one bar under the header. */
-function Contents({ page, active }) {
+function Contents({ page, groups, active }) {
   const box = useRef(null);
   const now = page.headings.find((h) => h.id === active);
   useEffect(() => {
@@ -49,40 +50,56 @@ function Contents({ page, active }) {
   return (
     <details class="contents" ref={box} onClick={(e) => { if (e.target.closest('a')) box.current.open = false; }}>
       <summary><span>{now ? now.text : page.short}</span><small>Contents</small><Chevron size={18} /></summary>
-      <div>
+      <div data-lenis-prevent>
         {page.headings.length > 1 && <section><h2>On this page</h2><Toc headings={page.headings} active={active} /></section>}
-        <Pages current={page} />
+        <Pages groups={groups} current={page} />
       </div>
     </details>
   );
 }
 
-function Pager({ current }) {
-  const i = wiki.findIndex((p) => p.url === current.url);
-  const prev = wiki[i - 1];
-  const next = wiki[i + 1];
+function Pager({ list, current }) {
+  const i = list.findIndex((p) => p.url === current.url);
+  const prev = list[i - 1];
+  const next = list[i + 1];
   return (
-    <nav class="pager" aria-label="Previous and next guide">
-      {prev && <a href={link(prev.url)}><span>Previous</span>{prev.short}</a>}
-      {next && <a class="next" href={link(next.url)}><span>Next</span>{next.short}</a>}
+    <nav class="pager" aria-label="Previous and next page">
+      {prev && <a href={link(prev.url)}><Arrow size={24} /><span>Previous</span><b>{prev.short}</b></a>}
+      {next && <a class="next" href={link(next.url)}><span>Next</span><b>{next.short}</b><Arrow size={24} /></a>}
     </nav>
   );
 }
 
-/** Guide list, article and "On this page". */
-export function WikiShell({ page, children }) {
+/** An article from src/content/. In the browser `html` is empty: hydration keeps what is on the page. */
+function Html({ html, url }) {
+  const ref = useRef(null);
+  useCodeCopy(ref, url);
+  return <div ref={ref} class="html" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** Guides and legal pages: the title on the page head, then page list, article and its sections. */
+export function Page({ page, html, Body }) {
+  const guide = !!page.group;
+  const groups = guide ? GUIDES : LEGAL;
   const active = useActive(page.headings);
   return (
     <>
-      <Contents page={page} active={active} />
+      <section class="page tint slim">
+        <div class="wrap">
+          {guide && <nav class="crumbs" aria-label="You are here"><a href={link('/wiki/')}>Guides</a><span>{page.group}</span></nav>}
+          <h1>{page.h1}</h1>
+          {page.lede && <p class="lede" dangerouslySetInnerHTML={{ __html: page.lede }} />}
+        </div>
+      </section>
+      <Contents page={page} groups={groups} active={active} />
       <div class="wrap wiki">
-        <nav class="side" aria-label="Guides"><Pages current={page} /></nav>
+        <nav class="side" aria-label={guide ? 'Guides' : 'Legal pages'} data-lenis-prevent><Pages groups={groups} current={page} /></nav>
         <article class="doc">
-          {children}
+          {Body ? <div class="html"><Body /></div> : <Html html={html} url={page.url} />}
           <p class="edit"><a href={`${REPO_URL}/edit/main/${page.file}`}>Edit this page on GitHub <External /></a></p>
-          <Pager current={page} />
+          <Pager list={guide ? wiki : legal} current={page} />
         </article>
-        <nav class="toc" aria-label="On this page">
+        <nav class="toc" aria-label="On this page" data-lenis-prevent>
           {page.headings.length > 1 && <><h2>On this page</h2><Toc headings={page.headings} active={active} /></>}
         </nav>
       </div>

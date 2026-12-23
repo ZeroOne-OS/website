@@ -7,7 +7,7 @@ import { fileSize, flashCommand, installPlan, longDate, tagOf } from '../ota.js'
 const TOOLS = 'https://developer.android.com/tools/releases/platform-tools';
 
 /** One guide for every phone: the files and commands come from the picked phone's release. */
-export function Install() {
+export function Page() {
   const { device } = useFleet();
   const plan = installPlan(device);
   const images = plan?.images || [];
@@ -16,8 +16,6 @@ export function Install() {
 
   return (
     <>
-      <h1>Install and update</h1>
-      <p class="lede">Pick your phone, and the files and commands below become the ones for its latest build.</p>
       <DeviceSwitch label="Your phone" device={device} />
       {plan && <p class="picked">Showing the build of {longDate(tagOf(plan.zip.name))} for <strong>{device.name}</strong> (<code>{device.codename}</code>).</p>}
 

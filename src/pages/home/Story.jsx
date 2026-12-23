@@ -2,7 +2,7 @@
 // stays on stage while the scroll position moves its screen, the camera and the colors around it.
 import { useRef } from 'preact/hooks';
 import { link } from '../../site.js';
-import { useScene, seg, keys, mix, clamp, during, ease, out } from '../../scroll.js';
+import { useScene, seg, keys, mix, clamp, during, ease, out, put, attr, flag, pointer } from '../../scroll.js';
 import * as I from '../../components/Icons.jsx';
 import { HomeScreen, Shade, Island, Windows, Game } from './Screens.jsx';
 
@@ -31,6 +31,11 @@ const WIPES = [
 ];
 
 const poly = (c) => `polygon(0 0, ${c}px 0, 0 ${c}px)`;
+// The slash is the line x + y = c. These boxes are turned to lie on it, so a wipe is one solid box
+// that moves: the browser never has to paint it again.
+const SQ = Math.SQRT1_2;
+const slab = (el, c) => put(el, 'transform', `rotate(-45deg) translate(-50%, ${(c * SQ).toFixed(1)}px) translateY(-100%)`);
+const bar = (el, c, w) => put(el, 'transform', `rotate(-45deg) translate(-50%, ${(c * SQ).toFixed(1)}px) scaleY(${((w * SQ) / 100).toFixed(4)})`);
 const hex = (a, b, p) => `rgb(${[0, 1, 2].map((i) => Math.round(mix(a[i], b[i], p))).join(' ')})`;
 
 function draw(root, t, s, now) {
@@ -62,7 +67,9 @@ function draw(root, t, s, now) {
   const ry = keys(t, [[1.1, 0], [1.6, -16], [2.4, -7], [2.9, 36], [3.5, 27], [3.95, -14], [4.9, 8], [5.2, 0], [5.8, 0], [6.1, 12], [6.8, 3], [7.4, -8], [8.0, 4], [8.5, 0], [10.6, 0], [10.9, 12], [11.8, -6], [12.05, 0]]);
   const rx = keys(t, [[2.5, 0], [2.95, 12], [3.5, 9], [3.9, 0]]);
   const rz = keys(t, [[12.05, 0], [12.7, -90]]);
-  q.ph.style.transform = `translate3d(${px - PW / 2}px, ${py - PH / 2}px, 0) scale(${scale}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+  // the phone leans a little towards the mouse
+  const sway = seg(t, 1.0, 1.5) * (1 - 0.75 * seg(t, 12.05, 12.7));
+  put(q.ph, 'transform', `translate3d(${px - PW / 2}px, ${py - PH / 2}px, 0) scale(${scale}) rotateX(${rx - pointer.y * 5 * sway}deg) rotateY(${ry + pointer.x * 7 * sway}deg) rotateZ(${rz}deg)`);
 
   // ---- zero → phone --------------------------------------------------------------------------
   const m = seg(t, 0.15, 1.15);
@@ -73,25 +80,26 @@ function draw(root, t, s, now) {
   const x = PW / 2 - w / 2 + sw / 2, y = PH / 2 - h / 2 + sw / 2;
   for (const [k, extra] of [['ring', 0], ['edge', 1.5]]) {
     const r = q[k];
-    r.setAttribute('x', x - (sw / 2 + extra) * (k === 'edge')); r.setAttribute('y', y - (sw / 2 + extra) * (k === 'edge'));
-    r.setAttribute('width', w - sw + (sw + extra * 2) * (k === 'edge')); r.setAttribute('height', h - sw + (sw + extra * 2) * (k === 'edge'));
-    r.setAttribute('rx', k === 'edge' ? rad + extra : rad - sw / 2);
+    attr(r, 'x', x - (sw / 2 + extra) * (k === 'edge')); attr(r, 'y', y - (sw / 2 + extra) * (k === 'edge'));
+    attr(r, 'width', w - sw + (sw + extra * 2) * (k === 'edge')); attr(r, 'height', h - sw + (sw + extra * 2) * (k === 'edge'));
+    attr(r, 'rx', k === 'edge' ? rad + extra : rad - sw / 2);
   }
-  q.ring.setAttribute('stroke-width', sw + 1);
-  q.ring.setAttribute('stroke', hex([255, 255, 255], [24, 29, 45], seg(m, 0.45, 1)));
-  q.edge.style.opacity = seg(m, 0.6, 1);
-  q.hole.style.opacity = seg(m, 0.75, 1);
+  attr(q.ring, 'stroke-width', sw + 1);
+  attr(q.ring, 'stroke', hex([255, 255, 255], [24, 29, 45], seg(m, 0.45, 1)));
+  put(q.edge, 'opacity', seg(m, 0.6, 1));
+  put(q.hole, 'opacity', seg(m, 0.75, 1));
   const inX = PW / 2 - w / 2 + sw, inY = PH / 2 - h / 2 + sw;
   const clip = `inset(${inY}px ${inX}px round ${Math.max(0, rad - sw)}px)`;
-  if (root._clip !== clip) { root._clip = clip; for (const k of ['wall', 'clock', 'cut', 'os', 'game']) q[k].style.clipPath = clip; }
-  q.glass.style.transform = `translateZ(${boom * 150}px)`;
-  q.glass.style.opacity = 1;
-  q.wall.style.transform = `translateZ(${boom * -130}px)`;
-  q.clock.style.transform = `translateZ(${boom * -10}px)`;
-  q.cut.style.transform = `translateZ(${boom * 90}px)`;
-  q.shadow.style.opacity = seg(t, 0.9, 1.3) * (1 - seg(t, 12, 12.5));
-  for (const k of ['wall', 'clock', 'cut']) q[k].classList.toggle('outlined', boom > 0.05);
-  q.tags.style.opacity = seg(boom, 0.6, 1);
+  // once it is a phone, plain rounded corners do the same job for less
+  for (const k of ['wall', 'clock', 'cut', 'os', 'game']) { flag(q[k], 'round', m >= 1); put(q[k], 'clipPath', m >= 1 ? 'none' : clip); }
+  put(q.glass, 'transform', `translateZ(${boom * 150}px)`);
+  put(q.glass, 'opacity', 1);
+  put(q.wall, 'transform', `translateZ(${boom * -130}px)`);
+  put(q.clock, 'transform', `translateZ(${boom * -10}px)`);
+  put(q.cut, 'transform', `translateZ(${boom * 90}px)`);
+  put(q.shadow, 'opacity', seg(t, 0.9, 1.3) * (1 - seg(t, 12, 12.5)));
+  for (const k of ['wall', 'clock', 'cut']) flag(q[k], 'outlined', boom > 0.05);
+  put(q.tags, 'opacity', seg(boom, 0.6, 1));
 
   // ---- her: from the front of the zero into the wallpaper ------------------------------------
   const size = 640;                 // the image inside the phone
@@ -101,27 +109,26 @@ function draw(root, t, s, now) {
   const by = mix(bottomHero, PH + 112, seg(m, 0.45, 1));
   const drift = keys(t, [[1.2, 0], [2.4, -14]], (p) => p);
   const her = `translate3d(${PW / 2 - size * k * 0.495}px, ${by - size * k - drift * m}px, 0) scale(${k})`;
-  q.her.style.transform = her;
-  q.front.style.transform = `translate3d(${px - PW / 2 * scale}px, ${py - PH / 2 * scale}px, 0) scale(${scale}) ${her}`;
-  q.front.style.opacity = (1 - seg(m, 0.42, 0.72, (p) => p)) * clamp(intro * 1.6);
-  q.wallart.style.transform = `translateY(${keys(t, [[1.1, 30], [2.4, -14], [5, -30]], (p) => p)}px) scale(1.12)`;
+  put(q.her, 'transform', her);
+  put(q.front, 'transform', `translate3d(${px - PW / 2 * scale - pointer.x * 14 * (1 - seg(m, 0, 0.35))}px, ${py - PH / 2 * scale}px, 0) scale(${scale}) ${her}`);
+  put(q.front, 'opacity', (1 - seg(m, 0.42, 0.72, (p) => p)) * clamp(intro * 1.6));
+  put(q.wallart, 'transform', `translateY(${keys(t, [[1.1, 30], [2.4, -14], [5, -30]], (p) => p)}px) scale(1.12)`);
 
   // ---- lock screen clock ---------------------------------------------------------------------
-  q.clock.style.opacity = seg(t, 0.85, 1.25);
+  put(q.clock, 'opacity', seg(t, 0.85, 1.25));
   const st = clamp((t - 3.95) / 1.15) * 4;                 // 0..4 across the type step
   const look = Math.min(4, Math.floor(st + 0.35));
   if (root._look !== look) { root._look = look; q.time.dataset.look = look; }
   const wd = keys(st, [[0, 72], [1, 50], [2, 150], [3, 88], [4, 72]]);
   const wg = keys(st, [[0, 800], [1, 900], [2, 260], [3, 720], [4, 800]]);
-  q.time.style.fontVariationSettings = `"wdth" ${wd.toFixed(1)}, "wght" ${wg.toFixed(0)}`;
-  q.time.style.fontSize = `${keys(st, [[0, 226], [1, 290], [2, 128], [3, 186], [4, 226]])}px`;
-  q.time.style.transform = `translateY(${keys(t, [[1.1, 60], [1.7, 0], [2.4, -6]])}px)`;
+  put(q.time, 'fontVariationSettings', `"wdth" ${wd.toFixed(0)}, "wght" ${(Math.round(wg / 10) * 10)}`);
+  put(q.time, 'fontSize', `${keys(st, [[0, 226], [1, 290], [2, 128], [3, 186], [4, 226]])}px`);
+  put(q.time, 'transform', `translateY(${keys(t, [[1.1, 60], [1.7, 0], [2.4, -6]])}px)`);
 
   // ---- the slash and the colors behind it ----------------------------------------------------
   let bandC = -1, bandW = 0;
   const bw = Math.max(90, Math.min(W, H) * (wide ? 0.13 : 0.19));
   WIPES.forEach((wipe, i) => {
-    const el = q[`bg${i}`];
     let c;
     if (i === 0) {
       const rest = px + py - bw / 2;                        // through the middle of the zero
@@ -136,50 +143,53 @@ function draw(root, t, s, now) {
       if (p > 0 && p < 1) { bandC = c; bandW = bw * 2; }
     }
     wipe.c = c;
-    el.style.visibility = c > 0 ? 'visible' : 'hidden';
-    if (c > 0) el.style.clipPath = c >= diag ? 'none' : poly(c);
+  });
+  WIPES.forEach(({ c }, i) => {
+    const seen = c > 0 && !(WIPES[i + 1]?.c >= diag);        // not when the next color covers it
+    put(q[`bg${i}`], 'visibility', seen ? 'visible' : 'hidden');
+    if (seen) slab(q[`bg${i}`], Math.min(c, diag + 20));
   });
   const on = bandC > -bw * 2.3 && bandC < diag + 30;
-  q.band.style.visibility = on ? 'visible' : 'hidden';
+  put(q.band, 'visibility', on ? 'visible' : 'hidden');
   if (on) {
-    const d = bandC + bandW;
-    q.band.style.clipPath = `polygon(${bandC}px 0, ${d}px 0, 0 ${d}px, 0 ${bandC}px)`;
+    bar(q.band, bandC, bandW);
     const cur = WIPES.findIndex((v) => t < v.b);
-    q.band.style.background = WIPES[cur < 0 ? WIPES.length - 1 : cur].band;
+    put(q.band, 'background', WIPES[cur < 0 ? WIPES.length - 1 : cur].band);
   }
   // the gap the logo leaves around its slash
   const gap = t < 1.05 ? bw * 0.2 : 0;
-  q.gap.style.visibility = gap && t < 0.6 ? 'visible' : 'hidden';
-  if (gap) q.gap.style.clipPath = `polygon(${bandC - gap}px 0, ${bandC + bandW + gap}px 0, 0 ${bandC + bandW + gap}px, 0 ${bandC - gap}px)`;
+  put(q.gap, 'visibility', gap && t < 0.6 ? 'visible' : 'hidden');
+  if (gap) bar(q.gap, bandC - gap, bandW + gap * 2);
 
   // the same line, seen from inside the phone: it cuts the screen as it passes
   const local = (c) => (c - px - py) / scale + PW / 2 + PH / 2;
   const cut = (el, c) => {
     const v = local(c);
-    el.style.visibility = v > 0 ? 'visible' : 'hidden';
-    if (v > 0) el.style.clipPath = v > PW + PH ? 'none' : poly(v);
+    put(el, 'visibility', v > 0 ? 'visible' : 'hidden');
+    if (v > 0) put(el, 'clipPath', v > PW + PH ? 'none' : poly(v));
   };
   cut(q.osin, WIPES[1].c);
-  q.game.style.visibility = t > 11.9 ? 'visible' : 'hidden';
-  q.game.style.opacity = seg(t, 12.1, 12.45);
+  put(q.game, 'visibility', t > 11.9 ? 'visible' : 'hidden');
+  put(q.game, 'opacity', seg(t, 12.1, 12.45));
   const past = t > 5.95;
-  for (const k2 of ['wall', 'clock', 'cut']) q[k2].style.visibility = past ? 'hidden' : 'visible';
+  for (const k2 of ['wall', 'clock', 'cut']) put(q[k2], 'visibility', past ? 'hidden' : 'visible');
 
   // ---- steps ---------------------------------------------------------------------------------
   BEATS.forEach((b, i) => {
     const el = q[`beat${i}`];
     const vis = during(t, b.a, b.b, 0.22);
-    el.style.opacity = vis;
-    el.style.transform = `translate3d(0, ${(1 - seg(t, b.a, b.a + 0.35, out)) * 70 - seg(t, b.b - 0.25, b.b, (v) => v) * 60}px, 0)`;
+    put(el, 'opacity', vis);
+    put(el, 'visibility', vis > 0 ? 'visible' : 'hidden');
+    if (vis > 0) put(el, 'transform', `translate3d(0, ${(1 - seg(t, b.a, b.a + 0.35, out)) * 70 - seg(t, b.b - 0.25, b.b, (v) => v) * 60}px, 0)`);
   });
   const away = seg(t, 0.05, 0.75, (v) => v);
-  q.h1a.style.transform = `translate3d(${-away * W * 0.42}px, 0, 0)`;
-  q.h1b.style.transform = wide ? `translate3d(${away * W * 0.42}px, 0, 0)` : `translate3d(${-away * W * 0.42}px, 0, 0)`;
-  q.heroL.style.transform = `translate3d(${-away * W * 0.6}px, 0, 0)`;
-  q.heroR.style.transform = `translate3d(${away * W * 0.6 * (wide ? 1 : 0)}px, 0, 0)`;
+  put(q.h1a, 'transform', `translate3d(${-away * W * 0.42}px, 0, 0)`);
+  put(q.h1b, 'transform', wide ? `translate3d(${away * W * 0.42}px, 0, 0)` : `translate3d(${-away * W * 0.42}px, 0, 0)`);
+  put(q.heroL, 'transform', `translate3d(${-away * W * 0.6}px, 0, 0)`);
+  put(q.heroR, 'transform', `translate3d(${away * W * 0.6 * (wide ? 1 : 0)}px, 0, 0)`);
   const heroO = 1 - seg(t, 0.2, 0.62, (v) => v);
-  for (const k3 of ['h1a', 'h1b', 'heroL', 'heroR']) { q[k3].style.opacity = heroO; }
-  q.heroR.style.pointerEvents = q.heroL.style.pointerEvents = heroO > 0.4 ? 'auto' : 'none';
+  for (const k3 of ['h1a', 'h1b', 'heroL', 'heroR']) put(q[k3], 'opacity', heroO);
+  put(q.heroR, 'pointerEvents', heroO > 0.4 ? 'auto' : 'none');
 
   Shade.draw(q, t, s);
   Island.draw(q, t, s);
@@ -195,13 +205,13 @@ const at = (t) => ({ top: `${(t / UNITS) * 100}%` });
 
 export function Story() {
   const ref = useRef(null);
-  useScene(ref, (t, s, now) => draw(ref.current, t, s, now), { units: UNITS, stage: '.stage' });
+  useScene(ref, (t, s, now) => draw(ref.current, t, s, now), { units: UNITS, stage: '.stage', sway: true });
   return (
     <section class="story" ref={ref} style={{ '--units': UNITS }}>
       {BEATS.filter((b) => b.id).map((b) => <span key={b.id} class="anchor-at" id={b.id} style={at(b.a + 0.4)} />)}
       <div class="stage">
         <div class="bg hero-bg" />
-        {WIPES.map((w, i) => <div key={i} class="bg" data-k={`bg${i}`} style={{ background: w.color, visibility: 'hidden' }} />)}
+        {WIPES.map((w, i) => <div key={i} class="slab" data-k={`bg${i}`} style={{ background: w.color, visibility: 'hidden' }} />)}
 
         <div class="cam">
           <div class="ph" data-k="ph">
@@ -222,8 +232,8 @@ export function Story() {
           </div>
         </div>
 
-        <div class="bg hero-bg gap" data-k="gap" />
-        <div class="bg" data-k="band" />
+        <div class="bar gap" data-k="gap" />
+        <div class="bar band" data-k="band" />
         <img class="front" data-k="front" src={link('/assets/brand/mascot-cutout.webp')} alt="" width="640" height="640" fetchPriority="high" />
 
         <div class="hero-copy">

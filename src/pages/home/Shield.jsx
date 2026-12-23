@@ -1,6 +1,6 @@
 // Ad blocking: requests stream across the page and the logo's slash stops the unwanted ones.
 import { useRef } from 'preact/hooks';
-import { useScene, clamp, during, seg, out, mix } from '../../scroll.js';
+import { useScene, clamp, during, seg, out, mix, put, flag } from '../../scroll.js';
 
 const UNITS = 4.1;
 const GOOD = ['message', 'photo.jpg', 'map', 'song', 'login', 'video', 'weather', 'backup'];
@@ -18,23 +18,41 @@ const LOCKS = [
 let seed = 7;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
+/** Each label is drawn once and then only copied. */
+const chips = new Map();
+function chip({ text, w: bad }, size, dpr) {
+  if (chips.has(text)) return chips.get(text);
+  const img = document.createElement('canvas'), g = img.getContext('2d');
+  const font = `600 ${size}px "Plus Jakarta Sans Variable", sans-serif`;
+  g.font = font;
+  const w = Math.ceil(g.measureText(text).width) + 30, h = size * 2 + 6;
+  img.width = w * dpr; img.height = h * dpr;
+  g.scale(dpr, dpr);
+  g.fillStyle = bad ? '#0b1240' : '#fff';
+  g.beginPath(); g.roundRect(0, 0, w, h, h / 2); g.fill();
+  g.font = font; g.textBaseline = 'middle'; g.fillStyle = bad ? '#fff' : '#16205a';
+  g.fillText(text, 15, h / 2 + 1);
+  chips.set(text, { w, h, img });
+  return chips.get(text);
+}
+
 function draw(root, t, s, now) {
   const q = root._q || (root._q = { c: root.querySelector('canvas'), a: root.querySelector('.sh-a'), b: root.querySelector('.sh-b'), lv: [...root.querySelectorAll('.levels li')], locks: [...root.querySelectorAll('.locks > div')], list: [], last: 0 });
   const level = clamp(Math.floor((t - 0.05) / 0.55) + 1, 1, 3);
-  q.lv.forEach((el, i) => el.classList.toggle('lit', i < level));
+  q.lv.forEach((el, i) => flag(el, 'lit', i < level));
   const first = 1 - seg(t, 1.75, 2.05, (p) => p);
-  q.a.style.opacity = first;
-  q.a.style.transform = `translateY(${-(1 - first) * 60}px)`;
-  q.b.style.opacity = seg(t, 1.95, 2.25);
+  put(q.a, 'opacity', first);
+  put(q.a, 'transform', `translateY(${-(1 - first) * 60}px)`);
+  put(q.b, 'opacity', seg(t, 1.95, 2.25));
   q.locks.forEach((el, i) => {
     const v = seg(t, 1.95 + i * 0.08, 2.3 + i * 0.08, out);
-    el.style.opacity = v;
-    el.style.transform = `translate3d(${(1 - v) * 120}px, ${(1 - v) * -120}px, 0)`;
+    put(el, 'opacity', v);
+    put(el, 'transform', `translate3d(${(1 - v) * 120}px, ${(1 - v) * -120}px, 0)`);
   });
 
   // ---- canvas ----
-  const W = s.vw, H = s.vh, dpr = Math.min(2, devicePixelRatio || 1), c = q.c;
-  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = W * dpr; c.height = H * dpr; q.list.length = 0; }
+  const W = s.vw, H = s.vh, dpr = Math.min(1.5, devicePixelRatio || 1), c = q.c;
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = W * dpr; c.height = H * dpr; q.list.length = 0; chips.clear(); }
   const g = c.getContext('2d');
   const dt = Math.min(0.05, ((now || 0) - q.last) / 1000 || 0);
   q.last = now || 0;
@@ -61,20 +79,16 @@ function draw(root, t, s, now) {
     const left = q.list.reduce((m, o) => (o.lane === l && !o.hit ? Math.min(m, o.x) : m), W);
     if (left > 30 + rnd() * 90) add(l, -170);
   });
-  g.font = `600 ${wide ? 15 : 13}px "Plus Jakarta Sans Variable", sans-serif`;
-  g.textBaseline = 'middle';
   for (let i = q.list.length - 1; i >= 0; i--) {
     const o = q.list[i];
-    const w = g.measureText(o.text).width + 30, h = wide ? 36 : 31;
+    const { w, h, img } = chip(o, wide ? 15 : 13, dpr);
     const edge = mid - bw - o.y;
     if (!o.hit && o.w && level >= o.w && o.x + w > edge - 4 && o.x + w < edge + 60) { o.hit = true; o.v = -o.v * 0.7; o.vy = -40 - rnd() * 80; }
     o.x += o.v * dt; o.y += o.vy * dt;
     if (o.hit) { o.vy += 620 * dt; o.life -= dt * 1.15; }
     if (o.x > W + 40 || o.life <= 0) { q.list.splice(i, 1); continue; }
     g.globalAlpha = Math.max(0, o.life) * first;
-    g.beginPath(); g.roundRect(o.x, o.y - h / 2, w, h, h / 2);
-    if (o.w) { g.fillStyle = '#0b1240'; g.fill(); g.fillStyle = '#fff'; } else { g.fillStyle = '#fff'; g.fill(); g.fillStyle = '#16205a'; }
-    g.fillText(o.text, o.x + 15, o.y + 1);
+    g.drawImage(img, o.x, o.y - h / 2, w, h);
     if (o.hit) { g.strokeStyle = '#9db8ff'; g.lineWidth = 3; g.beginPath(); g.moveTo(o.x + w / 2 - h, o.y + h * 0.8); g.lineTo(o.x + w / 2 + h, o.y - h * 0.8); g.stroke(); }
   }
   g.globalAlpha = 1;

@@ -1,9 +1,10 @@
 import { useEffect } from 'preact/hooks';
-import { link, OTA_REPO } from '../site.js';
-import { useFleet, useChangelog, selectDevice } from '../hooks.js';
+import { link } from '../site.js';
+import { DEVICES, useFleet, useChangelog, selectDevice } from '../hooks.js';
 import { DeviceCards, Inline, Release } from '../components/Device.jsx';
 import { Code, CopyButton } from '../components/Code.jsx';
 import { fileSize, installPlan, longDate, notesFor, tagOf } from '../ota.js';
+import { Block } from '../components/Block.jsx';
 import * as I from '../components/Icons.jsx';
 
 const PART = {
@@ -24,7 +25,7 @@ function DevicePage({ device }) {
   const { current, next, known } = notesFor(useChangelog(device), build);
   const guide = `/wiki/install/?device=${device.codename}`;
   if (!plan) {
-    return <section class="page wrap"><h1>{device.name}</h1><p class="lede">There is no public build for this phone yet.</p><a class="more" href={link('/download/')}>All phones <I.Arrow size={18} /></a></section>;
+    return <section class="page tint"><div class="wrap"><h1>{device.name}</h1><p class="lede">There is no public build for this phone yet.</p><a class="btn" href={link('/download/')}>All phones <I.Arrow size={18} /></a></div></section>;
   }
   return (
     <>
@@ -52,8 +53,7 @@ function DevicePage({ device }) {
           </section>
         )}
 
-        <section>
-          <h2>How do you want to install it?</h2>
+        <Block title="How do you want to install it?">
           <div class="ways2">
             <div>
               <h3>I already run ZeroOne</h3>
@@ -66,10 +66,9 @@ function DevicePage({ device }) {
               <a class="btn" href={link(guide)}>Install guide for this phone</a>
             </div>
           </div>
-        </section>
+        </Block>
 
-        <section id="files">
-          <h2>Files in this build</h2>
+        <Block title="Files in this build" id="files">
           <ul class="files">
             <FileRow {...plan.zip} what="The ROM" folder={plan.folder} />
             {plan.images.map((f) => <FileRow key={f.name} {...f} what={PART[f.part] || 'Partition image'} folder={plan.folder} />)}
@@ -81,32 +80,30 @@ function DevicePage({ device }) {
             <Code title="Linux and macOS">{`$ sha256sum ${plan.zip.name}`}</Code>
             <Code title="Windows PowerShell" plain>{`Get-FileHash .\\${plan.zip.name} -Algorithm SHA256`}</Code>
           </details>
-        </section>
+        </Block>
 
         {current && (
-          <section>
-            <div class="head"><h2>What’s in this build</h2><a class="more" href={link(`/changelog/?device=${device.codename}`)}>Older builds <I.Arrow size={18} /></a></div>
+          <Block title="What’s in this build" aside={<a class="more" href={link(`/changelog/?device=${device.codename}`)}>Older builds <I.Arrow size={18} /></a>}>
             <Release release={{ ...current, groups: current.groups.filter((g) => !g.known) }} />
-          </section>
+            {next.length > 0 && <p class="fine">Changes for the next build are already in the <a href={link(`/changelog/?device=${device.codename}`)}>release notes</a>.</p>}
+          </Block>
         )}
-        {next.length > 0 && <p class="fine">Changes for the next build are already in the <a href={link(`/changelog/?device=${device.codename}`)}>release notes</a>.</p>}
-        <p class="fine">The Updater reads the same information from <a href={`${OTA_REPO}/blob/zero-17/${device.codename}.json`}>the OTA feed</a>.</p>
       </div>
     </>
   );
 }
 
 /** /download/<codename>/ */
-export function DeviceDownload({ codename }) {
+function DeviceDownload({ codename }) {
   const { devices } = useFleet();
   useEffect(() => { selectDevice(codename); }, [codename]);
   return <DevicePage device={devices.find((d) => d.codename === codename)} />;
 }
 
 /** /download/, and /download/?device=x for phones added after the site was built. */
-export function Download({ picked }) {
+function Download() {
   const { device } = useFleet();
-  const asked = picked || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('device'));
+  const asked = typeof location !== 'undefined' && new URLSearchParams(location.search).get('device');
   if (device && asked && device.codename === asked.toLowerCase()) return <DevicePage device={device} />;
   return (
     <>
@@ -118,27 +115,31 @@ export function Download({ picked }) {
         </div>
       </section>
       <div class="wrap stack">
-        <section>
-          <h2>Not sure which phone you have?</h2>
+        <Block title="Not sure which phone you have?">
           <p>Compare the codename, because phones with similar names can be different inside. Turn on USB debugging and run this on a PC:</p>
           <Code title="PC terminal">{'$ adb shell getprop ro.product.device'}</Code>
-        </section>
-        <section class="ways2">
-          <div><h3>Your phone isn’t here</h3><p>With a working LineageOS 24.0 device tree, you can port ZeroOne yourself.</p><a class="more" href={link('/wiki/device-bringup/')}>Bring up a device <I.Arrow size={18} /></a></div>
-          <div><h3>You already have it running</h3><p>Apply as a maintainer, and your builds are listed here and reach phones over the air.</p><a class="more" href={link('/wiki/maintainers/')}>Become a maintainer <I.Arrow size={18} /></a></div>
-        </section>
+        </Block>
+        <Block title="Your phone isn’t here?"><div class="ways2">
+          <div><h3>Start a port</h3><p>With a working LineageOS 24.0 device tree, you can bring ZeroOne to it yourself.</p><a class="more" href={link('/wiki/device-bringup/')}>Bring up a device <I.Arrow size={18} /></a></div>
+          <div><h3>Publish your builds</h3><p>Already have it running? Apply as a maintainer, and your builds are listed here and reach phones over the air.</p><a class="more" href={link('/wiki/maintainers/')}>Become a maintainer <I.Arrow size={18} /></a></div>
+        </div></Block>
       </div>
     </>
   );
 }
 
-export const downloadMeta = {
-  title: 'Download',
-  description: 'Choose your phone to download the latest official ZeroOne OS build, with its extra files, checksums and known issues.',
-  nav: 'download',
+/** One module for the list and for every phone: /download/ and /download/<codename>/. */
+export const Page = ({ codename }) => (codename ? <DeviceDownload codename={codename} /> : <Download />);
+
+export const meta = ({ codename }) => {
+  const d = DEVICES.find((x) => x.codename === codename);
+  return d ? {
+    title: `Download for ${d.name}`,
+    description: `The latest official ZeroOne OS build for the ${d.name} (${d.codename}): ROM, partition images, checksums, known issues and release notes.`,
+    nav: 'download',
+  } : {
+    title: 'Download',
+    description: 'Choose your phone to download the latest official ZeroOne OS build, with its extra files, checksums and known issues.',
+    nav: 'download',
+  };
 };
-export const deviceMeta = (d) => ({
-  title: `Download for ${d.name}`,
-  description: `The latest official ZeroOne OS build for the ${d.name} (${d.codename}): ROM, partition images, checksums, known issues and release notes.`,
-  nav: 'download',
-});

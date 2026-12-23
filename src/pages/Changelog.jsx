@@ -4,7 +4,7 @@ import { DeviceSwitch, Release, deviceUrl } from '../components/Device.jsx';
 import { longDate, tagOf } from '../ota.js';
 import { Arrow } from '../components/Icons.jsx';
 
-export function Changelog() {
+export function Page() {
   const { devices, device: picked } = useFleet();
   const device = picked || devices[0];
   const releases = useChangelog(device);
@@ -24,13 +24,12 @@ export function Changelog() {
         </div>
       </section>
       <div class="wrap log">
-        <nav aria-label="Builds">{releases.map((r) => <a key={r.date} href={`#b${r.date}`}>{longDate(r.date)}</a>)}</nav>
+        <nav aria-label="Builds" data-lenis-prevent>{releases.map((r) => <a key={r.date} href={`#b${r.date}`}>{longDate(r.date)}</a>)}</nav>
         <div>
           {releases.map((r, i) => (
             <section key={`${device.codename}${r.date}`} id={`b${r.date}`}>
-              <h2>{longDate(r.date)}</h2>
-              {state(r) && <p class="state">{state(r)}</p>}
-              <Release release={r} open={i === 0 ? 'all' : 'none'} />
+              <div class="log-h"><h2>{longDate(r.date)}</h2>{state(r) && <p class="state">{state(r)}</p>}</div>
+              <div><Release release={r} open={i === 0 ? 'all' : 'none'} /></div>
             </section>
           ))}
           {!releases.length && <p>There are no release notes for this phone yet.</p>}
@@ -41,7 +40,7 @@ export function Changelog() {
   );
 }
 
-export const changelogMeta = {
+export const meta = {
   title: 'What’s new',
   description: 'Release notes and known issues for every ZeroOne OS build, by phone.',
   nav: 'changelog',

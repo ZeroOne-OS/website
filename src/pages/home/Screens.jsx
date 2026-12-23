@@ -1,6 +1,6 @@
 // What the phone shows after the lock screen. Each part has its markup and a draw(q, t) that the
 // story calls with the scroll position. Simplified pictures of ZeroOne, not screenshots.
-import { seg, keys, clamp, during, mix, out } from '../../scroll.js';
+import { seg, keys, clamp, during, mix, out, put, flag, text } from '../../scroll.js';
 import * as I from '../../components/Icons.jsx';
 
 const lin = (p) => p;
@@ -47,22 +47,21 @@ export function Shade() {
   );
 }
 Shade.draw = (q, t) => {
-  if (t < 5.1 || t > 9) return;
   const open = seg(t, 5.9, 6.5) * (1 - seg(t, 8.05, 8.5));
-  q.qs.style.transform = `translateY(${(open - 1) * 102}%)`;
-  q.home.style.transform = `scale(${mix(1, 0.92, open)})`;
-  q.home.style.opacity = mix(1, 0.5, open);
+  put(q.qs, 'transform', `translateY(${(open - 1) * 102}%)`);
+  put(q.home, 'transform', `scale(${mix(1, 0.92, open)})`);
+  put(q.home, 'opacity', mix(1, 0.5, open));
   const st = clamp((t - 7.0) / 0.95) * 4;
   const look = Math.min(4, Math.floor(st + 0.2));
   if (q.qs._l !== look) { q.qs._l = look; q.qs.dataset.look = look; }
-  q.qs.style.setProperty('--tr', `${keys(st, [[0, 34], [1, 14], [2, 34], [3, 4], [4, 24]])}px`);
-  q.qs.style.setProperty('--tg', `${keys(st, [[0, 14], [1, 8], [2, 22], [3, 3], [4, 12]])}px`);
-  q.qsBright.style.transform = `scaleX(${keys(t, [[6.2, 0.25], [6.8, 0.72], [7.6, 0.55]], lin)})`;
+  put(q.qs, '--tr', `${keys(st, [[0, 34], [1, 14], [2, 34], [3, 4], [4, 24]])}px`);
+  put(q.qs, '--tg', `${keys(st, [[0, 14], [1, 8], [2, 22], [3, 3], [4, 12]])}px`);
+  put(q.qsBright, 'transform', `scaleX(${keys(t, [[6.2, 0.25], [6.8, 0.72], [7.6, 0.55]], lin)})`);
   const inf = clamp((t - 6.2) / 1.6) * 2.99;
   [0, 1, 2].forEach((i) => {
     const d = inf - i - 0.5;
-    q[`qsInfo${i}`].style.opacity = clamp(3.2 - Math.abs(d) * 5.5);
-    q[`qsInfo${i}`].style.transform = `translateY(${-clamp(d, -1, 1) * 26}px)`;
+    put(q[`qsInfo${i}`], 'opacity', clamp(3.2 - Math.abs(d) * 5.5));
+    put(q[`qsInfo${i}`], 'transform', `translateY(${-clamp(d, -1, 1) * 26}px)`);
   });
 };
 
@@ -77,19 +76,18 @@ export function Island() {
   );
 }
 Island.draw = (q, t) => {
-  if (t < 5.1 || t > 12.6) return;
   const stops = (a, b, c, d) => keys(t, [[8.5, 92], [8.85, a], [9.08, a], [9.3, b], [9.55, b], [9.72, c], [9.92, c], [10.05, d]], out);
   const h = keys(t, [[8.5, 30], [8.85, 66], [9.08, 66], [9.3, 150], [9.55, 150], [9.72, 44], [9.92, 44], [10.05, 30]], out);
-  q.isl.style.width = `${stops(312, 332, 164, 92)}px`;
-  q.isl.style.height = `${h}px`;
-  q.isl.style.borderRadius = `${Math.min(h / 2, 40)}px`;
-  q.isl0.style.opacity = during(t, 8.68, 9.14, 0.1);
-  q.isl1.style.opacity = during(t, 9.16, 9.62, 0.1);
-  q.isl2.style.opacity = during(t, 9.64, 9.99, 0.08);
-  [0, 1, 2, 3].forEach((i) => { q[`eq${i}`].style.transform = `scaleY(${0.35 + 0.65 * Math.abs(Math.sin(t * 34 + i * 1.7))})`; });
+  put(q.isl, 'width', `${stops(312, 332, 164, 92)}px`);
+  put(q.isl, 'height', `${h}px`);
+  put(q.isl, 'borderRadius', `${Math.min(h / 2, 40)}px`);
+  put(q.isl0, 'opacity', during(t, 8.68, 9.14, 0.1));
+  put(q.isl1, 'opacity', during(t, 9.16, 9.62, 0.1));
+  put(q.isl2, 'opacity', during(t, 9.64, 9.99, 0.08));
+  [0, 1, 2, 3].forEach((i) => put(q[`eq${i}`], 'transform', `scaleY(${0.35 + 0.65 * Math.abs(Math.sin(t * 34 + i * 1.7))})`));
   const left = Math.max(0, Math.round(252 - (t - 9.6) * 60));
-  q.islTime.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
-  q.isl.style.opacity = 1 - seg(t, 11.95, 12.1);
+  text(q.islTime, `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`);
+  put(q.isl, 'opacity', 1 - seg(t, 11.95, 12.1));
 };
 
 /* ---------- floating windows ---------- */
@@ -117,30 +115,33 @@ export function Windows() {
 }
 Windows.draw = (q, t) => {
   const on = t > 10.0 && t < 12.6;
-  q.win.style.visibility = on ? 'visible' : 'hidden';
-  q.win2.style.visibility = t > 11.3 && on ? 'visible' : 'hidden';
-  q.touch.style.opacity = during(t, 10.95, 11.62, 0.08);
-  q.dock.style.transform = `translateX(${(1 - seg(t, 11.35, 11.65)) * 90}px)`;
+  put(q.win, 'visibility', on ? 'visible' : 'hidden');
+  put(q.win2, 'visibility', t > 11.3 && on ? 'visible' : 'hidden');
+  put(q.touch, 'opacity', during(t, 10.95, 11.62, 0.08));
+  put(q.dock, 'transform', `translateX(${(1 - seg(t, 11.35, 11.65)) * 90}px)`);
   if (!on) return;
-  if (t > 9) { q.home.style.transform = 'none'; q.home.style.opacity = 1; }
   const open = seg(t, 10.1, 10.5);
   const x = keys(t, [[10.6, 0], [10.95, 34], [11.3, 22], [11.6, 28], [11.9, 20]]);
   const y = keys(t, [[10.6, 0], [10.95, 170], [11.35, 130], [11.75, 330]]);
   const w = keys(t, [[10.6, 360], [10.95, 226], [11.25, 308], [11.45, 262], [11.7, 278]]);
   const h = keys(t, [[10.6, 780], [10.95, 330], [11.25, 470], [11.45, 356], [11.7, 330]]);
   const f = seg(t, 10.6, 10.95);
-  Object.assign(q.win.style, { width: `${w}px`, height: `${h}px`, borderRadius: `${f * 26}px`, transform: `translate(${x}px, ${y + (1 - open) * 780}px)`, boxShadow: `0 ${26 * f}px ${60 * f}px rgb(8 14 40 / ${0.45 * f})` });
-  q.winBar.style.height = `${mix(74, 40, f)}px`;
-  q.touch.style.transform = `translate(${x + w - 22}px, ${y + h - 22}px)`;
+  put(q.win, 'width', `${w}px`);
+  put(q.win, 'height', `${h}px`);
+  put(q.win, 'borderRadius', `${f * 26}px`);
+  put(q.win, 'transform', `translate(${x}px, ${y + (1 - open) * 780}px)`);
+  put(q.win, 'boxShadow', f > 0 ? `0 ${26 * f}px ${60 * f}px rgb(8 14 40 / ${0.45 * f})` : 'none');
+  put(q.winBar, 'height', `${mix(74, 40, f)}px`);
+  put(q.touch, 'transform', `translate(${x + w - 22}px, ${y + h - 22}px)`);
   const w2 = seg(t, 11.35, 11.7, out);
-  q.win2.style.transform = `translate(${mix(-260, 44, w2)}px, ${mix(120, 84, w2)}px)`;
+  put(q.win2, 'transform', `translate(${mix(-260, 44, w2)}px, ${mix(120, 84, w2)}px)`);
 };
 
 /* ---------- a game, sideways ---------- */
 const HUD = ['Live ping', 'Crosshair', 'Footstep EQ', 'Visual filters', 'HeatGuard', 'Scorecard'];
-const ridge = (seed, base, amp, step) => {
+const ridge = (seed, base, amp, step, wide) => {
   let d = `M0 360V${base}`;
-  for (let x = 0, i = 0; x <= 2400; x += step, i++) d += `L${x} ${base - ((Math.sin(i * 2.3 + seed) + Math.sin(i * 1.1 + seed * 3)) * 0.5 + 0.5) * amp}`;
+  for (let x = 0, i = 0; x <= wide + step; x += step, i++) d += `L${x} ${base - ((Math.sin(i * 2.3 + seed) + Math.sin(i * 1.1 + seed * 3)) * 0.5 + 0.5) * amp}`;
   return `${d}V360z`;
 };
 export function Game() {
@@ -152,10 +153,11 @@ export function Game() {
         <rect x="238" y="42" width="84" height="128" rx="42" fill="none" stroke="#fff" stroke-width="17" />
         <path fill="#9db8ff" d="M200 186L360 26v26L200 212z" />
       </svg>
-      {[['#3a56cf', 1, 236, 90, 90], ['#2338a0', 4, 276, 96, 74], ['#131f63', 7, 318, 70, 60]].map(([c, s, b, a, st], i) => (
-        <svg key={c} class="g-layer" data-k={`g${i}`} viewBox="0 0 2400 360" width="2400" height="360" aria-hidden="true"><path fill={c} d={ridge(s, b, a, st)} /></svg>
+      {/* as wide as each layer travels, and no wider */}
+      {[['#3a56cf', 1, 236, 90, 90, 1100], ['#2338a0', 4, 276, 96, 74, 1500], ['#131f63', 7, 318, 70, 60, 2300]].map(([c, s, b, a, st, w], i) => (
+        <svg key={c} class="g-layer" data-k={`g${i}`} viewBox={`0 0 ${w} 360`} width={w} height="360" aria-hidden="true"><path fill={c} d={ridge(s, b, a, st, w)} /></svg>
       ))}
-      <svg class="g-layer" data-k="g3" viewBox="0 0 3200 360" width="3200" height="360" aria-hidden="true"><path fill="#080c24" d="M0 318h3200v42H0z" />{[420, 760, 1180, 1420, 1900, 2300, 2700].map((x, i) => <path key={x} fill="#7d9fff" d={`M${x} 318l${46 + (i % 3) * 18} -${46 + (i % 3) * 18}h20l-${46 + (i % 3) * 18} ${46 + (i % 3) * 18}z`} />)}</svg>
+      <svg class="g-layer" data-k="g3" viewBox="0 0 3600 360" width="3600" height="360" aria-hidden="true"><path fill="#080c24" d="M0 318h3600v42H0z" />{[420, 760, 1180, 1420, 1900, 2300, 2700, 3180].map((x, i) => <path key={x} fill="#7d9fff" d={`M${x} 318l${46 + (i % 3) * 18} -${46 + (i % 3) * 18}h20l-${46 + (i % 3) * 18} ${46 + (i % 3) * 18}z`} />)}</svg>
       <svg class="g-hero" data-k="gHero" viewBox="-40 -40 80 80" width="58" height="58" aria-hidden="true"><rect x="-19" y="-28" width="38" height="56" rx="19" fill="none" stroke="#fff" stroke-width="11" /><path fill="#9db8ff" d="M-36 30L30-36h8v8L-28 38h-8z" /></svg>
       <div class="g-filter" data-k="hud3" />
       <div class="hud ping" data-k="hud0"><small>Ping</small><b data-k="ping">24 ms</b></div>
@@ -170,13 +172,13 @@ Game.List = HUD;
 Game.draw = (q, t, s) => {
   if (t < 11.8) return;
   const run = (t - 12) * 1000;
-  [0.1, 0.24, 0.5, 1].forEach((v, i) => { q[`g${i}`].style.transform = `translateX(${-run * v * 0.85}px)`; });
-  q.gHero.style.transform = `translate(190px, ${268 - Math.abs(Math.sin(t * 7)) * 74}px) rotate(${run * 0.9}deg)`;
+  [0.1, 0.24, 0.5, 1].forEach((v, i) => put(q[`g${i}`], 'transform', `translateX(${-run * v * 0.85}px)`));
+  put(q.gHero, 'transform', `translate(190px, ${268 - Math.abs(Math.sin(t * 7)) * 74}px) rotate(${run * 0.9}deg)`);
   HUD.forEach((_, i) => {
     const v = seg(t, 12.8 + i * 0.2, 12.95 + i * 0.2);
-    q[`hud${i}`].style.opacity = v;
-    q[`hudl${i}`]?.classList.toggle('lit', v > 0.5);
+    put(q[`hud${i}`], 'opacity', v);
+    if (q[`hudl${i}`]) flag(q[`hudl${i}`], 'lit', v > 0.5);
   });
-  q.ping.textContent = `${22 + Math.round(Math.abs(Math.sin(t * 9)) * 9)} ms`;
-  q.heat.style.transform = `scaleX(${keys(t, [[13.4, 0.35], [13.9, 0.8], [14.2, 0.52]])})`;
+  text(q.ping, `${22 + Math.round(Math.abs(Math.sin(t * 9)) * 9)} ms`);
+  put(q.heat, 'transform', `scaleX(${keys(t, [[13.4, 0.35], [13.9, 0.8], [14.2, 0.52]])})`);
 };

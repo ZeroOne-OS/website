@@ -46,12 +46,9 @@ const CHECKLIST = [
   'Device-only behavior is behind a property or build flag.',
 ];
 
-export function Contributing() {
+export function Page() {
   return (
     <>
-      <h1>Contributing</h1>
-      <p class="lede">You can help with bug fixes, feature ports, translations, testing, or documentation. If you plan to send code, this guide explains where to put it and what to include in your pull request.</p>
-
       <H2 id="ways">Ways to help</H2>
       <p>You don't need to know Android internals to help. Pick what fits you:</p>
       <div class="ways">

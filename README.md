@@ -14,7 +14,7 @@ details. No tracking, and fonts are served from the site.
 
 ```sh
 npm install
-npm run dev        # http://localhost:5173/website/
+npm run dev        # http://localhost:5173/
 ```
 
 Node.js 20 or newer. `npm run build` writes the static site to `dist/`, and `npm run preview`
@@ -25,25 +25,26 @@ serves it.
 ```
 index.html                 HTML template: <head> and the #app root
 src/
-├── main.jsx               client entry: hydrates the prerendered page
+├── main.jsx               client entry: loads the page's chunk and hydrates it
 ├── entry-server.jsx       renders one URL to HTML and <head> tags (used by the prerender)
-├── app.jsx                routes: which URL shows which page
+├── app.jsx                routes: which URL loads which page
 ├── site.js                base path, link() helper, external URLs
 ├── ota.js                 reads the OTA feed formats: builds, checksums, release notes, install plan
 ├── hooks.js               live devices and notes, the picked phone, copy buttons for HTML pages
 ├── devices.js             optional extras per device (chipset, firmware in the ROM)
 ├── data/ota.json          snapshot of the OTA feed, refreshed by every build
-├── content.js             loads src/content/ and builds the guide list and search index
 ├── features.js            every feature, for the home page, /features/ and the search
-├── scroll.js              scroll engine for the home page scenes
-├── components/            Layout, Search, Wiki, Device, Code, Icons
-├── pages/                 Home, Features, Download, Changelog, Install, About, Contributing, NotFound
+├── scroll.js              scroll engine: the wheel glide and the home page scenes
+├── components/            Layout, Search, SearchDialog, Block, Device, Code, Icons
+├── pages/                 Home, Features, Download, Changelog, About, NotFound, Guides (the overview),
+│   │                      Article (the shell of guides and legal pages), Install, Contributing
 │   └── home/              the scenes of the home page
 ├── content/
 │   ├── wiki/*.html        guides as HTML fragments; the file name is the URL
 │   └── legal/*.html       terms, privacy, licenses
 └── styles/                site.css for the whole site, home.css for the scenes
 public/assets/brand/       wordmarks, mascot, icons and the link preview (copied as is)
+scripts/guides-plugin.js   turns src/content/ into the guide list, the articles and the search index
 scripts/fetch-ota.js       writes src/data/ota.json (runs before the build)
 scripts/prerender.js       writes dist/<route>/index.html, 404.html, sitemap.xml, robots.txt
 ```
@@ -65,15 +66,36 @@ The site rebuilds every six hours, and pages also read the live feed in the brow
 and in the search. Set the third value to `true` when it needs certain hardware. Features for a
 single phone belong in its release notes.
 
+The counts and names on the page come from the release notes, so keep them in step with those.
+
 The home page is a row of scenes in `src/pages/home/`. A scene is a tall section with a sticky
 stage. `useScene()` from `src/scroll.js` calls its draw function with the scroll position, counted
 in screens, and the function writes transforms. In `Story.jsx`, `BEATS` holds the text of each step
 and when it is visible, and `WIPES` the background colors. With reduced motion, or without
 JavaScript, the `.motion` class is missing and the same text is shown as ordinary sections.
 
+### Keeping it fast
+
+- Every page is its own chunk. The prerender reads Vite's manifest and links the styles and scripts
+  of exactly that page, preloads the two main fonts, and asks the browser to prefetch a page when the
+  pointer rests on its link.
+- Articles are in the HTML only. The browser gets titles and headings; the words for the search load
+  when it opens.
+- Scenes write styles through `put()`, `attr()`, `flag()` and `text()` from `src/scroll.js`, which
+  skip values that did not change. Move things with transforms and opacity. The color wipes are solid
+  boxes turned to the angle of the slash (`slab()` and `bar()` in `Story.jsx`), not clip paths.
+- [Lenis](https://github.com/darkroomengineering/lenis) smooths the mouse wheel. Touch screens and
+  reduced motion keep the browser's own scrolling.
+
+### Page width
+
+The header, every page and the footer share one frame: `--shell` (maximum width), `--gut` (margin) and
+`--side` (the lists beside a page) at the top of `site.css`. Use `.wrap` and they line up.
+
 ### Wiki pages
 
-Most wiki pages are HTML files in `src/content/wiki/`. Each starts with a header comment:
+Most wiki pages are HTML files in `src/content/wiki/`. Each starts with a header comment, then an
+`<h1>` and a `<p class="lede">`, which move to the page head:
 
 ```html
 <!--
@@ -85,7 +107,8 @@ short: Build        (optional shorter sidebar label)
 -->
 ```
 
-A new file shows up in the sidebar, the pager, the search and the sitemap by itself.
+A new file shows up in the sidebar, the pager, the search and the sitemap by itself. Add it to the
+overview in `src/pages/Guides.jsx` too.
 
 - Write links from the site root (`/wiki/build/`). They are rewritten to the base path.
 - `<h2 id="...">` and `<h3 id="...">` headings get anchor links, appear in "On this page" and
@@ -96,7 +119,7 @@ A new file shows up in the sidebar, the pager, the search and the sitemap by its
 - `<div class="note">` is a warning, `<div class="note info">` a tip.
 
 The install guide and the Contributing page are Preact components (`src/pages/Install.jsx`,
-`src/pages/Contributing.jsx`); their sidebar entries and headings are in the `.meta.js` files next
+`src/pages/Contributing.jsx`); their title, sidebar entry and headings are in the `.meta.js` files next
 to them.
 
 ### Base path

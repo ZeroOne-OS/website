@@ -1,8 +1,10 @@
 // Wiki entry for the install guide, which is a Preact component rather than an HTML file.
-export const installMeta = {
+export default {
   url: '/wiki/install/',
   file: 'src/pages/Install.jsx',
   title: 'Install and update',
+  h1: 'Install and update',
+  lede: 'Pick your phone, and the files and commands below become the ones for its latest build.',
   short: 'Install and update',
   description: 'How to install ZeroOne OS on your phone for the first time, with the right files and commands for each device, and how to update it later.',
   group: 'Use ZeroOne',

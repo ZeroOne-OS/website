@@ -1,8 +1,10 @@
 // Wiki entry for the Contributing page, which is a Preact component rather than an HTML file.
-export const contributingMeta = {
+export default {
   url: '/wiki/contributing/',
   file: 'src/pages/Contributing.jsx',
   title: 'Contributing',
+  h1: 'Contributing',
+  lede: 'You can help with bug fixes, feature ports, translations, testing, or documentation. If you plan to send code, this guide explains where to put it and what to include in your pull request.',
   short: 'Contributing',
   description: 'How to contribute to ZeroOne OS: ways to help, branches, the pull request workflow, commit messages, crediting authors and translations.',
   group: 'Develop',

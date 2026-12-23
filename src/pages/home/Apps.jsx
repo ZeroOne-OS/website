@@ -1,7 +1,7 @@
 // Four apps side by side. Scrolling down moves the row sideways; the names travel faster than the
 // screens, and each screen acts out one thing the app does.
 import { useRef } from 'preact/hooks';
-import { useScene, seg, keys, clamp, mix, ease, out } from '../../scroll.js';
+import { useScene, seg, keys, clamp, mix, ease, out, put, flag, text } from '../../scroll.js';
 import { APPS } from '../../features.js';
 import { link } from '../../site.js';
 import * as I from '../../components/Icons.jsx';
@@ -48,45 +48,45 @@ const MOCKS = { phone: CallMock, messages: ChatMock, contacts: PeopleMock, galle
 function draw(root, t, s) {
   const q = root._q || (root._q = Object.fromEntries([...root.querySelectorAll('[data-m]')].map((e) => [e.dataset.m, e])));
   const W = s.vw;
-  if (s.dirty) APPS.forEach((_, i) => q[`mock${i}`].style.setProperty('--fit', q[`mock${i}`].clientHeight / 640));
+  if (s.dirty) APPS.forEach((_, i) => put(q[`mock${i}`], '--fit', q[`mock${i}`].clientHeight / 640));
   const pos = keys(t, [[0.55, 0], [STEP, 1], [STEP + 0.25, 1], [STEP * 2, 2], [STEP * 2 + 0.25, 2], [STEP * 3, 3]], (p) => ease(p) * 0.6 + p * 0.4);
-  q.row.style.transform = `translate3d(${-pos * W}px, 0, 0)`;
+  put(q.row, 'transform', `translate3d(${-pos * W}px, 0, 0)`);
   APPS.forEach((a, i) => {
     const d = i - pos;                                  // 0 when centered
     if (Math.abs(d) > 1.3) return;
-    q[`name${i}`].style.transform = `translate3d(${d * W * 0.45}px, 0, 0)`;
-    q[`name${i}`].style.fontVariationSettings = `"wdth" ${mix(96, 62, clamp(Math.abs(d))).toFixed(1)}, "wght" 850`;
-    q[`mock${i}`].style.transform = `perspective(1400px) translate3d(${d * W * 0.16}px, 0, 0) rotateY(${clamp(d, -1, 1) * -34}deg)`;
-    q[`txt${i}`].style.opacity = 1 - clamp(Math.abs(d) * 2.4 - 0.2);
+    put(q[`name${i}`], 'transform', `translate3d(${d * W * 0.45}px, 0, 0) scaleX(${mix(1, 0.66, clamp(Math.abs(d)))})`);
+    put(q[`mock${i}`], 'transform', `perspective(1400px) translate3d(${d * W * 0.16}px, 0, 0) rotateY(${clamp(d, -1, 1) * -34}deg)`);
+    put(q[`txt${i}`], 'opacity', 1 - clamp(Math.abs(d) * 2.4 - 0.2));
   });
   const p = (i) => t - i * STEP;
   const sl = seg(p(0), 0, 0.34);
-  q.knob.style.transform = `translateX(${sl * 208}px)`;
-  q.slide.style.opacity = 1 - seg(p(0), 0.32, 0.42);
-  q.dock.style.opacity = seg(p(0), 0.38, 0.5);
-  q.dock.style.transform = `translateY(${(1 - seg(p(0), 0.36, 0.56, out)) * 40}px)`;
-  q.callState.textContent = p(0) > 0.34 ? `00:0${Math.min(9, Math.floor((p(0) - 0.34) * 14))}` : 'Incoming call';
+  put(q.knob, 'transform', `translateX(${sl * 208}px)`);
+  put(q.slide, 'opacity', 1 - seg(p(0), 0.32, 0.42));
+  put(q.dock, 'opacity', seg(p(0), 0.38, 0.5));
+  put(q.dock, 'transform', `translateY(${(1 - seg(p(0), 0.36, 0.56, out)) * 40}px)`);
+  text(q.callState, p(0) > 0.34 ? `00:0${Math.min(9, Math.floor((p(0) - 0.34) * 14))}` : 'Incoming call');
   const done = p(1) > 0.02;
-  if (q.copy._d !== done) { q.copy._d = done; q.copy.textContent = done ? 'Copied' : 'Copy'; q.copy.classList.toggle('done', done); }
+  text(q.copy, done ? 'Copied' : 'Copy');
+  flag(q.copy, 'done', done);
   const mg = seg(p(2), -0.3, 0.1), fin = seg(p(2), 0.08, 0.2);
-  q.d0.style.transform = `translate(${mix(-6, 74, mg)}px, ${mix(0, 60, mg)}px) rotate(${mix(-4, 0, mg)}deg)`;
-  q.d1.style.transform = `translate(${mix(154, 74, mg)}px, ${mix(120, 60, mg)}px) rotate(${mix(5, 0, mg)}deg)`;
-  q.d0.style.opacity = q.d1.style.opacity = 1 - fin;
-  q.d2.style.opacity = fin;
-  q.d2.style.transform = `scale(${mix(0.86, 1, fin)})`;
-  q.merged.style.opacity = fin;
-  const z = seg(p(3), -0.35, 0.5), cols = mix(4, 2, z), gap = 5, size = (320 - gap * (cols - 1)) / cols;
+  put(q.d0, 'transform', `translate(${mix(-6, 74, mg)}px, ${mix(0, 60, mg)}px) rotate(${mix(-4, 0, mg)}deg)`);
+  put(q.d1, 'transform', `translate(${mix(154, 74, mg)}px, ${mix(120, 60, mg)}px) rotate(${mix(5, 0, mg)}deg)`);
+  put(q.d0, 'opacity', 1 - fin);
+  put(q.d1, 'opacity', 1 - fin);
+  put(q.d2, 'opacity', fin);
+  put(q.d2, 'transform', `scale(${mix(0.86, 1, fin)})`);
+  put(q.merged, 'opacity', fin);
+  const z = seg(p(3), -0.35, 0.5), gap = 5, s4 = (320 - gap * 3) / 4, s2 = (320 - gap) / 2;
   SHOTS.forEach((_, i) => {
     const a = [i % 4, Math.floor(i / 4)], b = [i % 2, Math.floor(i / 2)];
-    const s4 = (320 - gap * 3) / 4, s2 = (320 - gap) / 2;
-    const e2 = z;
-    const x = mix(a[0] * (s4 + gap), b[0] * (s2 + gap), e2), y = mix(a[1] * (s4 + gap), b[1] * (s2 + gap), e2);
-    Object.assign(q[`s${i}`].style, { transform: `translate(${x}px, ${y}px)`, width: `${mix(s4, s2, e2)}px`, height: `${mix(s4, s2, e2)}px` });
+    const x = mix(a[0] * (s4 + gap), b[0] * (s2 + gap), z), y = mix(a[1] * (s4 + gap), b[1] * (s2 + gap), z);
+    put(q[`s${i}`], 'transform', `translate(${x}px, ${y}px) scale(${mix(s4 / s2, 1, z)})`);
   });
   const spread = mix(26, 110, z), f = clamp((p(3) + 0.45) * 8) * (1 - seg(p(3), 0.5, 0.62));
-  q.f0.style.transform = `translate(${160 - spread}px, ${260 + spread}px)`;
-  q.f1.style.transform = `translate(${160 + spread}px, ${260 - spread}px)`;
-  q.f0.style.opacity = q.f1.style.opacity = f;
+  put(q.f0, 'transform', `translate(${160 - spread}px, ${260 + spread}px)`);
+  put(q.f1, 'transform', `translate(${160 + spread}px, ${260 - spread}px)`);
+  put(q.f0, 'opacity', f);
+  put(q.f1, 'opacity', f);
 }
 
 export function Apps() {

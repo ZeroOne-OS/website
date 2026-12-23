@@ -3,6 +3,8 @@ import { Story } from './home/Story.jsx';
 import { Apps } from './home/Apps.jsx';
 import { Hub } from './home/Hub.jsx';
 import { Shield } from './home/Shield.jsx';
+import { Wall } from './home/Wall.jsx';
+import '../styles/home.css';
 import { Sound, Looks, Updates, Finale } from './home/Rest.jsx';
 
 const CHAPTERS = [
@@ -14,20 +16,17 @@ const CHAPTERS = [
 function Rail() {
   const [now, setNow] = useState('');
   useEffect(() => {
-    let raf = 0;
+    let tops = [];
+    // Measured when the page changes size, not while it scrolls.
+    const measure = () => { tops = CHAPTERS.map(([id]) => [id, (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) + scrollY]); find(); };
     const find = () => {
-      raf = 0;
-      let cur = '';
-      for (const [id] of CHAPTERS) {
-        const top = document.getElementById(id)?.getBoundingClientRect().top;
-        if (top !== undefined && top < innerHeight * 0.5) cur = id;
-      }
-      setNow(cur);
+      const line = scrollY + innerHeight * 0.5;
+      setNow(tops.reduce((cur, [id, top]) => (top < line ? id : cur), ''));
     };
-    const on = () => { raf ||= requestAnimationFrame(find); };
-    find();
-    addEventListener('scroll', on, { passive: true });
-    return () => { removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    addEventListener('scroll', find, { passive: true });
+    return () => { removeEventListener('scroll', find); ro.disconnect(); };
   }, []);
   return (
     <nav class="rail" aria-label="On this page">
@@ -54,7 +53,7 @@ function useTone() {
   }, []);
 }
 
-export function Home() {
+export function Page() {
   useTone();
   return (
     <div class="home">
@@ -63,6 +62,7 @@ export function Home() {
       <Hub />
       <Shield />
       <Sound />
+      <Wall />
       <Looks />
       <Updates />
       <Finale />
@@ -71,7 +71,7 @@ export function Home() {
   );
 }
 
-export const homeMeta = {
+export const meta = {
   title: 'ZeroOne OS: an Android 17 ROM',
   description: 'ZeroOne OS is a free, open-source Android 17 ROM based on LineageOS, with its own lock screen, Quick Settings, apps, ad blocking and game tools.',
   nav: 'home',

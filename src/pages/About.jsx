@@ -1,5 +1,6 @@
 import { link, GITHUB, TELEGRAM, SPONSOR } from '../site.js';
 import { useFleet } from '../hooks.js';
+import { Block } from '../components/Block.jsx';
 import { deviceUrl } from '../components/Device.jsx';
 
 const CREDITS = [
@@ -32,7 +33,7 @@ const PRINCIPLES = [
   ['Test official releases', 'Maintainers are expected to test signed builds on the target device with SELinux enforcing.'],
 ];
 
-export function About() {
+export function Page() {
   const { devices } = useFleet();
   return (
     <>
@@ -44,42 +45,37 @@ export function About() {
         </div>
       </section>
       <div class="wrap stack">
-        <section>
-          <h2>The people behind it</h2>
+        <Block title="The people behind it">
           <ul class="team">
             <li><b>Fakhri Adi Saputra</b><span>Creator and project lead</span><a href="https://github.com/fakhrads">@fakhrads</a></li>
             {devices.map((d) => <li key={d.codename}><b>{d.name}</b><span>Maintained by @{d.maintainer}</span><a href={deviceUrl(d)}>Download</a></li>)}
             <li><b>Your phone</b><span>Not on the list yet</span><a href={link('/wiki/maintainers/')}>Become a maintainer</a></li>
           </ul>
-        </section>
-        <section>
-          <h2>How we work</h2>
+        </Block>
+        <Block title="How we work">
           <dl class="defs">{PRINCIPLES.map(([h, p]) => <div key={h}><dt>{h}</dt><dd>{p}</dd></div>)}</dl>
-        </section>
-        <section>
-          <h2>Get in touch</h2>
+        </Block>
+        <Block title="Get in touch">
           <ul class="team">
             <li><b>Community and news</b><span>Questions, help and announcements</span><a href={TELEGRAM}>Telegram group</a></li>
             <li><b>Bug reports</b><span><a href={link('/wiki/bug-reports/')}>How to write a good one</a></span><a href="https://bugs.fakhrads.dev">bugs.fakhrads.dev</a></li>
             <li><b>Source code</b><span>Every public repository</span><a href={GITHUB}>github.com/ZeroOne-OS</a></li>
           </ul>
-        </section>
-        <section id="support">
-          <h2>Support the project</h2>
+        </Block>
+        <Block title="Support the project" id="support">
           <p>Donations pay for build servers, download hosting and test devices.</p>
           <div class="btns"><a class="btn" href={SPONSOR}>GitHub Sponsors</a><a class="btn quiet" href="https://sociabuzz.com/fakhrads">SociaBuzz (Indonesia, QRIS)</a></div>
-        </section>
-        <section id="credits">
-          <h2>Credits</h2>
+        </Block>
+        <Block title="Credits" id="credits">
           <p>ZeroOne stands on the open-source work of these projects and people.</p>
           <dl class="defs">{CREDITS.map(([who, what]) => <div key={who}><dt>{who}</dt><dd>{what}</dd></div>)}</dl>
-        </section>
+        </Block>
       </div>
     </>
   );
 }
 
-export const aboutMeta = {
+export const meta = {
   title: 'About',
   description: 'About ZeroOne OS, how the project works, its device maintainers, and open-source credits.',
   nav: 'about',

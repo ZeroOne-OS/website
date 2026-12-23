@@ -1,6 +1,6 @@
 // The shorter scenes that close the page: sound, looks, updates, and choosing a phone.
 import { useRef } from 'preact/hooks';
-import { useScene, seg, clamp, mix, keys, out, ease } from '../../scroll.js';
+import { useScene, seg, clamp, mix, out, ease, put, attr, text } from '../../scroll.js';
 import { COUNTS } from '../../features.js';
 import { link } from '../../site.js';
 import { DeviceCards } from '../../components/Device.jsx';
@@ -22,7 +22,7 @@ export function Sound() {
       // an equalizer curve that the scroll position sweeps through, with a little life on top
       const curve = Math.exp(-(((u - p * 1.3 + 0.15) * 3.2) ** 2));
       const wave = 0.5 + 0.5 * Math.sin(i * 0.62 + time * 1.9 + p * 14);
-      b.style.transform = `scaleY(${clamp(0.1 + curve * (0.42 + wave * 0.34) + wave * (0.07 + el._e * 0.24))})`;
+      put(b, 'transform', `scaleY(${clamp(0.1 + curve * (0.42 + wave * 0.34) + wave * (0.07 + el._e * 0.24))})`);
     });
   }, { view: true, live: true });
   return (
@@ -49,18 +49,19 @@ export function Looks() {
     const rows = el._r || (el._r = [...el.querySelectorAll('.count-row')]);
     rows.forEach((r, i) => {
       const dir = i % 2 ? 1 : -1;
-      const room = Math.max(0, r.scrollWidth - s.vw);
+      if (s.dirty || r._room === undefined) r._room = Math.max(0, r.scrollWidth - s.vw);
+      const room = r._room;
       const f = 0.5 + dir * (p - 0.5) * 1.15;
-      r.style.transform = `translate3d(${-room * f}px, 0, 0)`;
+      put(r, 'transform', `translate3d(${-room * f}px, 0, 0)`);
     });
   }, { view: true });
   return (
-    <section class="looks seam paper" id="looks" ref={ref} data-tone="paper" data-solid="paper">
+    <section class="looks paper" ref={ref} data-tone="paper" data-solid="paper">
       <div class="counts">
         {COUNTS.map((row, i) => <div key={i} class="count-row">{row.map(([n, l], k) => <span key={l} class={k % 2 ? 'line' : ''}><b>{n}</b> {l}</span>)}</div>)}
       </div>
       <div class="wrap">
-        <h2>Nobody else’s phone looks like this</h2>
+        <h2 class="sr">More ways to change it</h2>
         <dl class="four">
           <div><dt>Color studio</dt><dd>Palette, accent, brightness and tint, across the whole system.</dd></div>
           <div><dt>Animation Studio</dt><dd>How the screen wakes, sleeps, opens apps and scrolls, previewed before you apply it.</dd></div>
@@ -80,13 +81,13 @@ export function Updates() {
     const el = ref.current;
     const q = el._q || (el._q = Object.fromEntries([...el.querySelectorAll('[data-u]')].map((e) => [e.dataset.u, e])));
     const f = seg(t, 0.05, 0.95, (p) => p), sw = seg(t, 1.05, 1.45);
-    q.fill.style.transform = `translateY(${(1 - f) * 100}%)`;
-    q.pct.textContent = f < 1 ? `${Math.round(f * 100)}%` : sw > 0.5 ? 'Running' : 'Ready';
-    q.aState.textContent = sw > 0.5 ? 'Kept as backup' : 'Running';
-    q.a.style.opacity = mix(1, 0.42, sw);
-    q.a.style.transform = `scale(${mix(1, 0.8, sw)})`;
-    q.b.style.transform = `scale(${mix(0.8, 1, sw)})`;
-    q.slash.style.transform = `translate3d(${mix(-130, 130, seg(t, 0.95, 1.6))}vmax, ${mix(130, -130, seg(t, 0.95, 1.6))}vmax, 0) rotate(-45deg)`;
+    put(q.fill, 'transform', `translateY(${(1 - f) * 100}%)`);
+    text(q.pct, f < 1 ? `${Math.round(f * 100)}%` : sw > 0.5 ? 'Running' : 'Ready');
+    text(q.aState, sw > 0.5 ? 'Kept as backup' : 'Running');
+    put(q.a, 'opacity', mix(1, 0.42, sw));
+    put(q.a, 'transform', `scale(${mix(1, 0.8, sw)})`);
+    put(q.b, 'transform', `scale(${mix(0.8, 1, sw)})`);
+    put(q.slash, 'transform', `translate3d(${mix(-130, 130, seg(t, 0.95, 1.6))}vmax, ${mix(130, -130, seg(t, 0.95, 1.6))}vmax, 0) rotate(-45deg)`);
   }, { units: UP, stage: '.stage' });
   return (
     <section class="updates seam night" id="updates" ref={ref} data-tone="dark" style={{ '--units': UP }}>
@@ -128,12 +129,12 @@ export function Finale() {
     // screens since it came into view
     const at = (p * (s.height + innerHeight)) / innerHeight;
     const a = seg(at, 0.15, 0.95, out);
-    q.sl.setAttribute('transform', `translate(${(a - 1) * 900} ${(1 - a) * 900})`);
-    q.ne.style.transform = `translateX(${(1 - seg(at, 0.45, 1.05, out)) * 60}%)`;
-    q.ne.style.opacity = seg(at, 0.5, 0.95);
+    attr(q.sl, 'transform', `translate(${(a - 1) * 900} ${(1 - a) * 900})`);
+    put(q.ne, 'transform', `translateX(${(1 - seg(at, 0.45, 1.05, out)) * 60}%)`);
+    put(q.ne, 'opacity', seg(at, 0.5, 0.95));
     const drawn = seg(at, 0.1, 0.8, ease);
-    q.ring.setAttribute('stroke-dashoffset', (1 - drawn) * 100);
-    q.ring.style.visibility = drawn > 0.01 ? 'visible' : 'hidden';
+    attr(q.ring, 'stroke-dashoffset', (1 - drawn) * 100);
+    put(q.ring, 'visibility', drawn > 0.01 ? 'visible' : 'hidden');
   }, { view: true });
   return (
     <section class="finale seam peri" id="get" ref={ref} data-tone="light" data-solid="peri">
