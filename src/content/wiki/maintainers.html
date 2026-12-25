@@ -259,7 +259,7 @@ README.md</pre></div>
 <span class="p">$ </span>./build-zeroone.sh                               <span class="c"># test build: UNOFFICIAL, user</span>
 <span class="p">$ </span>./build-zeroone.sh userdebug                     <span class="c"># debug build: UNOFFICIAL, userdebug</span>
 <span class="p">$ </span>ZEROONE_BUILD_TYPE=Official ./build-zeroone.sh   <span class="c"># release build: OFFICIAL, user</span></pre></div>
-<p>The script checks the machine, runs <code>repo init</code> on <code>zero-17</code>, installs your manifest as <code>.repo/local_manifests/zeroone-device.xml</code>, syncs (three tries), copies <code>keys/</code> to <code>vendor/lineage-priv/keys</code>, runs <code>lunch lineage_&lt;codename&gt;-&lt;release&gt;-&lt;variant&gt;</code> and <code>m zeroone</code>, then checks the result: <code>release-keys</code>, the OTA certificate is your device's, and the build type matches. It stops with a clear message at the first problem.</p>
+<p>The script checks the machine, runs <code>repo init</code> on <code>zero-17-q2</code>, installs your manifest as <code>.repo/local_manifests/zeroone-device.xml</code>, syncs (three tries), copies <code>keys/</code> to <code>vendor/lineage-priv/keys</code>, runs <code>lunch lineage_&lt;codename&gt;-&lt;release&gt;-&lt;variant&gt;</code> and <code>m zeroone</code>, then checks the result: <code>release-keys</code>, the OTA certificate is your device's, and the build type matches. It stops with a clear message at the first problem.</p>
 <table>
   <thead><tr><th>Variable</th><th>Effect</th></tr></thead>
   <tbody>
