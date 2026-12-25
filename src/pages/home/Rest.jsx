@@ -117,7 +117,7 @@ export function Updates() {
 /* ---------- choose a phone ---------- */
 const BUILDERS = [
   ['Build from source', 'Set up Linux, sync the code, build a ZIP.', '/wiki/build/'],
-  ['Bring up a device', 'Start from a working LineageOS 24.0 tree.', '/wiki/device-bringup/'],
+  ['Bring up a device', 'Start from a working LineageOS 24.2 tree.', '/wiki/device-bringup/'],
   ['Become a maintainer', 'Ship official builds for a phone you own.', '/wiki/maintainers/'],
   ['Send a change', 'Branches, commit style and pull requests.', '/wiki/contributing/'],
 ];

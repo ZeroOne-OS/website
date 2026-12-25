@@ -16,14 +16,15 @@ const WAYS = [
 ];
 
 const BRANCHES = [
-  ['zero-17', 'The ROM: the manifest, frameworks, apps, vendor/lineage and the other forks'],
+  ['zero-17-q2', 'The ROM: the manifest, frameworks, apps, vendor/lineage and the other forks'],
+  ['zero-17', 'ROM repositories without a zero-17-q2 branch, such as ZeroOneHub and Cloax'],
   ['<codename>-17', 'One phone: its device tree, vendor files and usually its kernel. For example garnet-17 or onyx-17'],
   ['<soc>-17', 'Code shared by phones with the same chip, such as the audio HAL. For example sm8735-17'],
 ];
 
 const STEPS = [
   ['Fork the repository on GitHub', <>The repo name is the project's <code>name</code> in the <a href={link('/wiki/repositories/')}>manifest</a>, without the <code>ZeroOne-OS/</code> part. <code>frameworks/base</code> is <code>android_frameworks_base</code>.</>],
-  ['Branch from the manifest revision', <>Inside your synced tree, <code>m/zero-17</code> is repo's name for the revision the manifest pins. Start your branch there.</>],
+  ['Branch from the manifest revision', <>Inside your synced tree, <code>m/zero-17-q2</code> is repo's name for the revision the manifest pins. Start your branch there.</>],
   ['Build and test on a real device', <>Build with <code>m zeroone</code>, flash it, and use the feature you touched. Note the device and build: it goes in the pull request.</>],
   ['Push to your fork and open a pull request', <>Open it against the working branch from the table above. Use the <a href="#checklist">checklist</a> in the description.</>],
 ];
@@ -38,7 +39,7 @@ const RULES = [
 ];
 
 const CHECKLIST = [
-  <>It targets the repository’s working branch, such as <code>zero-17</code>.</>,
+  <>It targets the repository’s working branch, such as <code>zero-17-q2</code>.</>,
   'Each commit is one logical change, and its message says why.',
   'Ported commits keep their original author, and your changes are noted.',
   'It was built and tested on a real device. The description says which device and build.',
@@ -74,7 +75,7 @@ export function Page() {
           </tbody>
         </table>
       </div>
-      <p>The number is the Android version. The default branch on GitHub is always the working one: some kernel repositories use the kernel version instead, such as <code>6.12.y</code>.</p>
+      <p>The number is the Android version, and <code>q2</code> is its second quarterly release (QPR2). The default branch on GitHub is always the working one: some kernel repositories use the kernel version instead, such as <code>6.12.y</code>.</p>
 
       <H2 id="workflow">From fork to pull request</H2>
       <ol class="timeline">
@@ -84,12 +85,12 @@ export function Page() {
       </ol>
       <Code title="Terminal">{`
 $ cd ~/zeroone/frameworks/base
-$ git checkout -b my-fix m/zero-17
+$ git checkout -b my-fix m/zero-17-q2
 # edit, build, test on a device
 $ git commit
 $ git push https://github.com/<you>/android_frameworks_base my-fix
 `}</Code>
-      <Note info><p><strong>Keep your branch up to date</strong> with <code>repo sync</code> and <code>git rebase m/zero-17</code>, not merge commits. Push fixes from review to the same branch: the pull request updates itself.</p></Note>
+      <Note info><p><strong>Keep your branch up to date</strong> with <code>repo sync</code> and <code>git rebase m/zero-17-q2</code>, not merge commits. Push fixes from review to the same branch: the pull request updates itself.</p></Note>
 
       <H2 id="commits">Commit messages</H2>
       <p>ZeroOne follows the AOSP and LineageOS style. Each part of the message has a job:</p>

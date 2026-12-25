@@ -45,7 +45,7 @@ group: Develop
   <tbody>
     <tr><td>Your device (device tree, vendor blobs, device firmware)</td><td><code>&lt;codename&gt;-17</code></td><td><code>onyx-17</code>, <code>garnet-17</code></td></tr>
     <tr><td>Shared by every device on a SoC (kernel, kernel modules, audio HAL forks)</td><td><code>&lt;soc&gt;-17</code></td><td><code>sm8735-17</code></td></tr>
-    <tr><td>The ROM (frameworks, apps, <code>vendor/lineage</code>, ...)</td><td><code>zero-17</code></td><td>owner only: send pull requests</td></tr>
+    <tr><td>The ROM (frameworks, apps, <code>vendor/lineage</code>, ...)</td><td><code>zero-17-q2</code></td><td>owner only: send pull requests</td></tr>
   </tbody>
 </table>
 <ul>
@@ -56,7 +56,7 @@ group: Develop
 </ul>
 
 <h2 id="device-tree">3. The ZeroOne apps in your device tree</h2>
-<p>A LineageOS 24.0 device tree builds ZeroOne as it is (<a href="/wiki/device-bringup/">Bring up a device</a>): <code>common_full_phone.mk</code> pulls in <code>vendor/lineage/config/zeroone.mk</code>. These are the parts that need your device tree.</p>
+<p>A LineageOS 24.2 device tree builds ZeroOne as it is (<a href="/wiki/device-bringup/">Bring up a device</a>): <code>common_full_phone.mk</code> pulls in <code>vendor/lineage/config/zeroone.mk</code>. These are the parts that need your device tree.</p>
 
 <h3 id="zerolauncher">Zero Launcher: nothing to do</h3>
 <p><code>packages/apps/Launcher3</code> is Zero Launcher, and <code>zeroone.mk</code> installs it on every device. The device tree adds nothing. Don't add another launcher: Zero Launcher replaces Launcher3, Pixel Launcher and <code>Home</code>.</p>
@@ -107,7 +107,7 @@ PRODUCT_COPY_FILES += \
     <tr><td><code>disabled_features</code></td><td>Optional array of feature keys to force-disable and hide even if their sysfs node, HAL or companion app exists</td><td>Everything runs on auto-detection</td></tr>
   </tbody>
 </table>
-<p>The POCO F7's file is below. Start from it and replace or delete every value: never keep a number you have not checked on your device. The full schema, with every field explained, is <a href="https://github.com/ZeroOne-OS/android_packages_apps_ZeroEngine/blob/zero-17/docs/device-config.md"><code>docs/device-config.md</code></a> in ZeroEngine.</p>
+<p>The POCO F7's file is below. Start from it and replace or delete every value: never keep a number you have not checked on your device. The full schema, with every field explained, is <a href="https://github.com/ZeroOne-OS/android_packages_apps_ZeroEngine/blob/zero-17-q2/docs/device-config.md"><code>docs/device-config.md</code></a> in ZeroEngine.</p>
 <div class="code" data-title="configs/zeroengine/device.json (POCO F7)"><pre>{
   "version": 1,
   "device": "onyx",
@@ -193,12 +193,12 @@ PRODUCT_COPY_FILES += \
 
 <p>Check your device with SELinux enforcing: open every ZeroEngine page, then <code>adb logcat -b events | grep avc</code> (or <code>adb shell dmesg | grep avc</code>) must show no denial for <code>system_app</code> on a node ZeroEngine uses. Fix a denial with a rule in your tree, never with permissive or a broad rule such as <code>sysfs:file rw_file_perms</code>.</p>
 
-<h3 id="dolby">Dolby Atmos (LunarisDolby)</h3>
-<p>LunarisDolby is the Dolby Atmos app. It only controls the Dolby effect your vendor already ships, so add it <strong>only if your vendor blobs have Dolby (DAX)</strong>:</p>
+<h3 id="dolby">Dolby Atmos (ZeroDolby)</h3>
+<p>ZeroDolby is the Dolby Atmos app. It only controls the Dolby effect your vendor already ships, so add it <strong>only if your vendor blobs have Dolby (DAX)</strong>:</p>
 <div class="code" data-title="device.mk"><pre><span class="c"># Dolby Atmos (needs the vendor's Dolby effect and service)</span>
 PRODUCT_PACKAGES += \
-    LunarisDolby</pre></div>
-<p>It replaces MusicFX and AudioFX. On a device without Dolby, leave it out and keep the default equalizer. If your vendor's Dolby HAL lacks stereo widening or volume leveler, override <code>dolby_stereo_widening_supported</code> or <code>dolby_volume_leveler_supported</code> to <code>false</code> in a device RRO overlay for <code>LunarisDolby</code>.</p>
+    ZeroDolby</pre></div>
+<p>It replaces MusicFX and AudioFX. On a device without Dolby, leave it out and keep the default equalizer. If your vendor's Dolby HAL lacks stereo widening or volume leveler, override <code>dolby_stereo_widening_supported</code> or <code>dolby_volume_leveler_supported</code> to <code>false</code> in a device RRO overlay for <code>ZeroDolby</code>.</p>
 
 <h3 id="overlays">Device overlays &amp; opt-in flags</h3>
 <p>Two settings are easy to miss because the build succeeds without them, leaving silent issues on the phone. Both can be set either as a flag in <code>lineage_&lt;device&gt;.mk</code> (above <code>common_full_phone.mk</code>) or via a device RRO overlay:</p>
@@ -301,7 +301,7 @@ README.md</pre></div>
   <tbody>
     <tr><td>Only your device needs it</td><td>Your device repos, pushed to <code>&lt;codename&gt;-17</code>.</td></tr>
     <tr><td>Every device on your SoC needs it</td><td>The SoC repo (<code>&lt;soc&gt;-17</code>), as a pull request if another device shares it.</td></tr>
-    <tr><td>A fix or feature in the ROM itself (frameworks, apps, <code>vendor/lineage</code>, ZeroEngine)</td><td>A pull request to that repo's <code>zero-17</code>: see <a href="/wiki/contributing/">Contributing</a>.</td></tr>
+    <tr><td>A fix or feature in the ROM itself (frameworks, apps, <code>vendor/lineage</code>, ZeroEngine)</td><td>A pull request to that repo's <code>zero-17-q2</code>, or <code>zero-17</code> if it has no <code>zero-17-q2</code>: see <a href="/wiki/contributing/">Contributing</a>.</td></tr>
     <tr><td>Your device needs shared code to behave differently</td><td>Gate it in the shared repo behind a property or build flag that keeps the old behavior by default, and turn it on from your device tree (<a href="/wiki/device-bringup/#changing-shared-code">how</a>).</td></tr>
     <tr><td>A change in <code>build-zeroone.sh</code> or <code>upload-zeroone.sh</code></td><td>Ask in the maintainers group. It comes back with the next update of your private repo.</td></tr>
   </tbody>

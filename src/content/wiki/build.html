@@ -12,7 +12,7 @@ group: Build
 
 <div class="note info">
   <p><strong>The short version</strong>, if you have built Android before:</p>
-  <p><code>repo init -u https://github.com/ZeroOne-OS/android -b zero-17 --git-lfs</code>, <code>repo sync</code>, add your device in <code>.repo/local_manifests/</code>, then <code>source build/envsetup.sh &amp;&amp; lunch lineage_&lt;device&gt;-cp2a-userdebug &amp;&amp; m zeroone</code>.</p>
+  <p><code>repo init -u https://github.com/ZeroOne-OS/android -b zero-17-q2 --git-lfs</code>, <code>repo sync</code>, add your device in <code>.repo/local_manifests/</code>, then <code>source build/envsetup.sh &amp;&amp; lunch lineage_&lt;device&gt;-cp4a-userdebug &amp;&amp; m zeroone</code>.</p>
 </div>
 
 <h2 id="requirements">1. What you need</h2>
@@ -61,7 +61,7 @@ group: Build
 <h2 id="source">3. Download the source</h2>
 <p>Choose a directory on a drive with enough free space. Run the source setup commands from that directory.</p>
 <div class="code" data-title="Terminal"><pre><span class="p">$ </span>mkdir -p ~/zeroone &amp;&amp; cd ~/zeroone
-<span class="p">$ </span>repo init -u https://github.com/ZeroOne-OS/android -b zero-17 --git-lfs
+<span class="p">$ </span>repo init -u https://github.com/ZeroOne-OS/android -b zero-17-q2 --git-lfs
 <span class="p">$ </span>repo sync -c -j$(nproc --all) --force-sync --no-tags --no-clone-bundle</pre></div>
 <p>What the flags do:</p>
 <ul>
@@ -72,7 +72,7 @@ group: Build
 <p>The first sync takes from one to several hours. If it stops with network errors, run the same <code>repo sync</code> command again: it continues where it left off. Use <code>-j4</code> if GitHub starts refusing connections.</p>
 
 <h2 id="device">4. Add your device</h2>
-<p>The ZeroOne manifest has the whole OS but no device. A device needs three things: a <strong>device tree</strong>, a <strong>kernel</strong> and the <strong>vendor blobs</strong>. Any working <strong>LineageOS 24.0</strong> device tree works, because ZeroOne keeps LineageOS's <code>lineage_&lt;device&gt;</code> product names.</p>
+<p>The ZeroOne manifest has the whole OS but no device. A device needs three things: a <strong>device tree</strong>, a <strong>kernel</strong> and the <strong>vendor blobs</strong>. Start from a <strong>LineageOS 24.2</strong> device tree: ZeroOne keeps LineageOS's <code>lineage_&lt;device&gt;</code> product names. A tree made for 24.0 may need changes for Android 17 QPR2.</p>
 
 <h3 id="lineage-device">If your device is official on LineageOS</h3>
 <p><code>breakfast</code> fetches the device tree and kernel from LineageOS's GitHub:</p>
@@ -86,9 +86,9 @@ group: Build
 &lt;manifest&gt;
   &lt;remote name="gh" fetch="https://github.com/" /&gt;
 
-  &lt;project path="device/vendor/mydevice" name="you/android_device_vendor_mydevice" remote="gh" revision="lineage-24.0" /&gt;
-  &lt;project path="kernel/vendor/mydevice" name="you/android_kernel_vendor_mydevice" remote="gh" revision="lineage-24.0" /&gt;
-  &lt;project path="vendor/vendor/mydevice" name="you/proprietary_vendor_vendor_mydevice" remote="gh" revision="lineage-24.0" /&gt;
+  &lt;project path="device/vendor/mydevice" name="you/android_device_vendor_mydevice" remote="gh" revision="lineage-24.2" /&gt;
+  &lt;project path="kernel/vendor/mydevice" name="you/android_kernel_vendor_mydevice" remote="gh" revision="lineage-24.2" /&gt;
+  &lt;project path="vendor/vendor/mydevice" name="you/proprietary_vendor_vendor_mydevice" remote="gh" revision="lineage-24.2" /&gt;
 
   &lt;!-- Replace a repo from the main manifest with your own fork --&gt;
   &lt;!-- &lt;remove-project name="LineageOS/android_hardware_qcom_audio" /&gt; --&gt;
@@ -99,14 +99,14 @@ group: Build
 
 <h2 id="build">5. Build</h2>
 <div class="code" data-title="Terminal"><pre><span class="p">$ </span>source build/envsetup.sh
-<span class="p">$ </span>lunch lineage_&lt;device&gt;-cp2a-userdebug
+<span class="p">$ </span>lunch lineage_&lt;device&gt;-cp4a-userdebug
 <span class="p">$ </span>m zeroone</pre></div>
 <p>What each step does:</p>
 <ul>
   <li><code>source build/envsetup.sh</code> adds the build commands (<code>lunch</code>, <code>m</code>, <code>croot</code>, …) to your shell. Run it in every new terminal.</li>
   <li><code>lunch</code> picks the product. The name is <code>lineage_&lt;device&gt;-&lt;release&gt;-&lt;variant&gt;</code>:
     <ul>
-      <li><strong>release</strong> is <code>cp2a</code>, the Android 17 release config. It is kept in <code>vendor/lineage/vars/aosp_target_release</code>, so you can read it with <code>sed -n 's/^aosp_target_release=//p' vendor/lineage/vars/aosp_target_release</code> if it changes.</li>
+      <li><strong>release</strong> is <code>cp4a</code>, the Android 17 QPR2 release config. It is kept in <code>vendor/lineage/vars/aosp_target_release</code>, so you can read it with <code>sed -n 's/^aosp_target_release=//p' vendor/lineage/vars/aosp_target_release</code> if it changes.</li>
       <li><strong>variant</strong> is <code>userdebug</code> (recommended: root shell through adb, debuggable), <code>user</code> (like a retail phone), or <code>eng</code> (development only).</li>
     </ul>
   </li>
@@ -140,7 +140,7 @@ group: Build
 <div class="code" data-title="Update and rebuild"><pre><span class="p">$ </span>cd ~/zeroone
 <span class="p">$ </span>repo sync -c -j$(nproc --all) --force-sync --no-tags --no-clone-bundle
 <span class="p">$ </span>source build/envsetup.sh
-<span class="p">$ </span>lunch lineage_&lt;device&gt;-cp2a-userdebug
+<span class="p">$ </span>lunch lineage_&lt;device&gt;-cp4a-userdebug
 <span class="p">$ </span>m installclean   <span class="c"># removes old images, keeps compiled objects</span>
 <span class="p">$ </span>m zeroone</pre></div>
 <p><code>m installclean</code> is cheap and avoids stale files in the images. Use a full clean (<code>m clean</code>, which deletes all of <code>out/</code>) only after big upstream changes or when the build is in a strange state.</p>

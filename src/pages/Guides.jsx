@@ -15,7 +15,7 @@ const BUILD = [
   [I.Code, 'Build from source', 'Set up Linux, sync the source and build the ZIP.', '/wiki/build/'],
   [I.Warning, 'Fix a failed build', 'Common sync, memory, lunch and boot problems.', '/wiki/troubleshooting/'],
   [I.Shield, 'Sign your builds', 'Release keys, and why test keys are not for daily use.', '/wiki/signing/'],
-  [I.Smartphone, 'Bring up a device', 'Start from a working LineageOS 24.0 device tree.', '/wiki/device-bringup/'],
+  [I.Smartphone, 'Bring up a device', 'Start from a working LineageOS 24.2 device tree.', '/wiki/device-bringup/'],
 ];
 const SHIP = [
   [I.Heart, 'Maintain a device', 'Apply, set up your repositories and ship official builds.', '/wiki/maintainers/'],
@@ -25,9 +25,9 @@ const SHIP = [
 ];
 const FACTS = [
   ['Android version', <>17. Builds are told apart by date.</>],
-  ['Base', <>LineageOS 24.0 (<code>lineage-24.0</code>)</>],
-  ['Manifest', <><code>github.com/ZeroOne-OS/android</code>, branch <code>zero-17</code></>],
-  ['Build target', <><code>lineage_&lt;device&gt;-cp2a-&lt;variant&gt;</code>, built with <code>m zeroone</code></>],
+  ['Base', <>Android 17 QPR2, LineageOS 24.2 (<code>lineage-24.2</code>)</>],
+  ['Manifest', <><code>github.com/ZeroOne-OS/android</code>, branch <code>zero-17-q2</code></>],
+  ['Build target', <><code>lineage_&lt;device&gt;-cp4a-&lt;variant&gt;</code>, built with <code>m zeroone</code></>],
   ['Output', <code>ZeroOne-v17-&lt;date&gt;-&lt;device&gt;-&lt;type&gt;.zip</code>],
   ['Device property', <code>ro.zeroone.device</code>],
 ];

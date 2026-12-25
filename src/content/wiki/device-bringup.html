@@ -1,18 +1,18 @@
 <!--
 title: Bring up a device
-description: How to build ZeroOne OS for a new device from a LineageOS 24.0 device tree: product makefile, build flags, Updater overlay and a bring-up checklist.
+description: How to build ZeroOne OS for a new device from a LineageOS 24.2 device tree: product makefile, build flags, Updater overlay and a bring-up checklist.
 layout: wiki
 nav: wiki
 order: 60
 group: Develop
 -->
 <h1>Bring up a device</h1>
-<p class="lede">Start with a LineageOS 24.0 device tree that already boots. This guide covers the product configuration, device options, and Updater setup for ZeroOne.</p>
+<p class="lede">Start with a LineageOS 24.2 device tree that already boots. A tree made for 24.0 may need changes for Android 17 QPR2. This guide covers the product configuration, device options, and Updater setup for ZeroOne.</p>
 
 <h2 id="how-it-fits">How ZeroOne uses the device tree</h2>
 <p>LineageOS device trees inherit <code>vendor/lineage/config/common_full_phone.mk</code>. In ZeroOne, that file pulls in <code>vendor/lineage/config/zeroone.mk</code>, which adds the ZeroOne apps, Google apps, boot animations and version properties. Keep the existing LineageOS product name in the makefile:</p>
 <ul>
-  <li>The product stays <code>lineage_&lt;device&gt;</code>, and <code>lunch lineage_&lt;device&gt;-cp2a-userdebug</code> works as is.</li>
+  <li>The product stays <code>lineage_&lt;device&gt;</code>, and <code>lunch lineage_&lt;device&gt;-cp4a-userdebug</code> works as is.</li>
   <li>The device's <code>AndroidProducts.mk</code> needs no change.</li>
   <li><code>ro.zeroone.device</code> is set to the device codename. The Updater uses it to find the device's OTA feed.</li>
 </ul>

@@ -120,7 +120,7 @@ function Download() {
           <Code title="PC terminal">{'$ adb shell getprop ro.product.device'}</Code>
         </Block>
         <Block title="Your phone isn’t here?"><div class="ways2">
-          <div><h3>Start a port</h3><p>With a working LineageOS 24.0 device tree, you can bring ZeroOne to it yourself.</p><a class="more" href={link('/wiki/device-bringup/')}>Bring up a device <I.Arrow size={18} /></a></div>
+          <div><h3>Start a port</h3><p>With a working LineageOS 24.2 device tree, you can bring ZeroOne to it yourself.</p><a class="more" href={link('/wiki/device-bringup/')}>Bring up a device <I.Arrow size={18} /></a></div>
           <div><h3>Publish your builds</h3><p>Already have it running? Apply as a maintainer, and your builds are listed here and reach phones over the air.</p><a class="more" href={link('/wiki/maintainers/')}>Become a maintainer <I.Arrow size={18} /></a></div>
         </div></Block>
       </div>
