@@ -53,7 +53,8 @@ scripts/prerender.js       writes dist/<route>/index.html, 404.html, sitemap.xml
 
 There is no device list to edit here. A device appears once
 [ZeroOne-OS/OTA](https://github.com/ZeroOne-OS/OTA) has it in `info/device-info.json`, with its
-`<codename>.json` and `changelog/<codename>.md`. The download page, the release notes and the
+`<codename>.json` and `changelog/<codename>.md`. What changed on every phone is read from
+`changelog/source.md`. The download page, the release notes and the
 install guide are made from those files, and from `SHA256SUMS` in the release folder: the
 partition images listed there become the fastboot commands. Add the chipset, and the firmware if
 the ROM zip carries it, in `src/devices.js`.

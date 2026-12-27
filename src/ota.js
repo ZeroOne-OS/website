@@ -62,6 +62,22 @@ export function parseChangelog(md = '', limit = Infinity) {
   return out.map((r) => ({ ...r, groups: r.groups.filter((g) => g.items.length) })).filter((r) => r.groups.length);
 }
 
+/**
+ * The notes of a phone together with the ones for every phone (changelog/source.md). A phone can
+ * get a build later than the source changed, so those go with its first notes from that day on.
+ */
+export function withSource(device = [], source = []) {
+  const out = device.map((r) => ({ ...r, groups: [...r.groups] }));
+  // Oldest first: every one goes in front, so the newest ends up on top
+  for (const s of [...source].reverse()) {
+    const groups = s.groups.map((g) => ({ ...g, source: true }));
+    const to = out.filter((r) => r.date >= s.date).at(-1);
+    if (to) to.groups.unshift(...groups);
+    else out.unshift({ ...s, groups });
+  }
+  return out;
+}
+
 /** Split the notes around a build: what it contains, and what is written for the next one. */
 export function notesFor(changelog = [], build) {
   const tag = tagOf(build?.filename);

@@ -2,7 +2,7 @@
 // Runs before every build. If the feed can't be read, the committed snapshot stays in place.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { folderOf, latestBuild, parseChangelog, parseSums } from '../src/ota.js';
+import { folderOf, latestBuild, parseChangelog, parseSums, withSource } from '../src/ota.js';
 
 const RAW = 'https://raw.githubusercontent.com/ZeroOne-OS/OTA/zero-17';
 const file = fileURLToPath(new URL('../src/data/ota.json', import.meta.url));
@@ -17,10 +17,11 @@ async function get(url, optional = false) {
 try {
   const before = new Map(JSON.parse(readFileSync(file, 'utf8')).devices.map((d) => [d.codename, d]));
   const info = JSON.parse(await get(`${RAW}/info/device-info.json`));
+  const source = parseChangelog(await get(`${RAW}/changelog/source.md`, true));
   const devices = await Promise.all(Object.entries(info).map(async ([codename, meta]) => {
     const feed = await get(`${RAW}/${codename}.json`, true);
     const build = feed ? latestBuild(JSON.parse(feed)) : null;
-    const changelog = parseChangelog(await get(`${RAW}/changelog/${codename}.md`, true), 3);
+    const changelog = withSource(parseChangelog(await get(`${RAW}/changelog/${codename}.md`, true)), source).slice(0, 3);
     let files = [];
     if (build) {
       // A mirror that is down must not empty the page: keep the file list we had.

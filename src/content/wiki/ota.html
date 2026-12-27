@@ -17,7 +17,8 @@ group: Develop
   <tbody>
     <tr><td><code>&lt;device&gt;.json</code></td><td>Updater: the list of builds (<code>updater_server_url</code>)</td></tr>
     <tr><td><code>info/device-info.json</code></td><td>Updater: device name and maintainer (<code>device_info_url</code>)</td></tr>
-    <tr><td><code>changelog/&lt;device&gt;.md</code></td><td>ZeroOne Hub → Changelog</td></tr>
+    <tr><td><code>changelog/source.md</code></td><td>ZeroOne Hub → Changelog: what changed on every phone</td></tr>
+    <tr><td><code>changelog/&lt;device&gt;.md</code></td><td>ZeroOne Hub → Changelog: what only concerns this phone</td></tr>
   </tbody>
 </table>
 
@@ -79,6 +80,7 @@ EOF</pre></div>
 <p>Add the device here and it also shows up on <a href="/download/">this site</a>: the download page, the release notes and the install guide are made from these files. For exact install commands, upload the partition images as <code>&lt;partition&gt;-&lt;date&gt;.img</code> and a <code>SHA256SUMS</code> file next to the ZIP. The release script does that for you.</p>
 
 <h2 id="changelog">changelog/&lt;device&gt;.md</h2>
+<p>Only what concerns this phone: kernel, firmware, audio, camera and so on. What changed on every phone is in <code>changelog/source.md</code>, which ZeroOne OS looks after; this site shows both together.</p>
 <p>Newest build first. Each build is a <code>## YYYY-MM-DD</code> heading followed by <code>- </code> lines. A <code>### </code> line groups them, and a group called <code>Known Issues</code> is shown first on this site. Start a line with a short bold title: people scan those first.</p>
 <div class="code" data-title="changelog/mydevice.md"><pre>## 2026-12-09
 

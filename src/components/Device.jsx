@@ -57,12 +57,24 @@ export function Inline({ text }) {
   });
 }
 
-/** One release, as groups that open and close. `open`: "all", "first" or "none". */
+/**
+ * One release, as groups that open and close: first what changed on every phone, then what only
+ * concerns this one. `open`: "all", "first" or "none".
+ */
 export function Release({ release, open = 'first' }) {
-  return release.groups.map((g, i) => (
-    <details key={g.title} class="notes" open={open === 'all' || (open === 'first' && i === 0)}>
-      <summary><h3>{g.title}</h3><small>{g.items.length}</small></summary>
-      <ul>{g.items.map((it, k) => <li key={k}>{it.title && <b><Inline text={it.title} /></b>} <Inline text={it.text} /></li>)}</ul>
-    </details>
+  const parts = [
+    ['Every phone', release.groups.filter((g) => g.source)],
+    ['This phone', release.groups.filter((g) => !g.source)],
+  ].filter(([, groups]) => groups.length);
+  return parts.map(([name, groups], n) => (
+    <div key={name}>
+      {(parts.length > 1 || groups[0].source) && <p class="state">{name}</p>}
+      {groups.map((g, i) => (
+        <details key={g.title} class="notes" open={open === 'all' || (open === 'first' && n + i === 0)}>
+          <summary><h3>{g.title}</h3><small>{g.items.length}</small></summary>
+          <ul>{g.items.map((it, k) => <li key={k}>{it.title && <b><Inline text={it.title} /></b>} <Inline text={it.text} /></li>)}</ul>
+        </details>
+      ))}
+    </div>
   ));
 }

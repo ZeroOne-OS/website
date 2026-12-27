@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { OTA_RAW } from './site.js';
 import { DEVICE_EXTRA } from './devices.js';
-import { latestBuild, parseChangelog } from './ota.js';
+import { latestBuild, parseChangelog, withSource } from './ota.js';
 import { commandsOf, copy } from './components/Code.jsx';
 import snapshot from './data/ota.json';
 
@@ -56,9 +56,11 @@ export function useChangelog(device) {
   useEffect(() => {
     if (!code || store.full[code]) return undefined;
     let on = true;
-    fetch(`${OTA_RAW}/changelog/${code}.md`, { cache: 'no-cache' })
+    const notes = (name) => fetch(`${OTA_RAW}/changelog/${name}.md`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.text() : ''))
-      .then((md) => { const c = parseChangelog(md); if (c.length) { store.full[code] = c; if (on) tick({}); } })
+      .then((md) => parseChangelog(md));
+    Promise.all([notes(code), notes('source')])
+      .then(([own, source]) => { const c = withSource(own, source); if (c.length) { store.full[code] = c; if (on) tick({}); } })
       .catch(() => {});
     return () => { on = false; };
   }, [code]);
