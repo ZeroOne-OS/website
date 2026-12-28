@@ -58,7 +58,7 @@ export function Page() {
         <Block title="Get in touch">
           <ul class="team">
             <li><b>Community and news</b><span>Questions, help and announcements</span><a href={TELEGRAM}>Telegram group</a></li>
-            <li><b>Bug reports</b><span><a href={link('/wiki/bug-reports/')}>How to write a good one</a></span><a href="https://bugs.fakhrads.dev">bugs.fakhrads.dev</a></li>
+            <li><b>Bug reports</b><span><a href={link('/wiki/bug-reports/')}>How to write a good one</a></span><a href={TELEGRAM}>Telegram group</a></li>
             <li><b>Source code</b><span>Every public repository</span><a href={GITHUB}>github.com/ZeroOne-OS</a></li>
           </ul>
         </Block>

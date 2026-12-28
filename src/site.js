@@ -6,7 +6,7 @@ export const REPO_URL = (import.meta.env.VITE_REPO_URL || 'https://github.com/Ze
 export const GITHUB = 'https://github.com/ZeroOne-OS';
 export const OTA_REPO = 'https://github.com/ZeroOne-OS/OTA';
 export const OTA_RAW = 'https://raw.githubusercontent.com/ZeroOne-OS/OTA/zero-17';
-export const TELEGRAM = 'https://t.me/onlydev_group';
+export const TELEGRAM = 'https://t.me/zerooneos_chats';
 export const SPONSOR = 'https://github.com/sponsors/fakhrads';
 
 /** Turn a site path ("/wiki/build/") into a link under the active base path. */
