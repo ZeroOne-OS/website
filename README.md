@@ -31,7 +31,7 @@ src/
 ├── site.js                base path, link() helper, external URLs
 ├── ota.js                 reads the OTA feed formats: builds, checksums, release notes, install plan
 ├── hooks.js               live devices and notes, the picked phone, copy buttons for HTML pages
-├── devices.js             optional extras per device (chipset, firmware in the ROM)
+├── devices.js             brands and series, optional extras per device (chipset, firmware in the ROM)
 ├── data/ota.json          snapshot of the OTA feed, refreshed by every build
 ├── features.js            every feature, for the home page, /features/ and the search
 ├── scroll.js              scroll engine: the wheel glide and the home page scenes
@@ -58,6 +58,10 @@ There is no device list to edit here. A device appears once
 install guide are made from those files, and from `SHA256SUMS` in the release folder: the
 partition images listed there become the fastboot commands. Add the chipset, and the firmware if
 the ROM zip carries it, in `src/devices.js`.
+
+The download page starts with a search field and the brands. Each brand with phones has its own page
+(`/download/xiaomi/`) with the phones by series. Brand and series come from the device name in the feed,
+matched against `BRANDS` in `src/devices.js`; names split by ` / ` are listed separately.
 
 The site rebuilds every six hours, and pages also read the live feed in the browser.
 

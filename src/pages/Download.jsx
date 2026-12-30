@@ -1,7 +1,8 @@
 import { useEffect } from 'preact/hooks';
 import { link } from '../site.js';
 import { DEVICES, useFleet, useChangelog, selectDevice } from '../hooks.js';
-import { DeviceCards, Inline, Release } from '../components/Device.jsx';
+import { BrandCards, BUILT_BRANDS, brandUrl, DeviceCards, Inline, PhoneCards, Release } from '../components/Device.jsx';
+import { brandsOf, namesOf } from '../devices.js';
 import { Code, CopyButton } from '../components/Code.jsx';
 import { fileSize, installPlan, longDate, notesFor, tagOf } from '../ota.js';
 import { Block } from '../components/Block.jsx';
@@ -19,8 +20,11 @@ const FileRow = ({ name, what, sha, folder }) => (
   </li>
 );
 
+const Crumbs = ({ children }) => <nav class="crumbs" aria-label="Breadcrumb"><a href={link('/download/')}>All phones</a><span>{children}</span></nav>;
+
 function DevicePage({ device }) {
   const { build } = device;
+  const [{ id, brand }] = namesOf(device);
   const plan = installPlan(device);
   const { current, next, known } = notesFor(useChangelog(device), build);
   const guide = `/wiki/install/?device=${device.codename}`;
@@ -32,7 +36,7 @@ function DevicePage({ device }) {
       <section class="page tint">
         <div class="wrap get">
           <div>
-            <a class="back" href={link('/download/')}>All phones</a>
+            <Crumbs><a href={brandUrl(id)}>{brand}</a></Crumbs>
             <h1>{device.name}</h1>
             <p class="lede">Codename <code>{device.codename}</code>{device.chipset && `, ${device.chipset}`}. Maintained by @{device.maintainer}.</p>
             <p>{device.firmware ? `Google apps and ${device.firmware} firmware are inside the ROM.` : 'Google apps are inside the ROM. Phone firmware is not.'}</p>
@@ -100,25 +104,56 @@ function DeviceDownload({ codename }) {
   return <DevicePage device={devices.find((d) => d.codename === codename)} />;
 }
 
-/** /download/, and /download/?device=x for phones added after the site was built. */
+/** Every phone of a brand, by series. */
+const BrandPage = ({ brand }) => (
+  <>
+    <section class="page tint slim">
+      <div class="wrap">
+        <Crumbs><b aria-current="page">{brand.name}</b></Crumbs>
+        <h1>{brand.name}</h1>
+        <p class="lede">Pick the exact model. A build for another phone can stop yours from starting.</p>
+      </div>
+    </section>
+    <div class="wrap stack">
+      {brand.series.map((s) => <Block key={s.name} title={s.name}><PhoneCards phones={s.phones} heading="h3" /></Block>)}
+      <NotSure />
+    </div>
+  </>
+);
+
+/** /download/<brand>/ */
+function BrandDownload({ id }) {
+  const { devices } = useFleet();
+  const has = (b) => b.id === id && b.count;
+  return <BrandPage brand={brandsOf(devices).find(has) || BUILT_BRANDS.find(has)} />;
+}
+
+const NotSure = () => (
+  <Block title="Not sure which phone you have?">
+    <p>Compare the codename, because phones with similar names can be different inside. Turn on USB debugging and run this on a PC:</p>
+    <Code title="PC terminal">{'$ adb shell getprop ro.product.device'}</Code>
+  </Block>
+);
+
+/** /download/, and /download/?device=x or ?brand=x for what was added after the site was built. */
 function Download() {
-  const { device } = useFleet();
-  const asked = typeof location !== 'undefined' && new URLSearchParams(location.search).get('device');
+  const { device, devices } = useFleet();
+  const query = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+  const asked = query.get('device');
   if (device && asked && device.codename === asked.toLowerCase()) return <DevicePage device={device} />;
+  const late = brandsOf(devices).find((b) => b.count && b.id === query.get('brand') && !BUILT_BRANDS.some((x) => x.id === b.id));
+  if (late) return <BrandPage brand={late} />;
   return (
     <>
       <section class="page tint">
         <div class="wrap">
           <h1>Choose your phone</h1>
-          <p class="lede">Builds are made for one phone only. Installing the wrong one can stop it from starting.</p>
-          <DeviceCards />
+          <p class="lede">Search for it, or start with the brand.</p>
+          <DeviceCards><BrandCards /></DeviceCards>
         </div>
       </section>
       <div class="wrap stack">
-        <Block title="Not sure which phone you have?">
-          <p>Compare the codename, because phones with similar names can be different inside. Turn on USB debugging and run this on a PC:</p>
-          <Code title="PC terminal">{'$ adb shell getprop ro.product.device'}</Code>
-        </Block>
+        <NotSure />
         <Block title="Your phone isn’t here?"><div class="ways2">
           <div><h3>Start a port</h3><p>With a working LineageOS device tree for Android 17 QPR2, you can bring ZeroOne to it yourself.</p><a class="more" href={link('/wiki/device-bringup/')}>Bring up a device <I.Arrow size={18} /></a></div>
           <div><h3>Publish your builds</h3><p>Already have it running? Apply as a maintainer, and your builds are listed here and reach phones over the air.</p><a class="more" href={link('/wiki/maintainers/')}>Become a maintainer <I.Arrow size={18} /></a></div>
@@ -128,10 +163,21 @@ function Download() {
   );
 }
 
-/** One module for the list and for every phone: /download/ and /download/<codename>/. */
-export const Page = ({ codename }) => (codename ? <DeviceDownload codename={codename} /> : <Download />);
+/** One module for the brands, the phones of a brand and every phone. */
+export const Page = ({ codename, brand }) => {
+  if (codename) return <DeviceDownload codename={codename} />;
+  return brand ? <BrandDownload id={brand} /> : <Download />;
+};
 
-export const meta = ({ codename }) => {
+export const meta = ({ codename, brand }) => {
+  const b = BUILT_BRANDS.find((x) => x.id === brand);
+  if (b) {
+    return {
+      title: `Download for ${b.name} phones`,
+      description: `Official ZeroOne OS builds for ${b.name} phones: ${b.series.flatMap((s) => s.phones.map((p) => p.name)).join(', ')}.`,
+      nav: 'download',
+    };
+  }
   const d = DEVICES.find((x) => x.codename === codename);
   return d ? {
     title: `Download for ${d.name}`,
@@ -139,7 +185,7 @@ export const meta = ({ codename }) => {
     nav: 'download',
   } : {
     title: 'Download',
-    description: 'Choose your phone to download the latest official ZeroOne OS build, with its extra files, checksums and known issues.',
+    description: 'Find your phone by name or brand to download the latest official ZeroOne OS build, with its extra files, checksums and known issues.',
     nav: 'download',
   };
 };

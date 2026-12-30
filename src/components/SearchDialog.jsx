@@ -3,6 +3,8 @@ import { link } from '../site.js';
 import { index } from 'virtual:guides/search';
 import { GROUPS } from '../features.js';
 import { useFleet } from '../hooks.js';
+import { namesOf } from '../devices.js';
+import { BUILT_BRANDS } from './Device.jsx';
 import { Search as SearchIcon, Close } from './Icons.jsx';
 
 const FEATURES = GROUPS.flatMap(([id, name, , list]) => list.map(([n, d]) => ({ url: `/features/#${id}`, key: `${id}${n}`, title: n, section: name, text: d.toLowerCase() })));
@@ -41,7 +43,8 @@ export function SearchDialog({ onClose }) {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const all = useMemo(() => [
-    ...devices.map((d) => ({ url: `/download/${d.codename}/`, title: d.name, section: 'Download', boost: 8, text: `${d.codename} ${d.chipset || ''} ${d.maintainer}`.toLowerCase() })),
+    ...devices.map((d) => ({ url: `/download/${d.codename}/`, title: d.name, section: 'Download', boost: 8, text: `${d.codename} ${d.chipset || ''} ${d.maintainer} ${namesOf(d).map((n) => n.brand).join(' ')}`.toLowerCase() })),
+    ...BUILT_BRANDS.map((b) => ({ url: `/download/${b.id}/`, title: `${b.name} phones`, section: 'Download', boost: 9, text: b.series.map((s) => s.name).join(' ').toLowerCase() })),
     ...PAGES, ...index, ...FEATURES,
   ], [devices]);
   const results = useMemo(() => find(all, q), [all, q]);

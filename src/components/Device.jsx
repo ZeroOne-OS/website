@@ -1,6 +1,7 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { link } from '../site.js';
 import { useFleet, selectDevice, DEVICES } from '../hooks.js';
+import { brandsOf, namesOf } from '../devices.js';
 import { fileSize, longDate, tagOf } from '../ota.js';
 import { Arrow, Search } from './Icons.jsx';
 
@@ -8,31 +9,67 @@ import { Arrow, Search } from './Icons.jsx';
 export const deviceUrl = (d) => link(DEVICES.some((x) => x.codename === d.codename)
   ? `/download/${d.codename}/` : `/download/?device=${encodeURIComponent(d.codename)}`);
 
-/** Cards that lead to a device's download page. A search field appears once the list is long. */
-export function DeviceCards({ heading: H = 'h2' }) {
+/** A brand's page, with the same detour for a brand that is newer than the site. */
+export const BUILT_BRANDS = brandsOf(DEVICES).filter((b) => b.count);
+export const brandUrl = (id) => link(BUILT_BRANDS.some((b) => b.id === id) ? `/download/${id}/` : `/download/?brand=${encodeURIComponent(id)}`);
+
+/** Cards that lead to a device's download page. `phones`: [{ name, device }]. */
+export const PhoneCards = ({ phones, heading: H = 'h2' }) => (
+  <div class="phones">
+    {phones.map(({ name, device: d }) => (
+      <a key={d.codename + name} href={deviceUrl(d)} onClick={() => selectDevice(d.codename)}>
+        <H>{name}</H>
+        <span>{d.build ? `${longDate(tagOf(d.build.filename))}, ${fileSize(d.build.size)}` : 'No build yet'}</span>
+        {name !== d.name && <span>Same build as {namesOf(d).map((n) => n.name).filter((n) => n !== name).join(', ')}</span>}
+        <code>{d.codename}</code>
+        <Arrow size={20} />
+      </a>
+    ))}
+  </div>
+);
+
+const wordsOf = (d) => `${d.name} ${d.codename} ${d.chipset || ''} ${d.maintainer} ${namesOf(d).map((n) => `${n.brand} ${n.series}`).join(' ')}`.toLowerCase();
+
+/**
+ * Every phone, with a search field once the list is long. With children, the field is always there
+ * and the children take the place of the list until something is typed.
+ */
+export function DeviceCards({ heading, children }) {
   const { devices } = useFleet();
   const [q, setQ] = useState('');
-  const t = q.trim().toLowerCase();
-  const shown = devices.filter((d) => `${d.name} ${d.codename} ${d.chipset || ''} ${d.maintainer}`.toLowerCase().includes(t));
+  const box = useRef(null);
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = devices.filter((d) => words.every((w) => wordsOf(d).includes(w)));
+  const found = words.length > 0;
   return (
-    <>
-      {devices.length > 6 && (
-        <label class="field"><Search size={18} /><span class="sr">Search phones</span>
-          <input id="phone-search" type="search" placeholder="Phone or codename" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
+    <div class="phone-finder" ref={box}>
+      {(children || devices.length > 6) && (
+        <label class="field"><Search size={20} /><span class="sr">Search phones</span>
+          <input id="phone-search" type="search" placeholder="Phone or codename" autocomplete="off" value={q} onInput={(e) => setQ(e.currentTarget.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && found) box.current.querySelector('.phones a')?.click(); }} />
         </label>
       )}
-      <div class="phones">
-        {shown.map((d) => (
-          <a key={d.codename} href={deviceUrl(d)} onClick={() => selectDevice(d.codename)}>
-            <H>{d.name}</H>
-            <span>{d.build ? `${longDate(tagOf(d.build.filename))}, ${fileSize(d.build.size)}` : 'No build yet'}</span>
-            <code>{d.codename}</code>
-            <Arrow size={20} />
-          </a>
-        ))}
-        {!shown.length && <p>No supported phone matches “{q.trim()}”.</p>}
-      </div>
-    </>
+      <p class="sr" role="status">{found && `${shown.length} ${shown.length === 1 ? 'result' : 'results'}`}</p>
+      {children && !found ? children : <PhoneCards phones={shown.map((device) => ({ name: device.name, device }))} heading={heading} />}
+      {found && !shown.length && <p>No supported phone matches “{q.trim()}”.</p>}
+    </div>
+  );
+}
+
+/** One card per brand. */
+export function BrandCards() {
+  const { devices } = useFleet();
+  return (
+    <div class="brands">
+      {brandsOf(devices).map((b) => (b.count ? (
+        <a key={b.id} href={brandUrl(b.id)}>
+          <h2>{b.name}</h2>
+          <span>{b.series.map((s) => s.name).join(', ')}</span>
+          <small>{b.count} {b.count === 1 ? 'phone' : 'phones'}</small>
+          <Arrow size={22} />
+        </a>
+      ) : <div key={b.id}><h2>{b.name}</h2><span>No phones yet</span></div>))}
+    </div>
   );
 }
 

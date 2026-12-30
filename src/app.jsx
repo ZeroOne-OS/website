@@ -1,5 +1,6 @@
 import { Layout } from './components/Layout.jsx';
 import { DEVICES } from './hooks.js';
+import { brandsOf } from './devices.js';
 import { wiki, legal } from 'virtual:guides';
 
 // Every page is its own chunk. The prerender links the chunk and its styles in the page that needs
@@ -13,6 +14,7 @@ const PAGES = {
   '/wiki/': ['Guides', () => import('./pages/Guides.jsx')],
   '/404.html': ['NotFound', () => import('./pages/NotFound.jsx')],
 };
+for (const b of brandsOf(DEVICES)) if (b.count) PAGES[`/download/${b.id}/`] = [...PAGES['/download/'], { brand: b.id }];
 for (const d of DEVICES) PAGES[`/download/${d.codename}/`] = [...PAGES['/download/'], { codename: d.codename }];
 
 /** Guides and legal pages share one shell; two guides are components instead of HTML. */
