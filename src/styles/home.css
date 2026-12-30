@@ -36,7 +36,6 @@
 .pl.outlined::after { content: ""; position: absolute; inset: 0; border: 2px solid #c6d4ff; border-radius: 50px; }
 .wallart { position: absolute; inset: 0; }
 .her { position: absolute; left: 0; top: 0; width: 640px; height: 640px; max-width: none; transform-origin: 0 0; }
-.front { position: absolute; left: 0; top: 0; z-index: 3; width: 640px; height: 640px; max-width: none; transform-origin: 0 0; pointer-events: none; will-change: transform; }
 .gap { z-index: 1; background: var(--peri); }
 .band { z-index: 2; }
 .glass { position: absolute; inset: 0; pointer-events: none; }
@@ -55,17 +54,20 @@
 .ls-time span { display: block; padding-top: .06em; }
 
 /* ---------- story: words ---------- */
-.hero-copy { color: var(--dark-ink); --h: min(10.6vw, 21vh); }
+/* The headline ends in the zero of the logo, so it stands as tall as the words allow. */
+.hero-copy { color: var(--dark-ink); --h: min(14.4vw, 27vh); }
+.motion .hero-copy { position: absolute; z-index: 4; left: var(--edge); top: 53%; width: 45vw; transform: translateY(-50%); }
 .hero-copy h1 { font-size: var(--h); line-height: .84; letter-spacing: -.045em; }
-.motion .hero-copy h1 span { position: absolute; z-index: 2; will-change: transform; }
-.motion .hero-copy h1 span:first-child { left: var(--edge); top: 17%; width: min-content; }
-.motion .hero-copy h1 span:last-child { right: var(--edge); bottom: calc(11% + 92px); }
-.hero-l, .hero-r { z-index: 4; }
-.motion .hero-l { position: absolute; left: var(--edge); top: calc(17% + var(--h) * 1.72 + 26px); width: min(300px, 25vw); font-size: 17px; line-height: 1.5; font-weight: 550; }
-.motion .hero-r { position: absolute; right: var(--edge); bottom: 11%; display: flex; flex-direction: row-reverse; align-items: center; gap: 22px; }
+.hero-copy h1 span:not(.sr) { display: block; width: max-content; will-change: transform; }
+.motion .hero-l { width: min(430px, 34vw); margin-top: 30px; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; font-weight: 550; will-change: transform; }
+.hero-l i { font-style: normal; white-space: nowrap; }
+.motion .hero-r { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 28px; will-change: transform; }
 .btn.ink { background: #0a0f2e; color: #fff; }
 .btn.ink:hover { background: #1d2a70; }
 .hero-copy .more { color: #0a0f2e; }
+.hero-r a { white-space: nowrap; }
+/* The slash can run behind these two, so they are solid while the hero is up. */
+.on-home[data-tone="light"] .top :is(.find, .icon-btn) { background: #a9beff; }
 .still { display: none; }
 
 .beat { --mute: currentColor; }
@@ -381,10 +383,12 @@ html:not(.motion) .up-slash { display: none; }
 /* ---------- phones and narrow windows ---------- */
 @media (max-width: 800px) {
   .hero-copy { --h: min(15.4vw, 11vh); }
-  .motion .hero-copy h1 span:first-child { left: 20px; top: 76px; width: max-content; }
-  .motion .hero-copy h1 span:last-child { left: 20px; right: auto; bottom: auto; top: calc(76px + var(--h) * .88); }
-  .motion .hero-l { left: 20px; right: 20px; width: auto; max-width: 440px; top: calc(76px + var(--h) * 1.8 + 12px); font-size: 16px; line-height: 1.42; }
-  .motion .hero-r { inset: auto 20px calc(92px + env(safe-area-inset-bottom)); flex-direction: column; gap: 6px; }
+  .motion .hero-copy { position: static; transform: none; }
+  .motion .hero-copy h1 { position: absolute; z-index: 4; left: 20px; top: 80px; white-space: nowrap; }
+  .hero-copy h1 span:not(.sr) { display: inline-block; }
+  .motion .hero-l { position: absolute; z-index: 4; left: 20px; right: 20px; width: auto; max-width: 15.5em; margin: 0; top: calc(80px + var(--h) * .84 + 16px); font-size: 16px; line-height: 1.42; }
+  .motion .hero-l span { display: none; }   /* the slash needs the room */
+  .motion .hero-r { position: absolute; z-index: 4; margin: 0; inset: auto 20px calc(92px + env(safe-area-inset-bottom)); flex-direction: column; gap: 6px; }
   .motion .hero-r .btn { width: 100%; min-height: 56px; }
   .motion .hero-r .more { display: none; }
   .motion :is(.beat.left, .beat.right, .beat.over) { left: 20px; right: 20px; width: auto; margin: 0; top: 82px; bottom: auto; align-items: flex-start; text-align: left; }
@@ -460,7 +464,7 @@ html:not(.motion) .up-slash { display: none; }
 
 /* ---------- without motion ---------- */
 html:not(.motion) .home .seam { margin-top: 0; clip-path: none; padding-block: clamp(64px, 9vw, 120px); }
-html:not(.motion) .story :is(.cam, .slab, .bar, .front, .anchor-at) { display: none; }
+html:not(.motion) .story :is(.cam, .slab, .bar, .anchor-at) { display: none; }
 html:not(.motion) .story .hero-bg { bottom: auto; height: 100%; }
 html:not(.motion) .story .stage { padding: 110px max(20px, 5vw) 60px; background: var(--peri); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 40px 60px; align-items: center; }
 html:not(.motion) .hero-copy, html:not(.motion) .still { position: relative; }
@@ -469,6 +473,9 @@ html:not(.motion) .hero-r { display: flex; flex-wrap: wrap; align-items: center;
 html:not(.motion) .still { display: grid; }
 .still > * { grid-area: 1 / 1; width: 100%; }
 .still-slash { fill: #2540c4; }
+.still-gap { fill: var(--peri); }
+html:not(.motion) .hero-copy { --h: min(17vw, 170px); }
+@media (min-width: 900px) { html:not(.motion) .story .stage { grid-template-columns: 1fr 1fr; } html:not(.motion) .hero-copy { --h: 13vw; } html:not(.motion) .still { max-width: 600px; } }
 html:not(.motion) .beats { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 56px 60px; }
 html:not(.motion) .beat { color: #0a0f2e; text-align: left; }
 html:not(.motion) .beat h2 { font-size: 40px; }

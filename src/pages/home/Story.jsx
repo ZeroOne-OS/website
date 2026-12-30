@@ -1,4 +1,4 @@
-// The first half of the home page: the zero of the logo turns into a phone, and that one phone then
+// The first half of the home page: the zero of the logo ends the headline, then turns into a phone, and that one phone then
 // stays on stage while the scroll position moves its screen, the camera and the colors around it.
 import { useRef } from 'preact/hooks';
 import { link } from '../../site.js';
@@ -53,14 +53,20 @@ function draw(root, t, s, now) {
   const land = wide ? Math.min(0.7 * W / PH, (H < 720 ? 0.54 : 0.6) * H / PW) : 0.95 * W / PH;
   const scale = keys(t, [[2.4, base], [2.9, base * (wide ? 0.9 : 0.8)], [3.6, base * (wide ? 0.9 : 0.8)], [3.9, base], [8.1, base], [8.7, base * zoom], [9.95, base * zoom], [10.5, base], [12.0, base], [12.7, land], [14.3, land], [15.2, land * 0.8]]);
   const L = 0.32, C = 0.5, R = 0.67;
+  // The zero is the last word of the headline: beside the words, or under them on a phone.
+  if (s.dirty || !root._hero) {
+    const top = q.heroL.offsetTop + q.heroL.offsetHeight + 18, end = q.heroR.offsetTop - 18;
+    root._hero = { mid: (top + end) / 2, room: end - top };
+  }
+  const { mid, room } = root._hero;
   const px = W * (wide
-    ? keys(t, [[0.85, C], [1.35, R], [2.35, R], [2.75, L], [3.65, L], [4.0, R], [5.1, R], [5.75, L], [8.1, L], [8.7, 0.735], [9.95, 0.735], [10.55, L], [12.0, L], [12.6, C]])
+    ? keys(t, [[0.3, 0.71], [1.35, R], [2.35, R], [2.75, L], [3.65, L], [4.0, R], [5.1, R], [5.75, L], [8.1, L], [8.7, 0.735], [9.95, 0.735], [10.55, L], [12.0, L], [12.6, C]])
     : C);
   const midY = wide ? H * 0.52 : H * 0.665;
   const zoomY = (wide ? H * 0.2 : H * 0.42) + PH * base * zoom / 2;
   const gameY = wide ? H * (H < 720 ? 0.68 : 0.635) : H * 0.6;
-  const restY = wide ? H * 0.52 : H * (H < 720 ? 0.71 : 0.64);
-  const py = keys(t, [[0, restY], [1.1, restY], [1.5, midY], [8.1, midY], [8.7, zoomY], [9.95, zoomY], [10.5, midY], [12.0, midY], [12.7, gameY], [14.35, gameY], [15.3, -H * 0.5]]);
+  const restY = wide ? H * 0.53 : mid;
+  const py = keys(t, [[0.2, restY], [1.2, midY], [8.1, midY], [8.7, zoomY], [9.95, zoomY], [10.5, midY], [12.0, midY], [12.7, gameY], [14.35, gameY], [15.3, -H * 0.5]]);
 
   // 3D: a slow turn while a step is read, and the exploded view of the lock screen
   const boom = seg(t, 2.55, 3.1) * (1 - seg(t, 3.5, 3.85));
@@ -73,7 +79,7 @@ function draw(root, t, s, now) {
 
   // ---- zero → phone --------------------------------------------------------------------------
   const m = seg(t, 0.15, 1.15);
-  const zh = (wide ? Math.min(H * 0.86, W * 0.56) : Math.min(H * (H < 720 ? 0.52 : 0.6), W * 1.12)) * mix(0.86, 1, intro) / scale;
+  const zh = (wide ? Math.min(H * 0.82, W * 0.62) : Math.min(room, W * 1.12)) * mix(0.86, 1, intro) / scale;
   const zw = zh * 0.66;
   const w = mix(zw, PW + 22, m), h = mix(zh, PH + 22, m), sw = mix(zw * 0.205, 11, m);
   const rad = mix(zw / 2, 61, m);
@@ -101,18 +107,14 @@ function draw(root, t, s, now) {
   for (const k of ['wall', 'clock', 'cut']) flag(q[k], 'outlined', boom > 0.05);
   put(q.tags, 'opacity', seg(boom, 0.6, 1));
 
-  // ---- her: from the front of the zero into the wallpaper ------------------------------------
+  // ---- the photo on the lock screen: its subject steps in front of the clock ------------------
   const size = 640;                 // the image inside the phone
-  const heroSize = (wide ? Math.min(H * 0.84, W * 0.6) : Math.min(H * 0.56, W * 1.02)) / scale;
-  const k = mix(heroSize, size, m) / size;
-  const bottomHero = (H - py) / scale + PH / 2 + (1 - intro) * 90;
-  const by = mix(bottomHero, PH + 112, seg(m, 0.45, 1));
+  const rise = (1 - seg(t, 1.1, 1.65, out)) * size;
   const drift = keys(t, [[1.2, 0], [2.4, -14]], (p) => p);
-  const her = `translate3d(${PW / 2 - size * k * 0.495}px, ${by - size * k - drift * m}px, 0) scale(${k})`;
-  put(q.her, 'transform', her);
-  put(q.front, 'transform', `translate3d(${px - PW / 2 * scale - pointer.x * 14 * (1 - seg(m, 0, 0.35))}px, ${py - PH / 2 * scale}px, 0) scale(${scale}) ${her}`);
-  put(q.front, 'opacity', (1 - seg(m, 0.42, 0.72, (p) => p)) * clamp(intro * 1.6));
-  put(q.wallart, 'transform', `translateY(${keys(t, [[1.1, 30], [2.4, -14], [5, -30]], (p) => p)}px) scale(1.12)`);
+  put(q.her, 'transform', `translate3d(${PW / 2 - size * 0.495}px, ${PH + 112 - size - drift + rise}px, 0)`);
+  // behind the zero, the sky moves against the mouse: the zero is a window
+  const look0 = 1 - m;
+  put(q.wallart, 'transform', `translate3d(${-pointer.x * 16 * look0}px, ${keys(t, [[1.1, 30], [2.4, -14], [5, -30]], (p) => p) - pointer.y * 16 * look0}px, 0) scale(1.12)`);
 
   // ---- lock screen clock ---------------------------------------------------------------------
   put(q.clock, 'opacity', seg(t, 0.85, 1.25));
@@ -183,10 +185,10 @@ function draw(root, t, s, now) {
     if (vis > 0) put(el, 'transform', `translate3d(0, ${(1 - seg(t, b.a, b.a + 0.35, out)) * 70 - seg(t, b.b - 0.25, b.b, (v) => v) * 60}px, 0)`);
   });
   const away = seg(t, 0.05, 0.75, (v) => v);
-  put(q.h1a, 'transform', `translate3d(${-away * W * 0.42}px, 0, 0)`);
-  put(q.h1b, 'transform', wide ? `translate3d(${away * W * 0.42}px, 0, 0)` : `translate3d(${-away * W * 0.42}px, 0, 0)`);
-  put(q.heroL, 'transform', `translate3d(${-away * W * 0.6}px, 0, 0)`);
-  put(q.heroR, 'transform', `translate3d(${away * W * 0.6 * (wide ? 1 : 0)}px, 0, 0)`);
+  put(q.h1a, 'transform', `translate3d(${-away * W * 0.5}px, 0, 0)`);
+  put(q.h1b, 'transform', `translate3d(${-away * W * 0.42}px, 0, 0)`);
+  put(q.heroL, 'transform', `translate3d(${-away * W * 0.34}px, 0, 0)`);
+  put(q.heroR, 'transform', `translate3d(${wide ? -away * W * 0.26 : 0}px, 0, 0)`);
   const heroO = 1 - seg(t, 0.2, 0.62, (v) => v);
   for (const k3 of ['h1a', 'h1b', 'heroL', 'heroR']) put(q[k3], 'opacity', heroO);
   put(q.heroR, 'pointerEvents', heroO > 0.4 ? 'auto' : 'none');
@@ -221,7 +223,7 @@ export function Story() {
               <p class="ls-day">Wednesday 23 December</p>
               <p class="ls-time" data-k="time" data-look="0" aria-hidden="true"><span>09</span><span>41</span></p>
             </div>
-            <div class="pl" data-k="cut"><img class="her" data-k="her" src={link('/assets/brand/mascot-cutout.webp')} alt="" width="640" height="640" /></div>
+            <div class="pl" data-k="cut"><img class="her" data-k="her" src={link('/assets/brand/mascot-cutout.webp')} alt="" width="640" height="640" fetchPriority="low" decoding="async" /></div>
             <div class="pl" data-k="os"><div class="osin" data-k="osin" style="visibility:hidden"><HomeScreen /><Windows /><Shade /><Island /></div></div>
             <div class="pl" data-k="game" style="visibility:hidden"><Game /></div>
             <div class="glass" data-k="glass">
@@ -234,11 +236,10 @@ export function Story() {
 
         <div class="bar gap" data-k="gap" />
         <div class="bar band" data-k="band" />
-        <img class="front" data-k="front" src={link('/assets/brand/mascot-cutout.webp')} alt="" width="640" height="640" fetchPriority="high" />
 
         <div class="hero-copy">
-          <h1><span data-k="h1a">Start from</span> <span data-k="h1b">zero.</span></h1>
-          <p class="hero-l" data-k="heroL">ZeroOne OS is a free, open-source Android&nbsp;17 ROM built on LineageOS. Its own lock screen, controls and apps, updated over the air.</p>
+          <h1><span data-k="h1a">Start</span> <span data-k="h1b">from</span> <span class="sr">zero.</span></h1>
+          <p class="hero-l" data-k="heroL">ZeroOne OS is a free, <i>open-source</i> Android&nbsp;17 ROM built on LineageOS.<span> Its own lock screen, controls and apps, updated over the air.</span></p>
           <div class="hero-r" data-k="heroR">
             <a class="btn ink" href={link('/download/')}>Choose your phone <I.Arrow size={18} /></a>
             <a class="more" href="#lock">See what it does <I.Chevron size={18} /></a>
@@ -277,7 +278,10 @@ const Wallpaper = () => (
 /** Without motion (reduced motion, or no JavaScript) the hero is a still picture. */
 const Still = () => (
   <div class="still" aria-hidden="true">
-    <svg viewBox="0 0 600 640"><rect x="150" y="50" width="300" height="540" rx="150" fill="none" stroke="#fff" stroke-width="66" /><path class="still-slash" d="M-40 660L640-20v96L-40 756z" /></svg>
-    <img src={link('/assets/brand/mascot-cutout.webp')} alt="" width="640" height="640" />
+    <svg viewBox="0 0 600 640">
+      <defs><linearGradient id="still-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#111a5c" /><stop offset="1" stop-color="#5b7cf5" /></linearGradient></defs>
+      <rect x="125" y="33" width="350" height="574" rx="175" fill="url(#still-sky)" stroke="#fff" stroke-width="66" />
+      <path class="still-gap" d="M-40 566L640-114v188L-40 754z" /><path class="still-slash" d="M-40 588L640-92v144L-40 732z" />
+    </svg>
   </div>
 );
