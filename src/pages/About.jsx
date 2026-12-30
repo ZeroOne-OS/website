@@ -47,7 +47,7 @@ export function Page() {
       <div class="wrap stack">
         <Block title="The people behind it">
           <ul class="team">
-            <li><b>Fakhri Adi Saputra</b><span>Creator and project lead</span><a href="https://github.com/fakhrads">@fakhrads</a></li>
+            <li><b>Fakhri Adi Saputra</b><span>Creator and project lead</span><a href="https://fakhrads.dev">@fakhrads</a></li>
             {devices.map((d) => <li key={d.codename}><b>{d.name}</b><span>Maintained by @{d.maintainer}</span><a href={deviceUrl(d)}>Download</a></li>)}
             <li><b>Your phone</b><span>Not on the list yet</span><a href={link('/wiki/maintainers/')}>Become a maintainer</a></li>
           </ul>
