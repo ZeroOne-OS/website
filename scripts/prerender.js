@@ -1,7 +1,7 @@
 // Writes one static HTML file per route into dist/, from the client build's index.html and the
 // server build in .ssr/. Each page links the styles and scripts of its own chunks, found in Vite's
 // manifest. Also writes sitemap.xml, robots.txt and .nojekyll for GitHub Pages.
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -48,6 +48,12 @@ for (const url of routes) {
   const file = url.endsWith('.html') ? join(dist, url) : join(dist, url, 'index.html');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, page);
+}
+
+// The fonts under names that never change, for the release folders on cdn.zerooneos.org.
+mkdirSync(join(dist, 'assets/fonts'), { recursive: true });
+for (const [name, axis] of [['anybody', 'wdth'], ['plus-jakarta-sans', 'wght'], ['jetbrains-mono', 'wght']]) {
+  copyFileSync(join(root, `node_modules/@fontsource-variable/${name}/files/${name}-latin-${axis}-normal.woff2`), join(dist, `assets/fonts/${name}.woff2`));
 }
 
 const urls = routes.filter((u) => u !== '/404.html');

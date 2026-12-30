@@ -291,8 +291,8 @@ code, kbd { font-size: .88em; }
 .notes small { color: var(--mute); font-size: 14px; }
 .notes ul { padding: 0 0 20px 20px; max-width: 58em; }
 .notes li { color: var(--mute); margin-bottom: 12px; overflow-wrap: anywhere; }
-.notes li b { color: var(--ink); }
-.notes li b::after { content: "."; }
+.notes li :is(b, strong) { color: var(--ink); }
+.notes li b::after { content: ":"; }
 .notes li::marker { color: var(--blue); }
 .notes > p { color: var(--mute); margin-bottom: 12px; }
 .notes .code:last-child { margin-bottom: 24px; }

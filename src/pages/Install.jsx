@@ -55,17 +55,17 @@ export function Page() {
         </li>
         <li>
           <h3 id="step-3">Format data</h3>
-          <p>In ZeroOne Recovery, choose <strong>Factory reset</strong>, then <strong>Format data / factory reset</strong>, and confirm. This removes the old encryption.</p>
+          <p>In ZeroOne Recovery, choose <strong>Factory reset</strong>, then <strong>Format data/factory reset</strong>, and confirm. This removes the old encryption.</p>
         </li>
         <li>
           <h3 id="step-4">Sideload the ROM</h3>
-          <p>Go back, choose <strong>Apply update</strong>, then <strong>Apply from ADB</strong>, and run:</p>
+          <p>Go back, choose <strong>Install update</strong>, then <strong>ADB Sideload</strong>, and run:</p>
           <Code title="PC terminal">{`$ adb sideload ${zip}`}</Code>
           <p>The PC can stop at about 47%. That is normal. Wait until the phone says the install is complete.</p>
         </li>
         <li>
           <h3 id="step-5">Reboot</h3>
-          <p>Choose <strong>Reboot system now</strong>. The first start takes a few minutes.</p>
+          <p>Choose <strong>Reboot to system</strong>. The first start takes a few minutes.</p>
         </li>
       </ol>
 
@@ -75,7 +75,7 @@ export function Page() {
       <p>You can also pick a downloaded ZIP with <strong>Local update</strong> in the Updater, or sideload it in ZeroOne Recovery. Don’t format data when updating.</p>
 
       <h2 id="encryption">Turning encryption off</h2>
-      <p>ZeroOne Recovery has <strong>Wipe</strong>, then <strong>Format data &amp; change encryption</strong>, to turn forced encryption off or back on. The choice survives later formats and updates. Leave it on unless you have a strong reason: without it, anyone with the phone can read your data.</p>
+      <p>ZeroOne Recovery has <strong>Factory reset</strong>, then <strong>Format data &amp; change encryption</strong>, to turn forced encryption off or back on. The choice survives later formats and updates. Leave it on unless you have a strong reason: without it, anyone with the phone can read your data.</p>
 
       <h2 id="root">Root</h2>
       <p>The ROM has no root. Root can stop banking apps and Google Wallet from working.</p>

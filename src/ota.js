@@ -54,8 +54,8 @@ export function parseChangelog(md = '', limit = Infinity) {
     } else if (/^[-*] /.test(ln)) {
       if (!group) rel.groups.push(group = { title: 'Changes', known: false, items: [] });
       const t = ln.slice(2).trim();
-      const m = t.match(/^\*\*(.+?)\*\*\s*:?\s*(.*)$/);
-      group.items.push(item = m && m[2] ? { title: m[1].replace(/:$/, ''), text: m[2] } : { title: '', text: t });
+      const m = t.match(/^\*\*(.+?)(?::\*\*|\*\*\s*:)\s*(.+)$/);
+      group.items.push(item = m ? { title: m[1], text: m[2] } : { title: '', text: t });
     } else if (item) item.text += ` ${ln}`;
     else if (!group) rel.note = ln.replace(/^\*+|\*+$/g, '');
   }
