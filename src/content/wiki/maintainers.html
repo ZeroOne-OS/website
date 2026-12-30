@@ -284,7 +284,7 @@ README.md</pre></div>
 <p>Check a build on the phone: <code>adb shell getprop ro.build.tags</code> prints <code>release-keys</code>.</p>
 
 <h2 id="release">6. Releasing</h2>
-<p>Official builds are hosted on the central ZeroOne Cloudflare R2 CDN (<code>https://cdn.fakhrads.dev/&lt;codename&gt;/17/&lt;YYYYMMDD&gt;/</code>). Uploads authenticate through ZeroOne's prefix-locked upload Worker using a personal per-device token scoped strictly to your device folder (no <code>rclone</code> or shared R2 S3 keys required):</p>
+<p>Official builds are hosted on the central ZeroOne Cloudflare R2 CDN (<code>https://cdn.zerooneos.org/&lt;codename&gt;/17/&lt;YYYYMMDD&gt;/</code>). Uploads authenticate through ZeroOne's prefix-locked upload Worker using a personal per-device token scoped strictly to your device folder (no <code>rclone</code> or shared R2 S3 keys required):</p>
 <ol>
   <li>Ask the ZeroOne OS owner for your per-device upload token (<code>R2_UPLOAD_URL</code> and <code>R2_UPLOAD_TOKEN</code>) and save it locally in the git-ignored <code>.r2.env</code> file (<code>chmod 600</code>). Never commit <code>.r2.env</code>.</li>
   <li>Fill <code>DEVICE_NAME</code> and <code>MAINTAINER_NAME</code> in <code>maintainer.conf</code>, and log in once with <code>gh auth login</code>.</li>
