@@ -354,7 +354,7 @@ export const GROUPS = [
     ['About phone', 'Hardware, build date and patch level, ready to copy.'],
   ]],
   ['base', 'Underneath', 'What it all stands on.', [
-    ['Android 17', 'Built on LineageOS 24.0 and synced with it.'],
+    ['Android 17 QPR2', 'Built on LineageOS and synced with it.'],
     ['Monthly security patches', 'From the Android Security Bulletin.'],
     ['Google Play', 'Included in official builds.'],
     ['Rust', 'Several services were rewritten in it, for safer memory.'],

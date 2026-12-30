@@ -4,7 +4,7 @@ import { Block } from '../components/Block.jsx';
 import { deviceUrl } from '../components/Device.jsx';
 
 const CREDITS = [
-  ['LineageOS', 'the Android 17 (LineageOS 24.0) base system, Settings, recovery, and build system'],
+  ['LineageOS', 'the Android 17 QPR2 base system, Settings, recovery, and build system'],
   ['AOSP', 'the Android Open Source Project'],
   ['AxionOS', 'foundations for Cloax private space, App Lock, Dual Apps, Dynamic Island, and font integration'],
   ['LMODroid', 'freeform windows foundation and lockscreen clock architecture'],
@@ -26,7 +26,7 @@ const CREDITS = [
 ];
 
 const PRINCIPLES = [
-  ['Upstream first', 'ZeroOne uses LineageOS 24.0 as its base and aims to keep changes to shared Android code small.'],
+  ['Upstream first', 'ZeroOne uses LineageOS as its base and aims to keep changes to shared Android code small.'],
   ['Multi-device by design', 'Maintainers use build flags or properties to enable features that only some devices support.'],
   ['Fix the cause', 'When a feature breaks, investigate what caused it before changing or disabling it.'],
   ['Credit original authors', 'Keep the Git authorship when bringing in code from other projects.'],
@@ -40,7 +40,7 @@ export function Page() {
       <section class="page tint">
         <div class="wrap">
           <h1>About ZeroOne OS</h1>
-          <p class="lede">ZeroOne OS is an Android 17 ROM based on LineageOS 24.0. Each phone has a maintainer who builds, tests and publishes its updates.</p>
+          <p class="lede">ZeroOne OS is an Android 17 QPR2 ROM based on LineageOS. Each phone has a maintainer who builds, tests and publishes its updates.</p>
           <p>Builds are named by date. The project aims for at least one update a month, with security patches, LineageOS changes and fixes for each phone.</p>
         </div>
       </section>

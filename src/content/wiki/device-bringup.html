@@ -1,13 +1,13 @@
 <!--
 title: Bring up a device
-description: How to build ZeroOne OS for a new device from a LineageOS 24.2 device tree: product makefile, build flags, Updater overlay and a bring-up checklist.
+description: How to build ZeroOne OS for a new device from a LineageOS device tree: product makefile, build flags, Updater overlay and a bring-up checklist.
 layout: wiki
 nav: wiki
 order: 60
 group: Develop
 -->
 <h1>Bring up a device</h1>
-<p class="lede">Start with a LineageOS 24.2 device tree that already boots. A tree made for 24.0 may need changes for Android 17 QPR2. This guide covers the product configuration, device options, and Updater setup for ZeroOne.</p>
+<p class="lede">Start with a LineageOS device tree for Android 17 QPR2 that already boots. A tree made for an earlier Android 17 release may need changes. This guide covers the product configuration, device options, and Updater setup for ZeroOne.</p>
 
 <h2 id="how-it-fits">How ZeroOne uses the device tree</h2>
 <p>LineageOS device trees inherit <code>vendor/lineage/config/common_full_phone.mk</code>. In ZeroOne, that file pulls in <code>vendor/lineage/config/zeroone.mk</code>, which adds the ZeroOne apps, Google apps, boot animations and version properties. Keep the existing LineageOS product name in the makefile:</p>

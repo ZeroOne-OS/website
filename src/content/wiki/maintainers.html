@@ -56,7 +56,7 @@ group: Develop
 </ul>
 
 <h2 id="device-tree">3. The ZeroOne apps in your device tree</h2>
-<p>A LineageOS 24.2 device tree builds ZeroOne as it is (<a href="/wiki/device-bringup/">Bring up a device</a>): <code>common_full_phone.mk</code> pulls in <code>vendor/lineage/config/zeroone.mk</code>. These are the parts that need your device tree.</p>
+<p>A LineageOS device tree for Android 17 QPR2 builds ZeroOne as it is (<a href="/wiki/device-bringup/">Bring up a device</a>): <code>common_full_phone.mk</code> pulls in <code>vendor/lineage/config/zeroone.mk</code>. These are the parts that need your device tree.</p>
 
 <h3 id="zerolauncher">Zero Launcher: nothing to do</h3>
 <p><code>packages/apps/Launcher3</code> is Zero Launcher, and <code>zeroone.mk</code> installs it on every device. The device tree adds nothing. Don't add another launcher: Zero Launcher replaces Launcher3, Pixel Launcher and <code>Home</code>.</p>
@@ -301,7 +301,7 @@ README.md</pre></div>
   <tbody>
     <tr><td>Only your device needs it</td><td>Your device repos, pushed to <code>&lt;codename&gt;-17</code>.</td></tr>
     <tr><td>Every device on your SoC needs it</td><td>The SoC repo (<code>&lt;soc&gt;-17</code>), as a pull request if another device shares it.</td></tr>
-    <tr><td>A fix or feature in the ROM itself (frameworks, apps, <code>vendor/lineage</code>, ZeroEngine)</td><td>A pull request to that repo's <code>zero-17-q2</code>, or <code>zero-17</code> if it has no <code>zero-17-q2</code>: see <a href="/wiki/contributing/">Contributing</a>.</td></tr>
+    <tr><td>A fix or feature in the ROM itself (frameworks, apps, <code>vendor/lineage</code>, ZeroEngine)</td><td>A pull request to that repo's <code>zero-17-q2</code>: see <a href="/wiki/contributing/">Contributing</a>.</td></tr>
     <tr><td>Your device needs shared code to behave differently</td><td>Gate it in the shared repo behind a property or build flag that keeps the old behavior by default, and turn it on from your device tree (<a href="/wiki/device-bringup/#changing-shared-code">how</a>).</td></tr>
     <tr><td>A change in <code>build-zeroone.sh</code> or <code>upload-zeroone.sh</code></td><td>Ask in the maintainers group. It comes back with the next update of your private repo.</td></tr>
   </tbody>

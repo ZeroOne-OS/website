@@ -105,7 +105,7 @@ export function Updates() {
               <div><dt>Checked first</dt><dd>A damaged or wrong file is refused before anything begins.</dd></div>
               <div><dt>ZeroOne Recovery</dt><dd>If an install fails, it says why and what to do.</dd></div>
               <div><dt>ZeroLog</dt><dd>Records a problem without a PC, and hides private details before you share it.</dd></div>
-              <div><dt>Monthly patches</dt><dd>Synced with LineageOS 24.0 and the Android security updates.</dd></div>
+              <div><dt>Monthly patches</dt><dd>Synced with LineageOS and the Android security updates.</dd></div>
             </dl>
           </div>
         </div>
@@ -117,7 +117,7 @@ export function Updates() {
 /* ---------- choose a phone ---------- */
 const BUILDERS = [
   ['Build from source', 'Set up Linux, sync the code, build a ZIP.', '/wiki/build/'],
-  ['Bring up a device', 'Start from a working LineageOS 24.2 tree.', '/wiki/device-bringup/'],
+  ['Bring up a device', 'Start from a working LineageOS tree.', '/wiki/device-bringup/'],
   ['Become a maintainer', 'Ship official builds for a phone you own.', '/wiki/maintainers/'],
   ['Send a change', 'Branches, commit style and pull requests.', '/wiki/contributing/'],
 ];

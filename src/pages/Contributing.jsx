@@ -17,7 +17,6 @@ const WAYS = [
 
 const BRANCHES = [
   ['zero-17-q2', 'The ROM: the manifest, frameworks, apps, vendor/lineage and the other forks'],
-  ['zero-17', 'ROM repositories without a zero-17-q2 branch, such as ZeroOneHub and Cloax'],
   ['<codename>-17', 'One phone: its device tree, vendor files and usually its kernel. For example garnet-17 or onyx-17'],
   ['<soc>-17', 'Code shared by phones with the same chip, such as the audio HAL. For example sm8735-17'],
 ];

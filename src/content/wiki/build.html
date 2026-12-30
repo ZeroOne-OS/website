@@ -72,7 +72,7 @@ group: Build
 <p>The first sync takes from one to several hours. If it stops with network errors, run the same <code>repo sync</code> command again: it continues where it left off. Use <code>-j4</code> if GitHub starts refusing connections.</p>
 
 <h2 id="device">4. Add your device</h2>
-<p>The ZeroOne manifest has the whole OS but no device. A device needs three things: a <strong>device tree</strong>, a <strong>kernel</strong> and the <strong>vendor blobs</strong>. Start from a <strong>LineageOS 24.2</strong> device tree: ZeroOne keeps LineageOS's <code>lineage_&lt;device&gt;</code> product names. A tree made for 24.0 may need changes for Android 17 QPR2.</p>
+<p>The ZeroOne manifest has the whole OS but no device. A device needs three things: a <strong>device tree</strong>, a <strong>kernel</strong> and the <strong>vendor blobs</strong>. Start from a <strong>LineageOS</strong> device tree for Android 17 QPR2: ZeroOne keeps LineageOS's <code>lineage_&lt;device&gt;</code> product names. A tree made for an earlier Android 17 release may need changes.</p>
 
 <h3 id="lineage-device">If your device is official on LineageOS</h3>
 <p><code>breakfast</code> fetches the device tree and kernel from LineageOS's GitHub:</p>
