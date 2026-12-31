@@ -52,7 +52,7 @@ group: Develop
 <ul>
   <li><strong>One branch per repo.</strong> No test or side branches: work on <code>&lt;codename&gt;-17</code>. Try changes locally, push what works.</li>
   <li><strong>No force pushes.</strong> In public repos the branch is protected from force pushes and deletion. To undo a commit, push a revert.</li>
-  <li><strong>The device repos are the device's, not yours alone.</strong> If you stop, they stay in the org for the next maintainer.</li>
+  <li><strong>Public device repos are the device's, not yours alone.</strong> If you stop, they stay in the org for the next maintainer. Private ones go back to you: see <a href="#leaving">Stepping down</a>.</li>
   <li>A SoC already in the org (for example <code>sm8735</code>)? Use its repos and send your changes there as pull requests, so every device on it gets them.</li>
 </ul>
 
@@ -66,7 +66,7 @@ group: Develop
 </table>
 <ul>
   <li>Official builds use the device repos in the org, never a copy somewhere else.</li>
-  <li>The project lead has full access to every device repo, private ones too, to review it at any time.</li>
+  <li>The project lead has full access to every device repo, private ones too, to review it at any time. Maintainers of other devices cannot open your private repos.</li>
   <li>To sync private repos, log in on your build machine once: <code>gh auth login</code>, then <code>gh auth setup-git</code>.</li>
   <li>GitHub cannot protect the branch of a private repo in our org. Force pushes are not allowed there either.</li>
 </ul>
@@ -351,4 +351,10 @@ README.md</pre></div>
 </ul>
 
 <h2 id="leaving">Stepping down</h2>
-<p>Tell the owner in the maintainers group or on your application issue. Your access to the device repos and the private repo ends, and the repos stay in the org for the next maintainer. A device without a release for two months loses its official status until someone maintains it again.</p>
+<p>Tell the owner in the maintainers group or on your application issue, about 30 days before if you can, so that users are not left hanging. Your access to the public device repos and to <code>maintainer_&lt;codename&gt;</code> then ends.</p>
+<ul>
+  <li><strong>Private device and vendor trees are yours.</strong> We transfer them back to you or delete them, whichever you prefer.</li>
+  <li><strong>The kernel and the other public repos stay in the org.</strong> The GPL covers builds that were already shared, and the next maintainer can go on from there.</li>
+  <li><strong>The signing keys stay with ZeroOne</strong>, so that a new maintainer can update the same phones. Delete your copy.</li>
+</ul>
+<p>A device without a release for two months loses its official status until someone maintains it again.</p>
