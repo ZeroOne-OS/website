@@ -45,6 +45,7 @@ export function Page() {
             </>
           ) : plan ? <p>Get the ROM and its image files from the <a href={plan.page}>release folder</a>.</p>
             : <p>Get the ROM and every partition image from <a href={link('/download/')}>your phone’s download page</a>. Keep them in one folder on the PC.</p>}
+          <p>Check the <a href="#verify">SHA-256 checksum</a> before flashing so recovery doesn’t stop with error 29.</p>
         </li>
         <li>
           <h3 id="step-2">Flash the images</h3>
@@ -73,6 +74,13 @@ export function Page() {
       <p>Open <strong>Settings, System, System updates</strong>. When a new build is out, tap <strong>Download</strong>, <strong>Install</strong>, then <strong>Reboot</strong>. Your apps and data are kept.</p>
       <p>On phones with A/B slots, the update installs in the background while you keep using the phone. If the new build doesn’t start, the phone goes back to the previous one.</p>
       <p>You can also pick a downloaded ZIP with <strong>Local update</strong> in the Updater, or sideload it in ZeroOne Recovery. Don’t format data when updating.</p>
+
+      <h2 id="verify">Verify your download</h2>
+      <p>If recovery stops with <strong>error 29</strong>, the ZIP is damaged or incomplete. Run this in the folder with the ROM and compare the result with its SHA-256{plan?.zip.sha ? <> (<code>{plan.zip.sha}</code>)</> : ' on the download page'}:</p>
+      <Code title="Linux">{`$ sha256sum ${zip}`}</Code>
+      <Code title="macOS">{`$ shasum -a 256 ${zip}`}</Code>
+      <Code title="Windows PowerShell" plain>{`Get-FileHash .\\${zip} -Algorithm SHA256`}</Code>
+      <p>If you also downloaded <code>SHA256SUMS</code> from the {plan ? <a href={plan.page}>release folder</a> : 'release folder'}, check every file at once on Linux with <code>sha256sum -c --ignore-missing SHA256SUMS</code>. If a checksum does not match, download that file again.</p>
 
       <h2 id="encryption">Turning encryption off</h2>
       <p>ZeroOne Recovery has <strong>Factory reset</strong>, then <strong>Format data &amp; change encryption</strong>, to turn forced encryption off or back on. The choice survives later formats and updates. Leave it on unless you have a strong reason: without it, anyone with the phone can read your data.</p>

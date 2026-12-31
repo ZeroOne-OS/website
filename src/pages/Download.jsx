@@ -81,7 +81,8 @@ function DevicePage({ device }) {
           <details class="notes">
             <summary><h3>Check a download on your PC</h3></summary>
             <p>Run this in the folder with the ROM and compare the result with its SHA-256.</p>
-            <Code title="Linux and macOS">{`$ sha256sum ${plan.zip.name}`}</Code>
+            <Code title="Linux">{`$ sha256sum ${plan.zip.name}`}</Code>
+            <Code title="macOS">{`$ shasum -a 256 ${plan.zip.name}`}</Code>
             <Code title="Windows PowerShell" plain>{`Get-FileHash .\\${plan.zip.name} -Algorithm SHA256`}</Code>
           </details>
         </Block>
