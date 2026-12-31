@@ -82,6 +82,29 @@ export function Page() {
       <Code title="Windows PowerShell" plain>{`Get-FileHash .\\${zip} -Algorithm SHA256`}</Code>
       <p>If you also downloaded <code>SHA256SUMS</code> from the {plan ? <a href={plan.page}>release folder</a> : 'release folder'}, check every file at once on Linux with <code>sha256sum -c --ignore-missing SHA256SUMS</code>. If a checksum does not match, download that file again.</p>
 
+      <h2 id="recovery-errors">Recovery error codes</h2>
+      <p>When an A/B install or <code>adb sideload</code> fails in recovery, the number comes from <code>update_engine</code>:</p>
+      <table>
+        <thead><tr><th>Code</th><th>What it means</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td><code>9</code></td><td>Reading the package stopped part way.</td><td>Keep the cable connected and the PC awake, try another cable or direct USB port, and sideload again. For a file on storage, copy it again.</td></tr>
+          <tr><td><code>10</code>, <code>11</code>, <code>13</code>, <code>21</code>, <code>23</code>, <code>27</code>, <code>28</code>, <code>29</code>, <code>32</code>, <code>38</code></td><td>The package is damaged or incomplete: its data does not match its checksums.</td><td>Check the <a href="#verify">SHA-256</a> and download the ZIP again.</td></tr>
+          <tr><td><code>12</code>, <code>17</code>, <code>18</code>, <code>22</code>, <code>24</code>, <code>25</code>, <code>26</code>, <code>33</code>, <code>39</code></td><td>The package is signed with a different key than this recovery accepts.</td><td>Flash an official build with the official recovery, or flash the recovery image from the same build first.</td></tr>
+          <tr><td><code>6</code></td><td>An incremental package does not match the installed build.</td><td>Use the full ROM ZIP instead.</td></tr>
+          <tr><td><code>44</code>, <code>45</code></td><td>The package was made for a newer recovery.</td><td>Flash the recovery image from the same build first, then install again.</td></tr>
+          <tr><td><code>51</code></td><td>The package is older than the installed build (downgrade).</td><td>Downgrading needs a clean start: <strong>Factory reset</strong>, then <strong>Format data/factory reset</strong>, then flash.</td></tr>
+          <tr><td><code>4</code>, <code>7</code>, <code>8</code>, <code>14</code>, <code>15</code>, <code>16</code>, <code>20</code>, <code>47</code>, <code>56</code></td><td>Writing or checking the partitions of the other slot failed.</td><td>Reboot recovery and try again. If it repeats, check the ZIP SHA-256 and flash the build’s images first.</td></tr>
+          <tr><td><code>5</code>, <code>63</code></td><td>The new build’s post-install step failed.</td><td>Reboot recovery and try again.</td></tr>
+          <tr><td><code>48</code></td><td>The install was cancelled.</td><td>Flash again.</td></tr>
+          <tr><td><code>52</code></td><td>The build was written, but its slot could not be made active.</td><td>Use <strong>Advanced</strong>, then <strong>Switch slot</strong>, and reboot.</td></tr>
+          <tr><td><code>60</code></td><td>The new build does not fit in the super partition.</td><td>Make sure you downloaded the build for your exact device.</td></tr>
+          <tr><td><code>61</code></td><td>A partition failed verification (the device reports corruption).</td><td>Flash the full package again. If it repeats, flash the firmware and images with fastboot.</td></tr>
+          <tr><td><code>64</code></td><td>Overlayfs from <code>adb remount</code> is still active.</td><td>Boot the system, run <code>adb enable-verity</code>, reboot, then flash again.</td></tr>
+          <tr><td><code>65</code></td><td>Another update is still being processed.</td><td>Wait or reboot recovery, then try again.</td></tr>
+          <tr><td><code>66</code></td><td>This build is already installed in the other slot.</td><td>Reboot to start it.</td></tr>
+        </tbody>
+      </table>
+
       <h2 id="encryption">Turning encryption off</h2>
       <p>ZeroOne Recovery has <strong>Factory reset</strong>, then <strong>Format data &amp; change encryption</strong>, to turn forced encryption off or back on. The choice survives later formats and updates. Leave it on unless you have a strong reason: without it, anyone with the phone can read your data.</p>
 

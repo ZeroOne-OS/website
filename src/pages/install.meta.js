@@ -19,6 +19,7 @@ export default {
     { level: 3, id: 'step-5', text: 'Reboot' },
     { level: 2, id: 'updating', text: 'Updating' },
     { level: 2, id: 'verify', text: 'Verify your download' },
+    { level: 2, id: 'recovery-errors', text: 'Recovery error codes' },
     { level: 2, id: 'encryption', text: 'Turning encryption off' },
     { level: 2, id: 'root', text: 'Root' },
   ],
