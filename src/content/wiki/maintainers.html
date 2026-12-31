@@ -20,8 +20,8 @@ group: Develop
   <tbody>
     <tr><td>1. Apply</td><td>You</td><td>An issue with the form in <a href="https://github.com/ZeroOne-OS/maintainership">ZeroOne-OS/maintainership</a>.</td></tr>
     <tr><td>2. Review</td><td>ZeroOne</td><td>Your sources and your build are checked. Questions come as comments on the issue.</td></tr>
-    <tr><td>3. Onboarding</td><td>ZeroOne</td><td>You are invited to the ZeroOne-OS org as the maintainer of the team <code>device-&lt;codename&gt;</code>. The team gets <strong>Maintain</strong> on your device repos and write access to the private <code>maintainer_&lt;codename&gt;</code> repo with the build script and a password-protected archive of your device's signing keys.</td></tr>
-    <tr><td>4. Set up</td><td>You</td><td>Push your device repos to the org on the branch <code>&lt;codename&gt;-17</code>, add the ZeroOne apps to the device tree, fill in your private repo.</td></tr>
+    <tr><td>3. Onboarding</td><td>ZeroOne</td><td>You are invited to the <code>ZeroOne-OS-Devices</code> org as the maintainer of the team <code>device-&lt;codename&gt;</code>. The team gets <strong>Maintain</strong> on your device repos and write access to the private <code>maintainer_&lt;codename&gt;</code> repo with the build script and a password-protected archive of your device's signing keys.</td></tr>
+    <tr><td>4. Set up</td><td>You</td><td>Push your device repos to <code>ZeroOne-OS-Devices</code> on the branch <code>&lt;codename&gt;-17</code>, add the ZeroOne apps to the device tree, fill in your private repo.</td></tr>
     <tr><td>5. Release</td><td>You</td><td>An <code>OFFICIAL</code> build, uploaded, and a pull request to <a href="https://github.com/ZeroOne-OS/OTA">ZeroOne-OS/OTA</a>. Phones see it once it is merged.</td></tr>
   </tbody>
 </table>
@@ -36,10 +36,10 @@ group: Develop
 </ul>
 <p>Then <a href="https://github.com/ZeroOne-OS/maintainership/issues/new?template=apply.yml">open the application</a>. It asks for the device, its sources, proof that your build runs (Settings → About phone, <code>adb shell getenforce</code>, <code>adb shell getprop ro.zeroone.version</code>), what works and what doesn't.</p>
 
-<h2 id="repos">2. Your repos in the org</h2>
-<p>Once you are accepted, your device repos live in the ZeroOne-OS org. ZeroOne creates them empty (or you keep the names you have) and gives your team <strong>Maintain</strong>: you push, merge, manage issues and pull requests, but cannot delete the repo.</p>
+<h2 id="repos">2. Your repos in ZeroOne-OS-Devices</h2>
+<p>Once you are accepted, your device repos live in the <a href="https://github.com/ZeroOne-OS-Devices">ZeroOne-OS-Devices</a> org (ROM source and shared platform HALs stay in <code>ZeroOne-OS</code>). ZeroOne creates them empty (or you keep the names you have) and gives your team <strong>Maintain</strong>: you push, merge, manage issues and pull requests, but cannot delete the repo.</p>
 <div class="code" data-title="Move a repo with its history"><pre><span class="p">$ </span>cd ~/zeroone/device/vendor/mydevice
-<span class="p">$ </span>git remote add zeroone https://github.com/ZeroOne-OS/android_device_vendor_mydevice
+<span class="p">$ </span>git remote add zeroone https://github.com/ZeroOne-OS-Devices/android_device_vendor_mydevice
 <span class="p">$ </span>git push zeroone HEAD:refs/heads/mydevice-17</pre></div>
 <table>
   <thead><tr><th>Repo kind</th><th>Branch</th><th>Examples</th></tr></thead>
