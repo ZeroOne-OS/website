@@ -30,7 +30,8 @@ group: Develop
 <ul>
   <li>You own the device and test each build on it before releasing it.</li>
   <li>It boots ZeroOne OS from your own build, with SELinux <strong>Enforcing</strong>. Calls, mobile data, Wi-Fi, Bluetooth, cameras and fingerprint work.</li>
-  <li>Your device tree, vendor tree and kernel are public, with their git history and the original authors kept.</li>
+  <li>Your kernel and its modules are public. Your device tree and vendor tree may stay private: then invite <code>fakhrads</code>, the project lead, to those repos for the review. See <a href="#visibility">Public or private</a>.</li>
+  <li>Every repo keeps its git history and the original authors.</li>
   <li>You can build on your own Linux machine: see <a href="/wiki/build/#requirements">What you need</a>.</li>
 </ul>
 <p>Then <a href="https://github.com/ZeroOne-OS/maintainership/issues/new?template=apply.yml">open the application</a>. It asks for the device, its sources, proof that your build runs (Settings → About phone, <code>adb shell getenforce</code>, <code>adb shell getprop ro.zeroone.version</code>), what works and what doesn't.</p>
@@ -50,9 +51,24 @@ group: Develop
 </table>
 <ul>
   <li><strong>One branch per repo.</strong> No test or side branches: work on <code>&lt;codename&gt;-17</code>. Try changes locally, push what works.</li>
-  <li><strong>No force pushes.</strong> The branch is protected from force pushes and deletion. To undo a commit, push a revert.</li>
+  <li><strong>No force pushes.</strong> In public repos the branch is protected from force pushes and deletion. To undo a commit, push a revert.</li>
   <li><strong>The device repos are the device's, not yours alone.</strong> If you stop, they stay in the org for the next maintainer.</li>
   <li>A SoC already in the org (for example <code>sm8735</code>)? Use its repos and send your changes there as pull requests, so every device on it gets them.</li>
+</ul>
+
+<h3 id="visibility">Public or private</h3>
+<table>
+  <thead><tr><th>Repo</th><th>In the ZeroOne-OS org</th><th>Public</th></tr></thead>
+  <tbody>
+    <tr><td>Kernel, kernel modules and anything else under the GPL</td><td>Required</td><td>Required: whoever gets a build may ask for this source</td></tr>
+    <tr><td>Device tree, vendor tree</td><td>Required</td><td>Your choice</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li>Official builds use the device repos in the org, never a copy somewhere else.</li>
+  <li>The project lead has full access to every device repo, private ones too, to review it at any time.</li>
+  <li>To sync private repos, log in on your build machine once: <code>gh auth login</code>, then <code>gh auth setup-git</code>.</li>
+  <li>GitHub cannot protect the branch of a private repo in our org. Force pushes are not allowed there either.</li>
 </ul>
 
 <h2 id="device-tree">3. The ZeroOne apps in your device tree</h2>
